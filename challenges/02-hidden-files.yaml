@@ -1,0 +1,28 @@
+id: 02-hidden-files
+level: 1
+title:
+  en: What the eye does not see
+  es: Lo que no se ve
+story:
+  en: In ~/tatami/02 there is a note that swears the folder is empty. Kage is not so sure.
+  es: En ~/tatami/02 hay una nota que jura que la carpeta está vacía. Kage no lo tiene tan claro.
+goal:
+  en: Find the hidden file and submit its flag.
+  es: Encuentra el archivo oculto y envía su flag.
+concept:
+  en: Files whose name starts with a dot are hidden; ls -a shows them.
+  es: Los archivos cuyo nombre empieza por un punto están ocultos; ls -a los muestra.
+hints:
+  - en: Look closer. Some files hide.
+    es: Mira mejor. Algunos archivos se esconden.
+  - en: In Linux, a file whose name starts with a dot does not appear in a plain ls.
+    es: En Linux, un archivo cuyo nombre empieza por un punto no sale en un ls normal.
+  - en: Run ls -a inside ~/tatami/02, then cat the file that starts with a dot.
+    es: Ejecuta ls -a dentro de ~/tatami/02 y después haz cat del archivo que empieza por un punto.
+flag_sha256: 2a85eae0b0b839b32431a6b265eb6c71a55155c4ca9910236604bb213971c58d
+setup: |
+  d=/home/dojo/tatami/02
+  rm -rf "$d"; mkdir -p "$d"
+  printf 'Nothing to see here. / Aquí no hay nada.\n' > "$d/note.txt"
+  printf 'DOJO{dots_hide_in_plain_sight}\n' > "$d/.shadow"
+  chown -R dojo:dojo /home/dojo/tatami

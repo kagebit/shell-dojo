@@ -1,0 +1,114 @@
+import type { Lang, Text } from './challenges';
+
+interface CommandHelp {
+  what: Text;
+  options?: Record<string, Text>;
+}
+
+// Only the commands the level 1–2 challenges use, plus the dojo's own.
+const COMMANDS: Record<string, CommandHelp> = {
+  ls: {
+    what: { en: 'lists the files in a folder', es: 'lista los archivos de una carpeta' },
+    options: {
+      '-a': { en: 'also shows hidden files (names that start with a dot)', es: 'muestra también los archivos ocultos (los que empiezan por un punto)' },
+      '-l': { en: 'long format: permissions, owner, size and date', es: 'formato largo: permisos, dueño, tamaño y fecha' },
+      '-R': { en: 'goes into every subfolder too', es: 'entra también en todas las subcarpetas' },
+      '-h': { en: 'sizes in K, M, G instead of bytes', es: 'tamaños en K, M, G en vez de bytes' },
+    },
+  },
+  cd: { what: { en: 'changes the folder you are in (cd alone takes you home)', es: 'cambia la carpeta en la que estás (cd a secas te lleva a tu casa)' } },
+  pwd: { what: { en: 'prints the folder you are in', es: 'muestra la carpeta en la que estás' } },
+  cat: { what: { en: 'prints the contents of a file', es: 'muestra el contenido de un archivo' } },
+  find: {
+    what: { en: 'searches for files in a folder and all the folders below it', es: 'busca archivos en una carpeta y en todas las que cuelgan de ella' },
+    options: {
+      '-name': { en: 'only names that match the pattern (* means anything)', es: 'solo nombres que encajan con el patrón (* significa cualquier cosa)' },
+      '-type': { en: 'f for files, d for folders', es: 'f para archivos, d para carpetas' },
+    },
+  },
+  grep: {
+    what: { en: 'prints the lines of a file that contain a text', es: 'muestra las líneas de un archivo que contienen un texto' },
+    options: {
+      '-i': { en: 'ignores upper and lower case', es: 'no distingue mayúsculas de minúsculas' },
+      '-n': { en: 'shows the line number', es: 'muestra el número de línea' },
+      '-r': { en: 'searches every file in the folders below', es: 'busca en todos los archivos de las carpetas de debajo' },
+      '-v': { en: 'the opposite: lines that do NOT contain it', es: 'lo contrario: las líneas que NO lo contienen' },
+    },
+  },
+  wc: {
+    what: { en: 'counts lines, words and bytes', es: 'cuenta líneas, palabras y bytes' },
+    options: { '-l': { en: 'only the number of lines', es: 'solo el número de líneas' } },
+  },
+  head: { what: { en: 'prints the first lines of a file', es: 'muestra las primeras líneas de un archivo' } },
+  tail: { what: { en: 'prints the last lines of a file', es: 'muestra las últimas líneas de un archivo' } },
+  less: { what: { en: 'opens a file page by page (q to quit)', es: 'abre un archivo página a página (q para salir)' } },
+  chmod: {
+    what: { en: 'changes the permissions of a file', es: 'cambia los permisos de un archivo' },
+  },
+  clear: { what: { en: 'clears the screen', es: 'limpia la pantalla' } },
+  flag: { what: { en: 'submits a flag to the dojo', es: 'envía una flag al dojo' } },
+  hint: { what: { en: 'asks Kage for the next hint', es: 'pide a Kage la siguiente pista' } },
+  explain: { what: { en: 'explains a command piece by piece', es: 'explica un comando pieza a pieza' } },
+};
+COMMANDS.pista = COMMANDS.hint;
+COMMANDS.explica = COMMANDS.explain;
+
+const CHMOD_WHO: Record<string, Text> = {
+  u: { en: 'the owner', es: 'el dueño' },
+  g: { en: 'the group', es: 'el grupo' },
+  o: { en: 'everyone else', es: 'el resto' },
+  a: { en: 'everybody', es: 'todos' },
+};
+const CHMOD_WHAT: Record<string, Text> = {
+  r: { en: 'read', es: 'leer' },
+  w: { en: 'write', es: 'escribir' },
+  x: { en: 'run (or enter, for a folder)', es: 'ejecutar (o entrar, si es carpeta)' },
+};
+
+function chmodMode(mode: string, lang: Lang): string | null {
+  const m = /^([ugoa]*)([+-=])([rwx]+)$/.exec(mode);
+  if (m) {
+    const who = (m[1] || 'a').split('').map((c) => CHMOD_WHO[c][lang]).join(', ');
+    const what = m[3].split('').map((c) => CHMOD_WHAT[c][lang]).join(', ');
+    const verb = { '+': { en: 'gives', es: 'da a' }, '-': { en: 'takes away from', es: 'quita a' }, '=': { en: 'sets for', es: 'deja para' } }[m[2] as '+' | '-' | '=']!;
+    return lang === 'en' ? `${verb.en} ${who} the right to ${what}` : `${verb.es} ${who} el permiso de ${what}`.replace(/\ba el\b/g, 'al');
+  }
+  if (/^[0-7]{3}$/.test(mode)) {
+    return lang === 'en'
+      ? 'number mode: one digit for owner, group and others (4 read + 2 write + 1 run)'
+      : 'modo numérico: un dígito para dueño, grupo y resto (4 leer + 2 escribir + 1 ejecutar)';
+  }
+  return null;
+}
+
+/** Breaks a command line into lines of "piece: meaning". Unknown commands get an honest answer. */
+export function explain(line: string, lang: Lang): string {
+  const words = line.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    return lang === 'en' ? 'Type explain followed by a command, for example: explain ls -a' : 'Escribe explica seguido de un comando, por ejemplo: explica ls -a';
+  }
+  const [cmd, ...rest] = words;
+  const help = COMMANDS[cmd];
+  if (!help) {
+    return lang === 'en' ? `Kage does not know "${cmd}" yet.` : `Kage todavía no conoce «${cmd}».`;
+  }
+  const out = [`${cmd}: ${help.what[lang]}`];
+  for (const word of rest) {
+    if (cmd === 'chmod') {
+      const mode = chmodMode(word, lang);
+      if (mode) { out.push(`  ${word}: ${mode}`); continue; }
+    }
+    if (word.startsWith('-') && help.options) {
+      const whole = help.options[word];
+      if (whole) { out.push(`  ${word}: ${whole[lang]}`); continue; }
+      // Grouped short options: -la = -l -a
+      for (const c of word.slice(1)) {
+        const opt = help.options[`-${c}`];
+        out.push(`  -${c}: ${opt ? opt[lang] : lang === 'en' ? 'an option Kage does not cover yet' : 'una opción que Kage aún no explica'}`);
+      }
+      continue;
+    }
+    out.push(`  ${word}: ${lang === 'en' ? 'what the command works on (a file, folder or text)' : 'sobre qué trabaja el comando (un archivo, carpeta o texto)'}`);
+  }
+  return out.join('\n');
+}

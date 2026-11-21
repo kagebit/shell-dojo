@@ -1,0 +1,27 @@
+id: 01-first-steps
+level: 1
+title:
+  en: First steps on the tatami
+  es: Primeros pasos en el tatami
+story:
+  en: Every student starts by looking around. Your first scroll is waiting in the folder ~/tatami/01.
+  es: Todo alumno empieza mirando a su alrededor. Tu primer pergamino te espera en la carpeta ~/tatami/01.
+goal:
+  en: Read the scroll and submit its flag with flag DOJO{...}.
+  es: Lee el pergamino y envía su flag con flag DOJO{...}.
+concept:
+  en: cd moves you into a folder, ls lists what is inside, cat prints a file.
+  es: cd te mete en una carpeta, ls lista lo que hay dentro y cat muestra un archivo.
+hints:
+  - en: Move into the folder first. Type cd ~/tatami/01 and press Enter.
+    es: Primero entra en la carpeta. Escribe cd ~/tatami/01 y pulsa Intro.
+  - en: ls shows the names of the files in the folder you are in.
+    es: ls muestra los nombres de los archivos de la carpeta en la que estás.
+  - en: cat scroll.txt prints the scroll. Copy the line that starts with DOJO and type flag followed by it.
+    es: cat scroll.txt muestra el pergamino. Copia la línea que empieza por DOJO y escribe flag seguido de ella.
+flag_sha256: 857893050d8aab3c4d21ddd6eededbed1ac8a691ccc67de566d3f2fe4a4aa14e
+setup: |
+  d=/home/dojo/tatami/01
+  rm -rf "$d"; mkdir -p "$d"
+  printf 'Welcome to the dojo. / Bienvenido al dojo.\nDOJO{first_steps_on_the_tatami}\n' > "$d/scroll.txt"
+  chown -R dojo:dojo /home/dojo/tatami

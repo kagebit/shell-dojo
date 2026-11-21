@@ -1,0 +1,75 @@
+import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+// Types into xterm.js the way a student does: focus the terminal and press keys.
+async function type(page: Page, text: string) {
+  await page.locator('.xterm-helper-textarea').focus();
+  await page.keyboard.type(text, { delay: 15 });
+  await page.keyboard.press('Enter');
+}
+
+const terminalText = (page: Page) => page.locator('.xterm-rows').innerText();
+
+test.describe('desktop', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('challenge 1 from boot to solved, in Spanish', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+
+    await page.goto('/es/');
+    await expect(page.locator('#title')).toHaveText('Primeros pasos en el tatami');
+    await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 }); // boot + setup READY
+    await expect.poll(() => terminalText(page), { timeout: 30_000 }).toContain('dojo@dojo:~$');
+
+    await type(page, 'pista');
+    await expect.poll(() => terminalText(page)).toContain('[Kage] Primero entra en la carpeta');
+    await expect(page.locator('#dots span.on')).toHaveCount(1);
+
+    await type(page, 'cd ~/tatami/01 && cat scroll.txt');
+    await expect.poll(() => terminalText(page)).toContain('DOJO{first_steps_on_the_tatami}');
+
+    await type(page, 'explica ls -a');
+    await expect.poll(() => terminalText(page)).toContain('-a: muestra también los archivos ocultos');
+
+    await type(page, 'flag DOJO{wrong}');
+    await expect.poll(() => terminalText(page)).toContain('Esa no es');
+    await expect(page.locator('#solved')).toBeHidden();
+
+    await type(page, 'flag DOJO{first_steps_on_the_tatami}');
+    await expect(page.locator('#solved')).toBeVisible();
+    await expect(page.locator('#concept')).toContainText('cd te mete en una carpeta');
+
+    // Progress survives a reload (localStorage).
+    const stored = await page.evaluate(() => localStorage.getItem('shell-dojo:progress'));
+    expect(stored).toContain('01-first-steps');
+
+    await page.locator('#next-btn').click();
+    await expect(page.locator('#title')).toHaveText('Lo que no se ve');
+    await expect(page).toHaveURL(/#02-hidden-files$/);
+
+    const axe = await new AxeBuilder({ page }).exclude('.xterm').analyze();
+    const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(serious, JSON.stringify(serious, null, 2)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('mobile', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test('shows "Best on desktop" and does not boot the emulator', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await page.goto('/');
+    await expect(page.locator('#desktop-note')).toBeVisible();
+    await expect(page.locator('#desktop-note h2')).toHaveText('Best on desktop');
+    await expect(page.locator('#story')).toBeVisible();
+    await page.waitForTimeout(1500);
+    expect(requests.some((u) => u.endsWith('/v86/bzImage'))).toBe(false);
+    const axe = await new AxeBuilder({ page }).analyze();
+    const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(serious, JSON.stringify(serious, null, 2)).toEqual([]);
+  });
+});

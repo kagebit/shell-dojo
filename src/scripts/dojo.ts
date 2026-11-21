@@ -1,0 +1,256 @@
+import { Terminal } from '@xterm/xterm';
+import { FitAddon } from '@xterm/addon-fit';
+import { checkFlag, type Challenge, type Lang } from '../lib/challenges';
+import { explain } from '../lib/explain';
+import { LineSplitter, parseGuestLine, replyLine, setupLine, type GuestMessage } from '../lib/protocol';
+import { exportProgress, loadProgress, saveProgress } from '../lib/progress';
+import { ui } from '../i18n';
+
+const COLS = 80; // the guest's shell wraps at 80; rows follow the panel height
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+interface Emulator {
+  add_listener(event: string, fn: (arg: any) => void): void;
+  serial0_send(data: string): void;
+  serial_send_bytes(port: number, data: Uint8Array): void;
+}
+
+export function start() {
+  const { lang, challenges } = JSON.parse($('dojo-data').textContent!) as { lang: Lang; challenges: Challenge[] };
+  const t = ui[lang];
+  const progress = loadProgress();
+  let index = Math.max(0, challenges.findIndex((c) => c.id === location.hash.slice(1)));
+  let emu: Emulator | null = null;
+  let guestReady = false;
+  let lastLine = '';
+  let typing = '';
+
+  const current = () => challenges[index];
+  const hintsUsed = () => progress.hints[current().id] ?? 0;
+
+  // ---------- Kage ----------
+  const kage = $<HTMLElement>('kage') as unknown as SVGSVGElement;
+  function kageState(state: 'asleep' | 'neutral' | 'safe' | 'warn', said?: string) {
+    kage.dataset.state = state;
+    kage.querySelector('use')!.setAttribute('href', `#kage-${state}`);
+    if (said !== undefined) $('kage-said').textContent = said;
+  }
+  function kageMove(kind: 'lean' | 'spin') {
+    if (reduceMotion()) return;
+    kage.classList.remove('lean', 'spin');
+    void kage.getBoundingClientRect(); // restart the animation
+    kage.classList.add(kind);
+  }
+
+  // ---------- Panel ----------
+  function render() {
+    const c = current();
+    $('title').textContent = c.title[lang];
+    $('story').textContent = c.story[lang];
+    $('goal').textContent = c.goal[lang];
+    $('counter').textContent = t.challengeOf(index + 1, challenges.length);
+    $('level-label').textContent = t.level(c.level);
+    $('belt').dataset.level = String(c.level);
+    const used = hintsUsed();
+    $('dots').setAttribute('aria-label', t.hintsUsed(used));
+    $('dots').querySelectorAll('span').forEach((d, i) => d.classList.toggle('on', i < used));
+    $<HTMLButtonElement>('prev').disabled = index === 0;
+    $<HTMLButtonElement>('next-top').disabled = index === challenges.length - 1;
+    const solved = progress.solved[c.id];
+    $('solved').hidden = !solved;
+    $('concept').textContent = c.concept[lang];
+    $<HTMLButtonElement>('next-btn').hidden = index === challenges.length - 1;
+    document.title = `${c.title[lang]} · shell-dojo`;
+  }
+
+  function go(to: number) {
+    index = Math.min(challenges.length - 1, Math.max(0, to));
+    history.replaceState(null, '', `#${current().id}`);
+    render();
+    if (guestReady) sendSetup();
+    if (guestReady) kageState('neutral', t.kageIntro);
+  }
+
+  // ---------- Guest control channel ----------
+  const encoder = new TextEncoder();
+  const send1 = (line: string) => emu?.serial_send_bytes(1, encoder.encode(line));
+
+  function sendSetup() {
+    const rows = term.rows;
+    // stty tells the student's shell the real size of the terminal.
+    send1(setupLine(`stty -F /dev/ttyS0 rows ${rows} cols ${COLS}\n${current().setup}`));
+  }
+
+  function nextHint(): string {
+    const c = current();
+    const used = hintsUsed();
+    if (used >= 3) return t.noMoreHints;
+    progress.hints[c.id] = used + 1;
+    saveProgress(progress);
+    render();
+    return c.hints[used][lang];
+  }
+
+  async function onGuest(msg: GuestMessage) {
+    if (msg.kind === 'BOOTED') return;
+    if (msg.kind === 'READY') {
+      guestReady = true;
+      setButtons(true);
+      return;
+    }
+    if (msg.kind === 'HINT') {
+      const hint = nextHint();
+      kageState('neutral', hint);
+      kageMove('lean');
+      send1(replyLine(`[Kage] ${hint}`));
+      return;
+    }
+    if (msg.kind === 'EXPLAIN') {
+      const text = explain(msg.arg || lastLine, lang);
+      kageState('neutral', text);
+      send1(replyLine(text));
+      return;
+    }
+    if (msg.kind === 'FLAG') {
+      if (!msg.arg.trim()) return send1(replyLine(t.flagEmpty));
+      if (await checkFlag(current(), msg.arg)) {
+        progress.solved[current().id] = new Date().toISOString();
+        saveProgress(progress);
+        render();
+        kageState('safe', t.flagOk);
+        kageMove('spin');
+        send1(replyLine(`[Kage] ${t.flagOk}`));
+      } else {
+        kageState('warn', t.flagBad);
+        send1(replyLine(`[Kage] ${t.flagBad}`));
+      }
+    }
+  }
+
+  function setButtons(on: boolean) {
+    for (const id of ['hint-btn', 'explain-btn', 'restart-btn']) $<HTMLButtonElement>(id).disabled = !on;
+  }
+
+  // ---------- Terminal ----------
+  const term = new Terminal({
+    cols: COLS,
+    fontFamily: '"Geist Mono", ui-monospace, monospace',
+    fontSize: 15,
+    lineHeight: 1.4,
+    cursorBlink: true,
+    theme: { background: '#0B0B10', foreground: '#F4EFE6', cursor: '#A99BFF', selectionBackground: '#5B3DF0' },
+  });
+  const fit = new FitAddon();
+  term.loadAddon(fit);
+
+  function fitRows() {
+    const dims = fit.proposeDimensions();
+    if (dims && dims.rows > 0) term.resize(COLS, dims.rows);
+  }
+
+  term.onData((data) => {
+    if (!emu) return;
+    emu.serial0_send(data);
+    // Remember the last command for "explain" with no argument.
+    // shortcut: arrow-key history and tab completion are not tracked; upgrade by reading ash history if users ask.
+    for (const ch of data) {
+      if (ch === '\r') {
+        const line = typing.trim();
+        if (line && !/^(explain|explica)(\s|$)/.test(line)) lastLine = line;
+        typing = '';
+      } else if (ch === '\x7f') typing = typing.slice(0, -1);
+      else if (ch >= ' ') typing += ch;
+    }
+  });
+
+  // ---------- Boot ----------
+  async function boot() {
+    $('desktop-note').hidden = true;
+    term.open($('terminal'));
+    fitRows();
+    addEventListener('resize', () => { fitRows(); if (guestReady) send1(setupLine(`stty -F /dev/ttyS0 rows ${term.rows} cols ${COLS}`)); });
+    const status = $('boot-status');
+    status.hidden = false;
+    const bar = $('boot-bar');
+    try {
+      const { V86 } = await import(/* @vite-ignore */ `${location.origin}/v86/libv86.mjs`);
+      emu = new V86({
+        wasm_path: '/v86/v86.wasm',
+        memory_size: 64 * 1024 * 1024,
+        vga_memory_size: 2 * 1024 * 1024,
+        bios: { url: '/v86/seabios.bin' },
+        vga_bios: { url: '/v86/vgabios.bin' },
+        bzimage: { url: '/v86/bzImage' },
+        cmdline: 'console=ttyS0 quiet',
+        uart1: true,
+        autostart: true,
+        disable_keyboard: true,
+        disable_mouse: true,
+        disable_speaker: true,
+      }) as Emulator;
+    } catch {
+      status.textContent = t.bootFailed;
+      return;
+    }
+    emu.add_listener('download-progress', (e: { loaded: number; total: number; lengthComputable: boolean; file_name: string }) => {
+      if (!e.lengthComputable || !e.file_name.endsWith('bzImage')) return;
+      const pct = Math.round((e.loaded / e.total) * 100);
+      status.firstChild!.textContent = t.downloading(pct);
+      bar.style.transform = `scaleX(${e.loaded / e.total})`;
+    });
+    const decoder = new TextDecoder();
+    let pending: number[] = [];
+    emu.add_listener('serial0-output-byte', (b: number) => {
+      if (pending.length === 0) requestAnimationFrame(() => {
+        term.write(decoder.decode(new Uint8Array(pending), { stream: true }));
+        pending = [];
+      });
+      pending.push(b);
+    });
+    const lines = new LineSplitter();
+    emu.add_listener('serial1-output-byte', (b: number) => {
+      for (const line of lines.push(String.fromCharCode(b))) {
+        const msg = parseGuestLine(line);
+        if (msg?.kind === 'BOOTED') {
+          status.hidden = true;
+          kageState('neutral', t.kageIntro);
+          sendSetup();
+          term.focus();
+        }
+        if (msg) void onGuest(msg);
+      }
+    });
+    status.firstChild!.textContent = t.booting;
+  }
+
+  // ---------- Wiring ----------
+  $('prev').addEventListener('click', () => go(index - 1));
+  $('next-top').addEventListener('click', () => go(index + 1));
+  $('next-btn').addEventListener('click', () => go(index + 1));
+  $('hint-btn').addEventListener('click', () => { kageState('neutral', nextHint()); kageMove('lean'); });
+  $('explain-btn').addEventListener('click', () => kageState('neutral', explain(lastLine, lang)));
+  $('restart-btn').addEventListener('click', () => { sendSetup(); term.focus(); });
+  $('export-btn').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([exportProgress(progress)], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'shell-dojo-progress.json' });
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+  $('share-btn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      $('share-btn').textContent = t.linkCopied;
+    } catch { /* clipboard blocked: the URL bar still has the link */ }
+  });
+  $('anyway-btn').addEventListener('click', () => void boot());
+
+  render();
+  // Desktop-first: on narrow screens explain why and let the student choose.
+  if (matchMedia('(max-width: 899px)').matches) {
+    $('desktop-note').hidden = false;
+    $('boot-status').hidden = true;
+  } else {
+    void boot();
+  }
+}

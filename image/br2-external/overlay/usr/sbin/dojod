@@ -1,0 +1,46 @@
+#!/bin/sh
+# dojod: control channel between this guest and the web page, over /dev/ttyS1.
+# Everything runs inside the visitor's browser (v86); the guest has no network.
+#
+# page -> guest (one line each):
+#   SETUP <base64 shell script>   run a challenge setup as root, answer "READY"
+#   REPLY <base64 text>           answer for the student command waiting on $REP
+# guest -> page (one line each, written by /usr/bin/dojo-cmd):
+#   BOOTED | HINT <b64> | FLAG <b64> | EXPLAIN <b64>
+TTY=/dev/ttyS1
+DIR=/run/dojo
+REQ=$DIR/req
+REP=$DIR/rep
+
+mkdir -p "$DIR"
+chmod 755 "$DIR"
+[ -p "$REQ" ] || mkfifo -m 622 "$REQ"
+[ -p "$REP" ] || mkfifo -m 644 "$REP"
+stty -F "$TTY" 115200 raw -echo 2>/dev/null
+
+# Student commands -> page. cat ends when each writer closes, so loop.
+( while true; do cat "$REQ" > "$TTY"; done ) &
+
+echo BOOTED > "$TTY"
+
+exec 3< "$TTY"
+while IFS= read -r line <&3; do
+  line=$(printf '%s' "$line" | tr -d '\r')
+  cmd=${line%% *}
+  arg=${line#* }
+  case "$cmd" in
+    SETUP)
+      printf '%s' "$arg" | base64 -d > "$DIR/setup.sh" 2>/dev/null
+      sh "$DIR/setup.sh" >/dev/null 2>&1
+      rm -f "$DIR/setup.sh"
+      echo READY > "$TTY"
+      ;;
+    REPLY)
+      # Opening a FIFO blocks until the reader is there; give up after 5 s.
+      ( printf '%s\n' "$arg" | timeout 5 tee "$REP" >/dev/null ) &
+      ;;
+    PING)
+      echo PONG > "$TTY"
+      ;;
+  esac
+done

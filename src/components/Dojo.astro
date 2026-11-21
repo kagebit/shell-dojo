@@ -1,0 +1,103 @@
+---
+import '@fontsource/geist/latin-400.css';
+import '@fontsource/geist/latin-600.css';
+import '@fontsource/geist-mono/latin-400.css';
+import '@fontsource/space-grotesk/latin-600.css';
+import '@xterm/xterm/css/xterm.css';
+import '../styles/tokens.css';
+import '../styles/dojo.css';
+import kageSprite from '../assets/kage-states.svg?raw';
+import { parseChallenges, type Lang } from '../lib/challenges';
+import { ui } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const raw = import.meta.glob('../../challenges/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const challenges = parseChallenges(raw);
+const first = challenges[0];
+const other = lang === 'en' ? '/es/' : '/';
+// Only the sprite's <defs> are inlined; each Kage below picks a state with <use>.
+const spriteDefs = kageSprite.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.htmlTitle}</title>
+    <meta name="description" content={t.description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang={lang === 'en' ? 'es' : 'en'} href={other} />
+  </head>
+  <body>
+    <svg class="sprite" width="0" height="0" aria-hidden="true" set:html={spriteDefs} />
+    <a class="skip" href="#terminal">{t.skip}</a>
+
+    <header class="bar">
+      <span class="brand">shell-dojo</span>
+      <span class="belt" data-level={first.level} id="belt"><span class="belt-dot" aria-hidden="true"></span><span id="level-label">{t.level(first.level)}</span></span>
+      <nav class="steps" aria-label={t.challengeOf(1, challenges.length)}>
+        <button type="button" class="icon-btn" id="prev" aria-label={t.prev}>‹</button>
+        <span id="counter" aria-live="polite">{t.challengeOf(1, challenges.length)}</span>
+        <button type="button" class="icon-btn" id="next-top" aria-label={t.next}>›</button>
+      </nav>
+      <a class="lang" href={other} hreflang={lang === 'en' ? 'es' : 'en'}>{t.langSwitch}</a>
+    </header>
+
+    <main class="dojo">
+      <aside class="panel">
+        <h1 id="title" class="title">{first.title[lang]}</h1>
+        <p id="story" class="story">{first.story[lang]}</p>
+        <p class="goal"><strong>{t.goal}:</strong> <span id="goal">{first.goal[lang]}</span></p>
+
+        <section class="sensei" aria-labelledby="kage-said">
+          <svg class="kage" id="kage" data-state="asleep" viewBox="0 0 512 512" role="img" aria-label="Kage">
+            <use href="#kage-asleep" />
+          </svg>
+          <div class="bubble">
+            <p id="kage-said" aria-live="polite">{t.bootIdle}</p>
+            <div class="dots" role="img" id="dots" aria-label={t.hintsUsed(0)}><span></span><span></span><span></span></div>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="hint-btn" disabled>{t.hint}</button>
+          <button type="button" class="btn" id="explain-btn" disabled>{t.explainLast}</button>
+          <button type="button" class="btn ghost" id="restart-btn" disabled>{t.restart}</button>
+        </div>
+
+        <p class="progress-line"><button type="button" class="link" id="export-btn">{t.exportProgress}</button></p>
+      </aside>
+
+      <section class="stage">
+        <div class="desktop-only" id="desktop-note" hidden>
+          <h2>{t.desktopTitle}</h2>
+          <p>{t.desktopWhy}</p>
+          <div class="actions">
+            <button type="button" class="btn primary" id="share-btn">{t.shareLink}</button>
+            <button type="button" class="btn" id="anyway-btn">{t.startAnyway}</button>
+          </div>
+        </div>
+        <div class="boot" id="boot-status" role="status">{t.booting}<span class="bar-track"><span class="bar-fill" id="boot-bar"></span></span></div>
+        <div id="terminal" class="terminal" tabindex="-1" aria-label={t.terminalLabel}></div>
+        <div class="solved" id="solved" hidden>
+          <p><strong>{t.learned}:</strong> <span id="concept"></span></p>
+          <button type="button" class="btn primary" id="next-btn">{t.next}</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>{t.footer}</span>
+      <a href="https://github.com/copy/v86" rel="noopener">v86 (BSD-2-Clause)</a>
+      <span>{t.licenses}: <code>LICENSES/</code></span>
+    </footer>
+
+    <script type="application/json" id="dojo-data" set:html={JSON.stringify({ lang, challenges }).replace(/</g, '\\u003c')} />
+    <script>
+      import { start } from '../scripts/dojo';
+      start();
+    </script>
+  </body>
+</html>

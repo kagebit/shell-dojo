@@ -1,0 +1,13 @@
+The challenge texts, hints and explanations of shell-dojo (everything under
+challenges/ and the text in src/lib/explain.ts and src/i18n.ts) are licensed
+under the Creative Commons Attribution 4.0 International licence (CC BY 4.0).
+
+Copyright (c) 2026 kagebit
+
+You may share and adapt them for any purpose, including in class, as long as
+you give credit to "shell-dojo by kagebit" and link to the licence:
+https://creativecommons.org/licenses/by/4.0/
+
+The source code is under the MIT licence (see LICENSE). The guest Linux image
+built by image/ is not covered by either: the kernel and BusyBox are
+GPL-2.0-only and the BIOS is LGPL-3.0 (see image/README.md).

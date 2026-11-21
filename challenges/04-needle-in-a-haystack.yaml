@@ -1,0 +1,29 @@
+id: 04-needle-in-a-haystack
+level: 1
+title:
+  en: A needle in a haystack
+  es: Una aguja en un pajar
+story:
+  en: ~/tatami/04/haystack.txt has two thousand lines of hay. One of them is not hay.
+  es: ~/tatami/04/haystack.txt tiene dos mil líneas de paja. Una de ellas no es paja.
+goal:
+  en: Find the line with the flag without reading the whole file, and submit it.
+  es: Encuentra la línea con la flag sin leer todo el archivo y envíala.
+concept:
+  en: grep prints only the lines that contain the text you ask for.
+  es: grep muestra solo las líneas que contienen el texto que le pides.
+hints:
+  - en: cat would print two thousand lines. Try wc -l haystack.txt to see how long it is.
+    es: cat te soltaría dos mil líneas. Prueba wc -l haystack.txt para ver lo largo que es.
+  - en: You know every flag starts with DOJO. A command can search a file for that word.
+    es: Sabes que todas las flags empiezan por DOJO. Hay un comando que busca esa palabra en un archivo.
+  - en: Run grep DOJO haystack.txt inside ~/tatami/04.
+    es: Ejecuta grep DOJO haystack.txt dentro de ~/tatami/04.
+flag_sha256: 9cd18f6f414b496d9ca197486595997efcefa57bb3f765e8c71b0861afb3d70a
+setup: |
+  d=/home/dojo/tatami/04
+  rm -rf "$d"; mkdir -p "$d"
+  i=1
+  while [ $i -le 2000 ]; do echo "hay hay hay straw hay $i"; i=$((i+1)); done > "$d/haystack.txt"
+  sed -i '1337s/.*/DOJO{grep_finds_the_needle}/' "$d/haystack.txt"
+  chown -R dojo:dojo /home/dojo/tatami

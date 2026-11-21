@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="kagebit icon">
+  <defs>
+    <path id="k-shape" d="M262 112C270 96 296 92 304 110C322 150 396 226 396 322C396 394 334 440 256 440C178 440 116 394 116 322C116 240 222 196 262 112Z"/>
+    <clipPath id="k-clip"><use href="#k-shape"/></clipPath>
+    <linearGradient id="k-rim" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#7C5CFF"/><stop offset="0.55" stop-color="#7C5CFF" stop-opacity="0.55"/><stop offset="1" stop-color="#7C5CFF" stop-opacity="0.2"/>
+    </linearGradient>
+    <g id="k-base">
+      <use href="#k-shape" fill="#0B0B10"/>
+      <g clip-path="url(#k-clip)"><use href="#k-shape" fill="none" stroke="url(#k-rim)" stroke-width="16"/></g>
+      <g fill="#FF3B5C">
+        <path d="M450 282C466 274 482 280 498 268L502 298C488 306 474 302 460 310Z" opacity="0.82"/>
+        <path d="M378 300C404 290 428 298 450 282L460 310C438 324 408 318 384 330Z"/>
+        <g clip-path="url(#k-clip)"><path d="M100 292Q256 344 412 292L412 322Q256 374 100 322Z"/></g>
+        <ellipse cx="383" cy="315" rx="12" ry="18" transform="rotate(-14 383 315)"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#141B3D"/>
+  <svg x="16" y="16" width="480" height="480" viewBox="54 6 512 512">
+    <use href="#k-base"/>
+    <g fill="#FFFFFF"><ellipse cx="216" cy="232" rx="22" ry="33"/><ellipse cx="304" cy="232" rx="22" ry="33"/></g>
+  </svg>
+</svg>

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Starts dojod, the control channel with the web page on the second serial port.
+case "$1" in
+  start) /usr/sbin/dojod </dev/null >/dev/null 2>&1 & ;;
+  stop) killall dojod 2>/dev/null ;;
+esac
+exit 0

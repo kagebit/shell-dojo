@@ -1,0 +1,20 @@
+# Small, single-CPU kernel for an emulator that only needs serial ports and RAM.
+# CONFIG_MODULES is not set
+# CONFIG_SMP is not set
+CONFIG_NOHIGHMEM=y
+# CONFIG_HIGHMEM4G is not set
+CONFIG_HZ_100=y
+# CONFIG_EFI is not set
+CONFIG_DEBUG_INFO_NONE=y
+# CONFIG_DRM is not set
+# CONFIG_SOUND is not set
+# CONFIG_USB_SUPPORT is not set
+# CONFIG_WLAN is not set
+# CONFIG_WIRELESS is not set
+# CONFIG_ETHERNET is not set
+# CONFIG_LOGO is not set
+CONFIG_BLK_DEV_INITRD=y
+CONFIG_SERIAL_8250=y
+CONFIG_SERIAL_8250_CONSOLE=y
+CONFIG_SERIAL_8250_NR_UARTS=4
+CONFIG_SERIAL_8250_RUNTIME_UARTS=4

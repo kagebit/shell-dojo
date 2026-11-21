@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 600" role="img" aria-label="Kage states: neutral, safe, warn, alert, asleep">
+  <defs>
+    <path id="ks-shape" d="M262 112C270 96 296 92 304 110C322 150 396 226 396 322C396 394 334 440 256 440C178 440 116 394 116 322C116 240 222 196 262 112Z"/>
+    <clipPath id="ks-clip"><use href="#ks-shape"/></clipPath>
+    <mask id="ks-rim-fade" maskUnits="userSpaceOnUse" x="100" y="80" width="320" height="380">
+      <linearGradient id="ks-fade" x1="150" y1="90" x2="370" y2="440" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fff"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0.2"/>
+      </linearGradient>
+      <rect x="100" y="80" width="320" height="380" fill="url(#ks-fade)"/>
+    </mask>
+    <g id="ks-body">
+      <use href="#ks-shape" fill="var(--ink, #0B0B10)"/>
+      <g clip-path="url(#ks-clip)" mask="url(#ks-rim-fade)"><use href="#ks-shape" fill="none" stroke="var(--kage-rim, var(--kage, #7C5CFF))" stroke-width="16"/></g>
+    </g>
+    <g id="ks-scarf" fill="var(--scarf, #FF3B5C)">
+      <path d="M450 282C466 274 482 280 498 268L502 298C488 306 474 302 460 310Z" opacity="0.82"/>
+      <path d="M378 300C404 290 428 298 450 282L460 310C438 324 408 318 384 330Z"/>
+      <g clip-path="url(#ks-clip)"><path d="M100 292Q256 344 412 292L412 322Q256 374 100 322Z"/></g>
+      <ellipse cx="383" cy="315" rx="12" ry="18" transform="rotate(-14 383 315)"/>
+    </g>
+
+    <symbol id="kage-neutral" viewBox="54 6 512 512"><use href="#ks-body"/><use href="#ks-scarf"/>
+      <g fill="#FFFFFF"><ellipse cx="216" cy="232" rx="22" ry="33"/><ellipse cx="304" cy="232" rx="22" ry="33"/></g></symbol>
+
+    <!-- safe: ojos en arco. Todo en orden. -->
+    <symbol id="kage-safe" viewBox="54 6 512 512"><use href="#ks-body"/><use href="#ks-scarf"/>
+      <g fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"><path d="M196 248Q216 206 236 248"/><path d="M284 248Q304 206 324 248"/></g></symbol>
+
+    <!-- warn: ojos inclinados hacia dentro y gota de sudor en color warn. Algo merece una mirada. -->
+    <symbol id="kage-warn" viewBox="54 6 512 512"><use href="#ks-body"/><use href="#ks-scarf"/>
+      <g fill="#FFFFFF"><ellipse cx="216" cy="234" rx="20" ry="30" transform="rotate(12 216 234)"/><ellipse cx="304" cy="234" rx="20" ry="30" transform="rotate(-12 304 234)"/></g>
+      <path d="M180 150C186 162 192 168 192 176A12 12 0 0 1 168 176C168 168 174 162 180 150Z" fill="var(--warn, #F5B700)"/></symbol>
+
+    <!-- alert: ojos grandes con el reflejo rojo y el rim pasa al color scarf. Hay una puerta abierta. -->
+    <symbol id="kage-alert" viewBox="54 6 512 512" style="--kage-rim: var(--scarf, #FF3B5C)"><use href="#ks-body"/><use href="#ks-scarf"/>
+      <g fill="#FFFFFF"><ellipse cx="214" cy="230" rx="26" ry="39"/><ellipse cx="306" cy="230" rx="26" ry="39"/></g>
+      <g fill="var(--scarf, #FF3B5C)"><ellipse cx="224" cy="250" rx="7" ry="10"/><ellipse cx="316" cy="250" rx="7" ry="10"/></g></symbol>
+
+    <symbol id="kage-asleep" viewBox="54 6 512 512"><use href="#ks-body"/><use href="#ks-scarf"/>
+      <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"><path d="M196 240H236"/><path d="M284 240H324"/></g>
+      <g fill="none" stroke="var(--kage, #7C5CFF)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M352 150h22l-22 26h22"/><path d="M394 88h30l-30 36h30"/></g></symbol>
+  </defs>
+  <rect width="1280" height="600" fill="#F4EFE6"/><rect x="1280" width="1280" height="600" fill="#141B3D"/>
+  <g font-family="ui-monospace, monospace" font-size="28" text-anchor="middle">
+    <use href="#kage-neutral" x="0" y="20" width="512" height="512"/><text x="256" y="570" fill="#0B0B10">neutral</text>
+    <use href="#kage-safe" x="512" y="20" width="512" height="512"/><text x="768" y="570" fill="#0B0B10">safe</text>
+    <use href="#kage-warn" x="1024" y="20" width="512" height="512"/><text x="1280" y="570" fill="#888">warn</text>
+    <use href="#kage-alert" x="1536" y="20" width="512" height="512"/><text x="1792" y="570" fill="#F4EFE6">alert</text>
+    <use href="#kage-asleep" x="2048" y="20" width="512" height="512"/><text x="2304" y="570" fill="#F4EFE6">asleep</text>
+  </g>
+</svg>

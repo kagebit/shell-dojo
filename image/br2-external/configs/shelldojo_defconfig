@@ -1,0 +1,29 @@
+# shell-dojo guest: 32-bit x86 for the v86 emulator.
+# One bzImage with the root filesystem embedded as an initramfs.
+BR2_x86_i686=y
+BR2_TOOLCHAIN_BUILDROOT_MUSL=y
+# At most 2 compile jobs (the build machine is a laptop with ~7.6 GB in WSL).
+BR2_JLEVEL=2
+
+# Only Buildroot's own source mirror; every file is checked against the .hash files in the tree.
+BR2_PRIMARY_SITE="https://sources.buildroot.net"
+BR2_PRIMARY_SITE_ONLY=y
+
+BR2_TARGET_GENERIC_HOSTNAME="dojo"
+BR2_TARGET_GENERIC_ISSUE="shell-dojo"
+# BR2_TARGET_GENERIC_GETTY is not set
+BR2_SYSTEM_DHCP=""
+BR2_ROOTFS_USERS_TABLES="$(BR2_EXTERNAL_SHELLDOJO_PATH)/board/users.txt"
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_SHELLDOJO_PATH)/overlay"
+BR2_ROOTFS_POST_BUILD_SCRIPT="$(BR2_EXTERNAL_SHELLDOJO_PATH)/board/post-build.sh"
+BR2_PACKAGE_BUSYBOX_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_SHELLDOJO_PATH)/board/busybox.fragment"
+
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_USE_DEFCONFIG=y
+BR2_LINUX_KERNEL_DEFCONFIG="i386"
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_SHELLDOJO_PATH)/board/linux.fragment"
+BR2_LINUX_KERNEL_BZIMAGE=y
+
+BR2_TARGET_ROOTFS_CPIO=y
+BR2_TARGET_ROOTFS_INITRAMFS=y
+# BR2_TARGET_ROOTFS_TAR is not set

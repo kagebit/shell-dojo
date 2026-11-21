@@ -1,0 +1,80 @@
+/* kagebit: tokens de marca + componente Kage, en UN solo archivo reutilizable.
+   Fuente de verdad: _hq/BRAND.md. Cópialo tal cual a cada web junto con kage-states.svg. */
+:root {
+  /* color base */
+  --ink: oklch(15.2% 0.011 285.1);        /* #0B0B10 */
+  --paper: oklch(95.4% 0.013 82.4);       /* #F4EFE6 */
+  --night: oklch(23.7% 0.065 271.8);      /* #141B3D */
+  --kage: oklch(59.9% 0.230 286.2);       /* #7C5CFF */
+  --scarf: oklch(66.0% 0.229 17.5);       /* #FF3B5C */
+  --safe: oklch(72.3% 0.192 149.6);       /* #22C55E */
+  --warn: oklch(81.4% 0.167 83.9);        /* #F5B700 */
+  /* variantes para TEXTO sobre --paper (AA 4.5:1) */
+  --ink-soft: #4A4A57;
+  --kage-ink: #5B3DF0;
+  --scarf-ink: #C8102E;
+  --safe-ink: #166534;
+  --warn-ink: #8A6100;
+  /* variante para texto violeta sobre --night / --ink */
+  --kage-soft: #A99BFF;
+
+  /* semánticos (día) */
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --fg-muted: var(--ink-soft);
+  --accent: var(--kage);
+  --accent-text: var(--kage-ink);
+  --danger-text: var(--scarf-ink);
+  --ok-text: var(--safe-ink);
+  --warn-text: var(--warn-ink);
+
+  /* tipografía */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-ui: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.25rem;
+  --text-xl: 1.5rem; --text-2xl: 2rem; --text-3xl: 2.5rem; --text-4xl: 3.5rem; --text-5xl: 4.5rem;
+
+  /* rejilla de 8 px */
+  --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 32px;
+  --space-6: 48px; --space-7: 64px; --space-8: 96px; --space-9: 128px;
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-full: 999px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms; --dur-base: 240ms; --dur-slow: 480ms;
+  --kage-float-distance: 4px; --kage-float-period: 2.4s;
+}
+[data-theme="night"] {
+  --bg: var(--night);
+  --fg: var(--paper);
+  --fg-muted: #B9B6C9;
+  --accent-text: var(--kage-soft);
+  --danger-text: var(--scarf);
+  --ok-text: var(--safe);
+  --warn-text: var(--warn);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --kage-float-distance: 0px; }
+}
+
+/* ---------- Kage como componente ----------
+   Uso con el sprite:  <svg class="kage" data-state="alert" viewBox="0 0 512 512" role="img" aria-label="Kage, alert">
+                         <use href="/brand/kage-states.svg#kage-alert"/></svg>
+   Estados: neutral · safe · warn · alert · asleep. El estado cambia los ojos (forma), no solo el color.
+   Para el parpadeo hace falta el SVG en línea, con los ojos marcados con data-part="eyes". */
+.kage { display: block; width: var(--kage-size, 160px); height: auto; aspect-ratio: 1; overflow: visible;
+  animation: kage-float var(--kage-float-period) ease-in-out infinite; }
+.kage [data-part="eyes"] { transform-box: fill-box; transform-origin: center; animation: kage-blink 4.5s infinite; }
+.kage[data-state="alert"] { --kage-rim: var(--scarf); }
+.kage[data-state="asleep"], .kage[data-state="asleep"] [data-part="eyes"] { animation: none; }
+@keyframes kage-float { 50% { transform: translateY(calc(var(--kage-float-distance) * -1)); } }
+@keyframes kage-blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(0.08); } }
+@media (prefers-reduced-motion: reduce) { .kage, .kage [data-part="eyes"] { animation: none; } }
+
+/* Estado como texto: siempre icono o palabra además del color. */
+.state { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full); border: 1px solid currentColor; font: 600 var(--text-sm)/1.4 var(--font-ui); }
+.state[data-state="safe"] { color: var(--ok-text); }
+.state[data-state="warn"] { color: var(--warn-text); }
+.state[data-state="alert"] { color: var(--danger-text); }

@@ -1,0 +1,20 @@
+#!/bin/sh
+# hint/pista, flag, explain/explica: ask the web page (through dojod) and print its answer.
+name=$(basename "$0")
+case "$name" in
+  hint|pista) kind=HINT ;;
+  flag) kind=FLAG ;;
+  explain|explica) kind=EXPLAIN ;;
+  *) echo "usage: hint | flag <FLAG{...}> | explain <command>" >&2; exit 2 ;;
+esac
+[ -p /run/dojo/req ] || { echo "dojo: control channel not ready" >&2; exit 1; }
+payload=$(printf '%s' "$*" | base64 | tr -d '\n')
+printf '%s %s\n' "$kind" "$payload" > /run/dojo/req
+answer=$(timeout 5 head -n 1 /run/dojo/rep)
+if [ -n "$answer" ]; then
+  printf '%s' "$answer" | base64 -d
+  echo
+else
+  echo "dojo: no answer from the page / sin respuesta de la página" >&2
+  exit 1
+fi
