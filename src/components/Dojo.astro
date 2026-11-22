@@ -80,7 +80,7 @@ const spriteDefs = kageSprite.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg
           </div>
         </div>
         <div class="boot" id="boot-status" role="status">{t.booting}<span class="bar-track"><span class="bar-fill" id="boot-bar"></span></span></div>
-        <div id="terminal" class="terminal" tabindex="-1" aria-label={t.terminalLabel}></div>
+        <div id="terminal" class="terminal" tabindex="-1" role="region" aria-label={t.terminalLabel}></div>
         <div class="solved" id="solved" hidden>
           <p><strong>{t.learned}:</strong> <span id="concept"></span></p>
           <button type="button" class="btn primary" id="next-btn">{t.next}</button>

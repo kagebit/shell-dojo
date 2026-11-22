@@ -20,7 +20,8 @@ export const replyLine = (text: string) => `REPLY ${toBase64(text)}\n`;
 
 /** Parses one line from the guest. Unknown or malformed lines return null (never throw on guest input). */
 export function parseGuestLine(line: string): GuestMessage | null {
-  const clean = line.replace(/\r$/, '');
+  // The UART can emit a stray byte (0xFF) when the guest opens the port: drop anything before the command word.
+  const clean = line.replace(/\r$/, '').replace(/^[^A-Z]+/, '');
   const [kind, b64 = ''] = clean.split(' ', 2);
   if (kind === 'BOOTED' || kind === 'READY' || kind === 'PONG') return { kind };
   if (kind === 'HINT' || kind === 'FLAG' || kind === 'EXPLAIN') {

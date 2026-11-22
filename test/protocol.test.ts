@@ -14,6 +14,7 @@ describe('base64', () => {
 describe('parseGuestLine', () => {
   it('parses bare kinds', () => {
     for (const kind of ['BOOTED', 'READY', 'PONG'] as const) expect(parseGuestLine(kind)).toEqual({ kind });
+    expect(parseGuestLine('ÿBOOTED')).toEqual({ kind: 'BOOTED' }); // stray UART byte seen in real boots
   });
   it('parses HINT with empty arg and FLAG with arg', () => {
     expect(parseGuestLine('HINT')).toEqual({ kind: 'HINT', arg: '' });
