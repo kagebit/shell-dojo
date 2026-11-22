@@ -21,22 +21,32 @@ button { font: inherit; color: inherit; }
 .brand { font: 600 var(--text-lg)/1 var(--font-display); letter-spacing: -0.02em; }
 .steps { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; font-variant-numeric: tabular-nums; }
 .lang { color: var(--accent-text); font-weight: 600; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
-.icon-btn { width: 44px; height: 44px; border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); background: none; border-radius: var(--radius-sm); font-size: var(--text-lg); cursor: pointer; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); background: none; border-radius: var(--radius-sm); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.icon-btn svg { width: 20px; height: 20px; }
 .icon-btn:disabled { opacity: 0.4; cursor: default; }
 
 /* Belts: --paper → --warn → --kage → --ink (direction, principle 4). Colour never alone: the label says the level. */
-.belt { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; }
-.belt-dot { width: 28px; height: 10px; border-radius: var(--radius-full); border: 1px solid var(--ink); background: var(--paper); }
-.belt[data-level="2"] .belt-dot { background: var(--warn); }
-.belt[data-level="3"] .belt-dot { background: var(--kage); }
-.belt[data-level="4"] .belt-dot { background: var(--ink); }
+.belt { --belt: var(--paper); display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; white-space: nowrap; }
+.belt[data-level="2"] { --belt: var(--warn); }
+.belt[data-level="3"] { --belt: var(--kage); }
+.belt[data-level="4"] { --belt: var(--ink); }
+/* A band with a knot, so even the white belt reads as a belt on paper. */
+.belt-dot { position: relative; width: 32px; height: 8px; border-radius: 2px; border: 1px solid var(--ink); background: var(--belt); }
+.belt-dot::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 14px; translate: -50% -50%;
+  border: 1px solid var(--ink); border-radius: 2px; background: var(--belt);
+}
 
 /* ---------- two columns: 360 / rest ---------- */
 .dojo { display: grid; grid-template-columns: 360px minmax(0, 1fr); min-height: 0; }
 .panel { padding: var(--space-5) var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); overflow-y: auto; }
 .title { font: 600 var(--text-2xl)/1.1 var(--font-display); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
-.story { margin: 0; color: var(--fg-muted); }
-.goal { margin: 0; }
+.story { margin: 0; color: var(--fg-muted); max-width: 65ch; text-wrap: pretty; }
+.goal { margin: 0; max-width: 65ch; text-wrap: pretty; }
 
 .sensei { display: grid; grid-template-columns: 88px 1fr; gap: var(--space-3); align-items: start; margin-top: var(--space-3); }
 .kage { --kage-size: 88px; transition: transform var(--dur-slow) var(--ease-out); }
@@ -60,24 +70,49 @@ button { font: inherit; color: inherit; }
   transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 .btn.primary { background: var(--kage); border-color: var(--kage); color: var(--ink); }
-.btn.primary:hover:not(:disabled) { background: color-mix(in oklab, var(--kage) 94%, black); }
-.btn.ghost { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
-.btn:active:not(:disabled) { transform: translateY(1px); }
+/* Ghost: a quiet text action. No side padding, so its text lines up with the panel edge. */
+.btn.ghost {
+  padding-inline: 0; border-color: transparent; color: var(--fg-muted); font-weight: 400;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: from-font;
+}
 .btn:disabled { opacity: 0.4; cursor: default; }
+@media (hover: hover) {
+  .btn:hover:not(:disabled), .icon-btn:hover:not(:disabled) { background-color: color-mix(in oklab, currentColor 8%, transparent); }
+  .btn.primary:hover:not(:disabled) { background-color: color-mix(in oklab, var(--kage) 94%, black); }
+  .btn.ghost:hover:not(:disabled) { background-color: transparent; color: var(--fg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active:not(:disabled), .icon-btn:active:not(:disabled) { transform: scale(0.96); }
+}
+
+/* Panel tools: Hint (primary) and Explain (secondary) fill the row together, or stack full width when the
+   label is too long (ES); Restart sits under them as a quiet action aligned to the panel edge. */
+.panel .actions .btn { flex: 1 0 auto; white-space: nowrap; }
+.panel > .btn.ghost { align-self: flex-start; margin-top: calc(var(--space-2) * -1); }
 .progress-line { margin-top: auto; font-size: var(--text-sm); }
 .link { background: none; border: 0; padding: 0; min-height: 44px; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* ---------- the terminal: the only permanent dark surface ---------- */
-.stage { position: relative; display: grid; grid-template-rows: auto 1fr auto; background: var(--ink); color: var(--paper); min-height: 0; }
-.terminal { padding: var(--space-3) var(--space-4); min-height: 0; }
-.terminal .xterm { height: 100%; }
-.boot { padding: var(--space-3) var(--space-4) 0; font: 400 var(--text-sm)/1.4 var(--font-mono); color: var(--kage-soft); }
+/* One column for boot line, terminal and solved strip: 80 cols centred in the dark stage, so wide screens get
+   even margins instead of a dead area on the right.
+   shortcut: 736px = 80 cols × 9px (Geist Mono 15px, set in scripts/dojo.ts) + the overlay scrollbar; update if the font size changes. */
+.stage {
+  --term-w: 736px; --term-pad: max(var(--space-4), (100% - var(--term-w)) / 2);
+  position: relative; display: grid; grid-template-rows: auto 1fr auto; background: var(--ink); color: var(--paper); min-height: 0;
+}
+/* xterm adds its own class "terminal" to the element it creates inside #terminal, so `.terminal` used to pad
+   both boxes and xterm's #000 viewport showed as a second frame. The padding lives only on xterm's element
+   (FitAddon subtracts it when it counts rows), and its viewport is painted ink: one surface. */
+.stage > .terminal { min-height: 0; }
+.terminal.xterm { height: 100%; padding: var(--space-3) var(--term-pad); }
+.stage .xterm-viewport { background-color: var(--ink); }
+.boot { padding: var(--space-3) var(--term-pad) 0; font: 400 var(--text-sm)/1.4 var(--font-mono); color: var(--kage-soft); }
 .boot[hidden] { display: none; }
 .bar-track { display: block; height: 2px; margin-top: var(--space-2); background: color-mix(in oklab, var(--paper) 15%, transparent); overflow: hidden; }
 .bar-fill { display: block; height: 100%; background: var(--kage-soft); transform: scaleX(0); transform-origin: left; }
 .solved {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-  padding: var(--space-3) var(--space-4); background: var(--night); border-top: 1px solid color-mix(in oklab, var(--kage-soft) 40%, transparent);
+  padding: var(--space-3) var(--term-pad); background: var(--night); border-top: 1px solid color-mix(in oklab, var(--kage-soft) 40%, transparent);
 }
 .solved[hidden] { display: none; }
 .solved p { margin: 0; }
@@ -98,7 +133,10 @@ button { font: inherit; color: inherit; }
   .bar { flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3); }
   .dojo { grid-template-columns: 1fr; }
   .panel { padding: var(--space-4) var(--space-3); }
+  .dojo { grid-template-rows: auto 1fr; } /* the stage takes the spare height, not the panel */
   .stage { min-height: 50dvh; }
+  .panel .actions .btn { flex-grow: 0; }
+  .foot { padding-inline: var(--space-3); }
 }
 
 @media (prefers-reduced-motion: reduce) {

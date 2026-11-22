@@ -1,0 +1,53 @@
+# shell-dojo
+
+**Learn Linux by doing. Right here.** Linux challenges with a real terminal in your browser and a sensei, Kage, who gives hints. No accounts, nothing to install, nothing leaves the page.
+
+[Español](README.es.md)
+
+![The challenge screen: the statement and Kage on the left, a real Linux terminal on the right](docs/media/challenge.png)
+
+## What it is
+
+- A real 32-bit Linux (kernel 7.1 + BusyBox, 8.6 MB) running in your browser with [v86](https://github.com/copy/v86). It boots in a few seconds and has no network.
+- Challenges in English and Spanish. Each one has a story, a goal, a flag to find and three hints that go from a nudge to the answer.
+- Inside the terminal: `hint` / `pista` for the next hint, `explain <command>` / `explica <command>` to break a command down, `flag DOJO{...}` to submit.
+- Progress stays in your browser (localStorage) and can be exported as JSON.
+- Desktop-first: on a phone you can read the challenge, and the page tells you why the terminal wants a keyboard.
+
+v0.1.0 has 5 challenges (levels 1–2: files, hidden files, finding things, grep, permissions). The plan is 20 in 4 levels, a teacher mode and a landing page for v1.0.
+
+## Run it locally
+
+Needs Node 22 and, for the guest image, Debian or Arch (see [image/README.md](image/README.md)).
+
+```bash
+npm ci
+image/build.sh legal       # builds the Linux image with Buildroot (1–2 h the first time; or copy a built one into image/out/)
+image/fetch-bios.sh        # SeaBIOS for v86, pinned and hash-checked
+npm run v86                # copies runtime, BIOS and image into public/v86/
+npm run build && npm run preview
+```
+
+Tests: `npm test` (unit: challenge schema, every flag, protocol, explain, progress) and `npx playwright test` (boots the real image, solves challenge 1 in Spanish, axe, production CSP).
+
+## How it works
+
+The terminal is the guest's first serial port, wired to [xterm.js](https://xtermjs.org). A second serial port is a small control channel: the page sends each challenge's setup script, and the guest's `hint`, `flag` and `explain` commands ask the page for their answer. Flags are checked by SHA-256 in the browser. Details in [image/README.md](image/README.md) and [docs/threat-model.md](docs/threat-model.md).
+
+## Writing a challenge
+
+One file per challenge in `challenges/<nn>-<slug>.yaml`, validated by [challenges/schema.json](challenges/schema.json): title, story, goal, concept (EN and ES), three hints, `flag_sha256` and a `setup` shell script that runs as root in the guest and only touches `/home/dojo/tatami`. The tests check that the flag written by the setup matches the hash.
+
+It is a dojo, not an exam: the flags are in the page source for anyone who looks. Nothing is graded.
+
+## Licences
+
+- Code: [MIT](LICENSE). Challenge texts, hints and explanations: [CC BY 4.0](LICENSE-CONTENT).
+- The guest image is built from GPL-2.0 (Linux, BusyBox) and LGPL-3.0 (SeaBIOS) software. Their complete source is published next to the image when the site goes public; see [docs/gpl-notes.md](docs/gpl-notes.md).
+- v86 is BSD-2-Clause, xterm.js is MIT, the fonts are OFL-1.1.
+
+Security: [SECURITY.md](SECURITY.md).
+
+---
+
+shell-dojo by kagebit · Kage is the kagebit mascot.

@@ -38,9 +38,9 @@ const spriteDefs = kageSprite.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg
       <span class="brand">shell-dojo</span>
       <span class="belt" data-level={first.level} id="belt"><span class="belt-dot" aria-hidden="true"></span><span id="level-label">{t.level(first.level)}</span></span>
       <nav class="steps" aria-label={t.challengeOf(1, challenges.length)}>
-        <button type="button" class="icon-btn" id="prev" aria-label={t.prev}>‹</button>
+        <button type="button" class="icon-btn" id="prev" aria-label={t.prev}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l-5 5 5 5" /></svg></button>
         <span id="counter" aria-live="polite">{t.challengeOf(1, challenges.length)}</span>
-        <button type="button" class="icon-btn" id="next-top" aria-label={t.next}>›</button>
+        <button type="button" class="icon-btn" id="next-top" aria-label={t.next}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l5 5-5 5" /></svg></button>
       </nav>
       <a class="lang" href={other} hreflang={lang === 'en' ? 'es' : 'en'}>{t.langSwitch}</a>
     </header>
@@ -64,8 +64,8 @@ const spriteDefs = kageSprite.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg
         <div class="actions">
           <button type="button" class="btn primary" id="hint-btn" disabled>{t.hint}</button>
           <button type="button" class="btn" id="explain-btn" disabled>{t.explainLast}</button>
-          <button type="button" class="btn ghost" id="restart-btn" disabled>{t.restart}</button>
         </div>
+        <button type="button" class="btn ghost" id="restart-btn" disabled>{t.restart}</button>
 
         <p class="progress-line"><button type="button" class="link" id="export-btn">{t.exportProgress}</button></p>
       </aside>
@@ -91,7 +91,7 @@ const spriteDefs = kageSprite.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg
     <footer class="foot">
       <span>{t.footer}</span>
       <a href="https://github.com/copy/v86" rel="noopener">v86 (BSD-2-Clause)</a>
-      <span>{t.licenses}: <code>LICENSES/</code></span>
+      <a href={lang === 'es' ? '/es/licencias/' : '/licenses/'}>{t.licenses}</a>
     </footer>
 
     <script type="application/json" id="dojo-data" set:html={JSON.stringify({ lang, challenges }).replace(/</g, '\\u003c')} />

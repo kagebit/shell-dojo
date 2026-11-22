@@ -1,0 +1,53 @@
+# shell-dojo
+
+**Aprende Linux haciendo. Aquí mismo.** Retos de Linux con una terminal de verdad en tu navegador y un sensei, Kage, que da pistas. Sin cuentas, sin instalar nada y sin que nada salga de la página.
+
+[English](README.md)
+
+![La pantalla de reto: el enunciado y Kage a la izquierda, una terminal Linux de verdad a la derecha](docs/media/challenge.png)
+
+## Qué es
+
+- Un Linux de 32 bits de verdad (kernel 7.1 + BusyBox, 8,6 MB) que corre en tu navegador con [v86](https://github.com/copy/v86). Arranca en unos segundos y no tiene red.
+- Retos en español e inglés. Cada uno tiene una historia, un objetivo, una flag que encontrar y tres pistas que van de un empujón a la respuesta.
+- Dentro de la terminal: `pista` / `hint` para la siguiente pista, `explica <comando>` / `explain <comando>` para desmontar un comando y `flag DOJO{...}` para enviar la flag.
+- El progreso se queda en tu navegador (localStorage) y se puede exportar en JSON.
+- Pensado para ordenador: en el móvil puedes leer el reto y la página te explica por qué la terminal necesita teclado.
+
+v0.1.0 trae 5 retos (niveles 1–2: archivos, archivos ocultos, buscar, grep y permisos). Para v1.0 el plan son 20 retos en 4 niveles, modo profesor y landing.
+
+## Ejecutarlo en local
+
+Necesitas Node 22 y, para la imagen, Debian o Arch (ver [image/README.md](image/README.md)).
+
+```bash
+npm ci
+image/build.sh legal       # construye la imagen Linux con Buildroot (1–2 h la primera vez; o copia una ya hecha en image/out/)
+image/fetch-bios.sh        # SeaBIOS para v86, fijada y con hash comprobado
+npm run v86                # copia el runtime, la BIOS y la imagen a public/v86/
+npm run build && npm run preview
+```
+
+Tests: `npm test` (unitarios: esquema de retos, cada flag, protocolo, explica y progreso) y `npx playwright test` (arranca la imagen real, resuelve el reto 1 en español, axe y CSP de producción).
+
+## Cómo funciona
+
+La terminal es el primer puerto serie del Linux invitado, conectado a [xterm.js](https://xtermjs.org). Un segundo puerto serie hace de canal de control: la página manda el script de preparación de cada reto, y los comandos `pista`, `flag` y `explica` del invitado le piden la respuesta a la página. Las flags se comprueban por SHA-256 en el navegador. Detalles en [image/README.md](image/README.md) y [docs/threat-model.md](docs/threat-model.md).
+
+## Escribir un reto
+
+Un archivo por reto en `challenges/<nn>-<slug>.yaml`, validado por [challenges/schema.json](challenges/schema.json): título, historia, objetivo y concepto (EN y ES), tres pistas, `flag_sha256` y un script `setup` que se ejecuta como root en el invitado y solo toca `/home/dojo/tatami`. Los tests comprueban que la flag que escribe el setup coincide con el hash.
+
+Es un dojo, no un examen: las flags están en el código de la página para quien quiera mirar. Nada se califica.
+
+## Licencias
+
+- Código: [MIT](LICENSE). Enunciados, pistas y explicaciones: [CC BY 4.0](LICENSE-CONTENT).
+- La imagen se construye con software GPL-2.0 (Linux, BusyBox) y LGPL-3.0 (SeaBIOS). Su código fuente completo se publica junto a la imagen cuando la web sea pública; ver [docs/gpl-notes.md](docs/gpl-notes.md).
+- v86 es BSD-2-Clause, xterm.js es MIT y las tipografías son OFL-1.1.
+
+Seguridad: [SECURITY.md](SECURITY.md).
+
+---
+
+shell-dojo by kagebit · Kage es la mascota de kagebit.

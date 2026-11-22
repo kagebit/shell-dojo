@@ -1,0 +1,55 @@
+---
+import '@fontsource/geist/latin-400.css';
+import '@fontsource/geist/latin-600.css';
+import '@fontsource/space-grotesk/latin-600.css';
+import '../styles/tokens.css';
+import '../styles/licenses.css';
+import type { Lang } from '../lib/challenges';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const home = es ? '/es/' : '/';
+const rows = [
+  ['v86', 'BSD-2-Clause', es ? 'el emulador x86 que corre en tu navegador' : 'the x86 emulator running in your browser', 'https://github.com/copy/v86'],
+  ['xterm.js', 'MIT', es ? 'la terminal' : 'the terminal', 'https://github.com/xtermjs/xterm.js'],
+  ['Linux 7.1.13', 'GPL-2.0-only', es ? 'el kernel de la imagen' : 'the kernel in the image', 'https://www.kernel.org'],
+  ['BusyBox 1.38.0', 'GPL-2.0-only', es ? 'la shell y las herramientas' : 'the shell and tools', 'https://busybox.net'],
+  ['musl 1.2.6', 'MIT', es ? 'la biblioteca C de la imagen' : 'the C library in the image', 'https://musl.libc.org'],
+  ['SeaBIOS rel-1.16.2 + SeaVGABIOS', 'LGPL-3.0', es ? 'la BIOS que arranca el emulador' : 'the BIOS the emulator boots', 'https://www.seabios.org'],
+  ['Buildroot 2026.08.2', 'GPL-2.0-or-later', es ? 'el sistema que construye la imagen' : 'the system that builds the image', 'https://buildroot.org'],
+  ['Geist, Geist Mono, Space Grotesk', 'OFL-1.1', es ? 'las tipografías' : 'the typefaces', 'https://fontsource.org'],
+];
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{es ? 'Licencias · shell-dojo' : 'Licences · shell-dojo'}</title>
+    <meta name="description" content={es ? 'Licencias del código, los retos y la imagen Linux de shell-dojo.' : 'Licences of the shell-dojo code, challenges and Linux image.'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="doc">
+      <p><a href={home}>{es ? '← Volver al dojo' : '← Back to the dojo'}</a></p>
+      <h1>{es ? 'Licencias' : 'Licences'}</h1>
+      <p>{es
+        ? 'El código de shell-dojo es MIT. Los enunciados, pistas y explicaciones son CC BY 4.0: puedes usarlos en clase citando «shell-dojo by kagebit».'
+        : 'shell-dojo code is MIT. Challenge texts, hints and explanations are CC BY 4.0: use them in class, crediting "shell-dojo by kagebit".'}</p>
+      <h2>{es ? 'Lo que se descarga en tu navegador' : 'What your browser downloads'}</h2>
+      <table>
+        <thead><tr><th scope="col">{es ? 'Pieza' : 'Piece'}</th><th scope="col">{es ? 'Licencia' : 'Licence'}</th><th scope="col">{es ? 'Qué es' : 'What it is'}</th></tr></thead>
+        <tbody>
+          {rows.map(([name, lic, what, url]) => (
+            <tr><td><a href={url} rel="noopener">{name}</a></td><td><code>{lic}</code></td><td>{what}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <h2>{es ? 'Código fuente de la imagen' : 'Source code of the image'}</h2>
+      <p>{es
+        ? 'La imagen incluye software GPL y LGPL. Su código fuente completo (paquetes, parches, configuración y scripts de construcción) se publicará en este mismo sitio, junto a la imagen, antes de abrir la web al público.'
+        : 'The image includes GPL and LGPL software. Its complete source (packages, patches, configuration and build scripts) will be published on this same site, next to the image, before the site opens to the public.'}</p>
+    </main>
+  </body>
+</html>
