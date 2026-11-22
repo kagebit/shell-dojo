@@ -27,4 +27,7 @@ tar -C "$STAGE" -czf "$TAR" .
 rm -rf "$STAGE"
 ls -lh "$TAR"
 cat "$TAR.sha256"
-echo "Carry $TAR and $TAR.sha256 to the other machine."
+# One file to carry: the .tar.gz and its .sha256 together (no second compression).
+BUNDLE="$HOME/shell-dojo-image-$STAMP.tar"
+tar -C "$K" -cf "$BUNDLE" "$(basename "$TAR")" "$(basename "$TAR").sha256"
+echo "Carry this file to the other machine: $BUNDLE"
