@@ -1,0 +1,33 @@
+---
+// kagebit site kit: the body of a policy page (title, draft notice, prose). Source of truth:
+// _hq/kit/site/ (pinned by sha256 in test/kit.test.ts). The site's layout wraps it.
+import { DRAFT, otherLang, type Lang, type LegalPage } from './legal';
+
+interface Props { lang: Lang; page: LegalPage; title: string; draft?: boolean }
+const { lang, page, title, draft = true } = Astro.props;
+const [alt, altHref] = otherLang(lang, page);
+---
+
+<article class="kit-legal">
+  <p class="kit-alt"><a href={altHref} lang={alt} hreflang={alt}>{alt === 'es' ? 'Leer en español' : 'Read in English'}</a></p>
+  <h1>{title}</h1>
+  {draft && <p class="kit-draft" role="note">{DRAFT[lang]}</p>}
+  <slot />
+</article>
+
+<style>
+  .kit-legal { max-width: 72ch; margin-inline: auto; padding: 48px var(--kit-gutter, 24px) 0; color: var(--kit-fg, inherit); line-height: 1.65; }
+  .kit-legal h1 { margin: 0 0 16px; font: 700 clamp(2rem, 1.5rem + 2vw, 2.75rem)/1.1 var(--kit-display, inherit); letter-spacing: -0.02em; text-wrap: balance; }
+  .kit-alt { margin: 0 0 24px; font-size: 0.875rem; }
+  .kit-alt a, .kit-legal :global(a) { color: var(--kit-fg, inherit); text-decoration: underline; text-decoration-color: var(--kit-accent, currentColor); text-underline-offset: 0.2em; }
+  .kit-draft { margin: 0 0 32px; padding: 12px 16px; border-left: 3px solid var(--kit-accent, currentColor); background: var(--kit-surface, transparent); font-size: 0.9375rem; }
+  .kit-legal :global(h2) { margin: 48px 0 12px; font: 600 1.5rem/1.25 var(--kit-display, inherit); text-wrap: balance; }
+  .kit-legal :global(h3) { margin: 32px 0 8px; font: 600 1.125rem/1.4 var(--kit-display, inherit); }
+  .kit-legal :global(p), .kit-legal :global(ul) { margin: 0 0 16px; text-wrap: pretty; }
+  .kit-legal :global(li) { margin-bottom: 6px; }
+  .kit-legal :global(code) { font: 0.9em/1 var(--kit-mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+  /* Markdown tables have no wrapper: the table itself scrolls on a narrow screen. */
+  .kit-legal :global(table) { display: block; overflow-x: auto; border-collapse: collapse; margin: 0 0 16px; font-size: 0.9375rem; }
+  .kit-legal :global(th), .kit-legal :global(td) { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--kit-line, rgb(128 128 128 / 0.3)); }
+  .kit-legal :global(th) { font-weight: 600; }
+</style>

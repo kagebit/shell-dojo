@@ -1,0 +1,33 @@
+---
+layout: ../layouts/Legal.astro
+title: Third-party notices
+description: The emulator, the terminal, the Linux image, the BIOS and the fonts that shell-dojo serves, with their licences, and the status of the image's source code.
+lang: en
+page: third-party
+---
+
+This page summarises `THIRD_PARTY_NOTICES.md` in the repository, which, with the licence texts in its `licenses/` folder, is the authoritative list.
+
+## What your browser downloads
+
+- [v86](https://github.com/copy/v86) (BSD-2-Clause): the x86 emulator running in your browser.
+- [xterm.js](https://github.com/xtermjs/xterm.js) and its fit add-on (MIT): the terminal.
+- [yaml](https://github.com/eemeli/yaml) (ISC): reads the challenge files.
+- Geist, Geist Mono and Space Grotesk (SIL Open Font License 1.1, through [Fontsource](https://fontsource.org)): the typefaces.
+
+## Inside the Linux image and the BIOS
+
+- [Linux](https://www.kernel.org) 7.1.13 (GPL-2.0-only, with the Linux syscall note): the kernel.
+- [BusyBox](https://busybox.net) 1.38.0 (GPL-2.0-only): the shell and the tools.
+- [musl](https://musl.libc.org) 1.2.6 (MIT): the C library.
+- GCC runtime 15.3.0 (GPL-3.0 with the GCC Runtime Library Exception).
+- [Buildroot](https://buildroot.org) 2026.08.2 skeleton and init scripts (GPL-2.0-or-later); Buildroot also builds the image.
+- [SeaBIOS](https://www.seabios.org) rel-1.16.2 and SeaVGABIOS (LGPL-3.0): the BIOS the emulator boots.
+
+The site is built with Astro (MIT), which is not served.
+
+## Source code of the image
+
+The image includes GPL and LGPL software. Its complete corresponding source code (packages, patches, configuration and build scripts) **will be published together with the image before the site opens to the public**. Until then the site is not public. How and where it will be published is still being decided.
+
+The licence of shell-dojo itself is in [Terms and license](/terms/).

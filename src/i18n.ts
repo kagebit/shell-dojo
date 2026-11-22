@@ -34,8 +34,6 @@ export const ui = {
     linkCopied: 'Link copied',
     startAnyway: 'Start anyway',
     terminalLabel: 'Linux terminal',
-    footer: 'Linux emulated in your browser with v86. Nothing leaves this page.',
-    licenses: 'Licenses and source code',
   },
   es: {
     htmlTitle: 'shell-dojo · Aprende Linux haciendo',
@@ -70,8 +68,6 @@ export const ui = {
     linkCopied: 'Enlace copiado',
     startAnyway: 'Empezar igualmente',
     terminalLabel: 'Terminal de Linux',
-    footer: 'Linux emulado en tu navegador con v86. Nada sale de esta página.',
-    licenses: 'Licencias y código fuente',
   },
 } as const;
 

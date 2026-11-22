@@ -1,0 +1,37 @@
+---
+layout: ../layouts/Legal.astro
+title: Privacy
+description: shell-dojo runs a Linux virtual machine in your browser with no network, and keeps your progress in this browser only. Draft pending review.
+lang: en
+page: privacy
+---
+
+Contact details for the person or organisation responsible will be added before publication.
+
+## Everything runs in your browser
+
+shell-dojo emulates a small Linux computer **inside your browser**, with v86. The commands you type, the files you create and the answers to the challenges stay inside that emulated computer, in the page's memory. Nothing you type is sent to a server.
+
+## The virtual machine has no network
+
+The emulated computer has **no network connection**: the emulator is started without any network backend, and the Linux image has no network configured. Commands inside it cannot reach the internet, your local network or this website. The page talks to the virtual machine only through two emulated serial ports (the terminal and a control channel for the challenges), both inside your browser.
+
+## What the page downloads
+
+On a computer, the page downloads the emulator, the BIOS and the Linux image (about 11.5 MB in all) **from this same site**; its security policy allows no other origin. On a phone it shows "Best on desktop" and downloads none of them.
+
+## Your progress stays in this browser
+
+Your progress (which challenges you solved and when, and how many hints you used in each) is saved in this browser's `localStorage`, under the key `shell-dojo:progress`. It is never sent anywhere, there is no account, and another browser or device does not see it. "Export progress" saves a copy as a JSON file on your device. To delete it, clear this site's data in your browser. See [Cookies and storage](/cookies/).
+
+## What the site does not do
+
+No cookies, no analytics, no tracking, no third-party scripts. The fonts are served by the site itself.
+
+## Hosting
+
+**Hosting is not decided yet.** Whoever hosts the site may keep standard access logs (for example IP address, requested files and browser). Those logs can show that a visitor downloaded the Linux image, but never what was typed in it. This section will be completed when the host is chosen.
+
+## Scope
+
+This page covers the shell-dojo website. The other kagebit projects have their own policies.

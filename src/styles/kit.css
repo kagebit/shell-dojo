@@ -1,0 +1,8 @@
+/* Read by the shared site kit (src/kit). tokens.css is the brand file copied as is, so the mapping lives here. */
+:root {
+  --kit-fg: var(--fg); --kit-muted: var(--fg-muted); --kit-accent: var(--scarf);
+  --kit-line: color-mix(in oklab, var(--ink) 12%, transparent);
+  --kit-surface: color-mix(in oklab, var(--ink) 4%, transparent);
+  --kit-display: var(--font-display); --kit-mono: var(--font-mono);
+}
+.kit-foot a, .kit-legal a { color: var(--accent-text); }

@@ -9,6 +9,7 @@ import '../styles/dojo.css';
 import kageSprite from '../assets/kage-states.svg?raw';
 import { parseChallenges, type Lang } from '../lib/challenges';
 import { ui } from '../i18n';
+import SiteFoot from './SiteFoot.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -34,6 +35,7 @@ const spriteDefs = kageSprite.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg
     <svg class="sprite" width="0" height="0" aria-hidden="true" set:html={spriteDefs} />
     <a class="skip" href="#terminal">{t.skip}</a>
 
+    <div class="app">
     <header class="bar">
       <span class="brand">shell-dojo</span>
       <span class="belt" data-level={first.level} id="belt"><span class="belt-dot" aria-hidden="true"></span><span id="level-label">{t.level(first.level)}</span></span>
@@ -87,12 +89,9 @@ const spriteDefs = kageSprite.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg
         </div>
       </section>
     </main>
+    </div>
 
-    <footer class="foot">
-      <span>{t.footer}</span>
-      <a href="https://github.com/copy/v86" rel="noopener">v86 (BSD-2-Clause)</a>
-      <a href={lang === 'es' ? '/es/licencias/' : '/licenses/'}>{t.licenses}</a>
-    </footer>
+    <SiteFoot lang={lang} />
 
     <script type="application/json" id="dojo-data" set:html={JSON.stringify({ lang, challenges }).replace(/</g, '\\u003c')} />
     <script>

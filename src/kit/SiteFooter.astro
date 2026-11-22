@@ -1,0 +1,36 @@
+---
+// kagebit site kit: the four-column footer. Source of truth: _hq/kit/site/ (pinned by sha256 in
+// test/kit.test.ts). Colours and fonts come from the site through --kit-* custom properties.
+import type { Column } from './legal';
+
+interface Props { label: string; columns: Column[]; note: string }
+const { label, columns, note } = Astro.props;
+const external = (href: string) => /^https?:/.test(href);
+---
+
+<footer class="kit-foot">
+  <div class="kit-in">
+    <nav class="kit-cols" aria-label={label}>
+      {columns.map((c) => (
+        <div>
+          <p class="kit-title">{c.title}</p>
+          <ul>{c.links.map(([text, href]) => <li><a href={href} rel={external(href) ? 'noopener' : undefined}>{text}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+    <p class="kit-note">{note}</p>
+  </div>
+</footer>
+
+<style>
+  .kit-foot { margin-top: 64px; border-top: 1px solid var(--kit-line, rgb(128 128 128 / 0.3)); }
+  .kit-in { max-width: var(--kit-max, 1200px); margin-inline: auto; padding: 40px var(--kit-gutter, 24px) 48px; display: grid; gap: 32px; }
+  .kit-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  @media (max-width: 767px) { .kit-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kit-title { margin: 0 0 8px; font: 600 0.875rem/1.4 var(--kit-display, inherit); color: var(--kit-fg, inherit); }
+  .kit-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  /* 24 px tall at least: the WCAG 2.2 target size. */
+  .kit-foot a { display: inline-block; min-height: 24px; padding-block: 3px; font-size: 0.875rem; line-height: 1.25rem; color: var(--kit-muted, inherit); text-decoration: none; }
+  .kit-foot a:hover { color: var(--kit-fg, inherit); text-decoration: underline; text-decoration-color: var(--kit-accent, currentColor); text-underline-offset: 0.2em; }
+  .kit-note { margin: 0; font-size: 0.8125rem; line-height: 1.25rem; color: var(--kit-muted, inherit); max-width: 70ch; }
+</style>

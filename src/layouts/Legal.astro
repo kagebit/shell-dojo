@@ -1,0 +1,45 @@
+---
+// Layout of the policy pages (src/pages/*.md and src/pages/es/*.md): fonts and brand tokens, a way back
+// to the dojo, the kit's policy body and the shared footer. No emulator and no script on these pages.
+import '@fontsource/geist/latin-400.css';
+import '@fontsource/geist/latin-600.css';
+import '@fontsource/space-grotesk/latin-600.css';
+import '../styles/tokens.css';
+import SiteFoot from '../components/SiteFoot.astro';
+import LegalPage from '../kit/LegalPage.astro';
+import type { Lang, LegalPage as Page } from '../kit/legal';
+
+interface Props { frontmatter: { title: string; description: string; lang: Lang; page: Page } }
+const { title, description, lang, page } = Astro.props.frontmatter;
+const es = lang === 'es';
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${title} · shell-dojo`}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{es ? 'Saltar al contenido' : 'Skip to content'}</a>
+    <header class="legal-top"><a href={es ? '/es/' : '/'}>{es ? '← Volver al dojo' : '← Back to the dojo'}</a></header>
+    <main id="main">
+      <LegalPage lang={lang} page={page} title={title}><slot /></LegalPage>
+    </main>
+    <SiteFoot lang={lang} />
+  </body>
+</html>
+
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 400 var(--text-base)/1.5 var(--font-ui); -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>
+<style>
+  .skip { position: absolute; left: var(--space-3); top: -48px; padding: var(--space-2) var(--space-3); background: var(--ink); color: var(--paper); border-radius: var(--radius-sm); z-index: 10; }
+  .skip:focus { top: var(--space-2); }
+  .legal-top { max-width: 72ch; margin-inline: auto; padding: var(--space-3) var(--space-4) 0; }
+  .legal-top a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-text); font-weight: 600; text-underline-offset: 3px; }
+</style>
