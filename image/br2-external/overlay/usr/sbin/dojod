@@ -1,12 +1,14 @@
 #!/bin/sh
 # dojod: control channel between this guest and the web page, over /dev/ttyS1.
+# Started (and restarted if it dies) by init: see /etc/inittab.
 # Everything runs inside the visitor's browser (v86); the guest has no network.
 #
 # page -> guest (one line each):
 #   SETUP <base64 shell script>   run a challenge setup as root, answer "READY"
-#   REPLY <base64 text>           answer for the student command waiting on $REP
-# guest -> page (one line each, written by /usr/bin/dojo-cmd):
-#   BOOTED | HINT <b64> | FLAG <b64> | EXPLAIN <b64>
+#   REPLY <id> <base64 text>      answer for the student command with that id (see dojo-cmd)
+# guest -> page (one line each):
+#   BOOTED                        dojod is up
+#   HINT|FLAG|EXPLAIN <id> <b64>  written by /usr/bin/dojo-cmd
 TTY=/dev/ttyS1
 DIR=/run/dojo
 REQ=$DIR/req
@@ -19,7 +21,10 @@ chmod 755 "$DIR"
 stty -F "$TTY" 115200 raw -echo 2>/dev/null
 
 # Student commands -> page. cat ends when each writer closes, so loop.
+# A respawned dojod replaces the forwarder of the previous one.
+[ -f "$DIR/fwd.pid" ] && kill "$(cat "$DIR/fwd.pid")" 2>/dev/null
 ( while true; do cat "$REQ" > "$TTY"; done ) &
+echo $! > "$DIR/fwd.pid"
 
 echo BOOTED > "$TTY"
 
@@ -27,7 +32,8 @@ exec 3< "$TTY"
 while IFS= read -r line <&3; do
   line=$(printf '%s' "$line" | tr -d '\r')
   cmd=${line%% *}
-  arg=${line#* }
+  arg=${line#"$cmd"}
+  arg=${arg# }
   case "$cmd" in
     SETUP)
       printf '%s' "$arg" | base64 -d > "$DIR/setup.sh" 2>/dev/null

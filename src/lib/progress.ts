@@ -15,7 +15,15 @@ export function loadProgress(storage: Pick<Storage, 'getItem'> | undefined = glo
     if (!raw) return empty();
     const data = JSON.parse(raw);
     if (data?.version !== 1 || typeof data.solved !== 'object' || typeof data.hints !== 'object') return empty();
-    return { version: 1, solved: { ...data.solved }, hints: { ...data.hints } };
+    // Storage is user-editable: keep only well-formed entries.
+    const solved: Progress['solved'] = {};
+    for (const [id, date] of Object.entries(data.solved ?? {})) if (typeof date === 'string') solved[id] = date;
+    const hints: Progress['hints'] = {};
+    for (const [id, n] of Object.entries(data.hints ?? {})) {
+      const v = Math.trunc(Number(n));
+      if (Number.isFinite(v)) hints[id] = Math.min(3, Math.max(0, v));
+    }
+    return { version: 1, solved, hints };
   } catch {
     return empty();
   }

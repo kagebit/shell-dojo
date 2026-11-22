@@ -22,7 +22,7 @@ hints:
 flag_sha256: 2a85eae0b0b839b32431a6b265eb6c71a55155c4ca9910236604bb213971c58d
 setup: |
   d=/home/dojo/tatami/02
-  rm -rf "$d"; mkdir -p "$d"
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
   printf 'Nothing to see here. / Aquí no hay nada.\n' > "$d/note.txt"
   printf 'DOJO{dots_hide_in_plain_sight}\n' > "$d/.shadow"
   chown -R dojo:dojo /home/dojo/tatami

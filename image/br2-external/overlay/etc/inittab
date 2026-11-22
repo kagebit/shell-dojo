@@ -14,5 +14,8 @@ null::sysinit:/bin/ln -sf /proc/self/fd/2 /dev/stderr
 # The student is logged in straight away on the first serial port (the xterm.js terminal).
 ttyS0::respawn:/bin/login -f dojo
 
+# Control channel with the web page (restarted by init if it ever stops).
+::respawn:/usr/sbin/dojod
+
 ::shutdown:/etc/init.d/rcK
 ::shutdown:/bin/umount -a -r

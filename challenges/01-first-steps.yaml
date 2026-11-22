@@ -22,6 +22,6 @@ hints:
 flag_sha256: 857893050d8aab3c4d21ddd6eededbed1ac8a691ccc67de566d3f2fe4a4aa14e
 setup: |
   d=/home/dojo/tatami/01
-  rm -rf "$d"; mkdir -p "$d"
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
   printf 'Welcome to the dojo. / Bienvenido al dojo.\nDOJO{first_steps_on_the_tatami}\n' > "$d/scroll.txt"
   chown -R dojo:dojo /home/dojo/tatami

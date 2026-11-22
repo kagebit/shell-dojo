@@ -22,7 +22,7 @@ hints:
 flag_sha256: d4f66bf82f9c062374ed3380fabcf0ba7404b5198d9008585632117909eb8af4
 setup: |
   d=/home/dojo/tatami/05
-  rm -rf "$d"; mkdir -p "$d"
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
   printf 'DOJO{owners_hold_the_key}\n' > "$d/scroll.txt"
   chown -R dojo:dojo /home/dojo/tatami
   chmod 000 "$d/scroll.txt"

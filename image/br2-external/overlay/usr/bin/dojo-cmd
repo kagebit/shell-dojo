@@ -8,9 +8,15 @@ case "$name" in
   *) echo "usage: hint | flag <FLAG{...}> | explain <command>" >&2; exit 2 ;;
 esac
 [ -p /run/dojo/req ] || { echo "dojo: control channel not ready" >&2; exit 1; }
+id=$$
 payload=$(printf '%s' "$*" | base64 | tr -d '\n')
-printf '%s %s\n' "$kind" "$payload" > /run/dojo/req
-answer=$(timeout 5 head -n 1 /run/dojo/rep)
+# Read-write open: never blocks, even if dojod is not reading right now.
+printf '%s %s %s\n' "$kind" "$id" "$payload" 1<>/run/dojo/req
+# Only our own answer counts: a late reply to an earlier (timed-out or interrupted) command is skipped.
+answer=$(timeout 5 sh -c '
+  while IFS= read -r l < /run/dojo/rep; do
+    case "$l" in "$1 "*) printf "%s" "${l#* }"; exit 0 ;; esac
+  done' sh "$id")
 if [ -n "$answer" ]; then
   printf '%s' "$answer" | base64 -d
   echo

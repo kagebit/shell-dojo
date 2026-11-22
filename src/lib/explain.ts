@@ -66,7 +66,7 @@ const CHMOD_WHAT: Record<string, Text> = {
 };
 
 function chmodMode(mode: string, lang: Lang): string | null {
-  const m = /^([ugoa]*)([+-=])([rwx]+)$/.exec(mode);
+  const m = /^([ugoa]*)([-+=])([rwx]+)$/.exec(mode);
   if (m) {
     const who = (m[1] || 'a').split('').map((c) => CHMOD_WHO[c][lang]).join(', ');
     const what = m[3].split('').map((c) => CHMOD_WHAT[c][lang]).join(', ');

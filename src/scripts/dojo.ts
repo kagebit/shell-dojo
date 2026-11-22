@@ -76,10 +76,11 @@ export function start() {
   const encoder = new TextEncoder();
   const send1 = (line: string) => emu?.serial_send_bytes(1, encoder.encode(line));
 
+  let sentRows = 0;
   function sendSetup() {
-    const rows = term.rows;
+    sentRows = term.rows;
     // stty tells the student's shell the real size of the terminal.
-    send1(setupLine(`stty -F /dev/ttyS0 rows ${rows} cols ${COLS}\n${current().setup}`));
+    send1(setupLine(`stty -F /dev/ttyS0 rows ${sentRows} cols ${COLS}\n${current().setup}`));
   }
 
   function nextHint(): string {
@@ -103,27 +104,28 @@ export function start() {
       const hint = nextHint();
       kageState('neutral', hint);
       kageMove('lean');
-      send1(replyLine(`[Kage] ${hint}`));
+      send1(replyLine(msg.id, `[Kage] ${hint}`));
       return;
     }
     if (msg.kind === 'EXPLAIN') {
       const text = explain(msg.arg || lastLine, lang);
       kageState('neutral', text);
-      send1(replyLine(text));
+      send1(replyLine(msg.id, text));
       return;
     }
     if (msg.kind === 'FLAG') {
-      if (!msg.arg.trim()) return send1(replyLine(t.flagEmpty));
-      if (await checkFlag(current(), msg.arg)) {
-        progress.solved[current().id] = new Date().toISOString();
+      const c = current(); // the student may switch challenge while the hash is computed
+      if (!msg.arg.trim()) return send1(replyLine(msg.id, t.flagEmpty));
+      if (await checkFlag(c, msg.arg)) {
+        progress.solved[c.id] = new Date().toISOString();
         saveProgress(progress);
         render();
         kageState('safe', t.flagOk);
         kageMove('spin');
-        send1(replyLine(`[Kage] ${t.flagOk}`));
+        send1(replyLine(msg.id, `[Kage] ${t.flagOk}`));
       } else {
         kageState('warn', t.flagBad);
-        send1(replyLine(`[Kage] ${t.flagBad}`));
+        send1(replyLine(msg.id, `[Kage] ${t.flagBad}`));
       }
     }
   }
@@ -151,10 +153,13 @@ export function start() {
 
   term.onData((data) => {
     if (!emu) return;
-    emu.serial0_send(data);
+    // UTF-8 bytes: serial0_send would send UTF-16 code units and break é, ñ, ¿.
+    emu.serial_send_bytes(0, encoder.encode(data));
     // Remember the last command for "explain" with no argument.
-    // shortcut: arrow-key history and tab completion are not tracked; upgrade by reading ash history if users ask.
+    // shortcut: arrow-key history and tab completion are not tracked (the line is reset); upgrade by reading ash history if users ask.
+    if (data.startsWith('\x1b') || data === '\t') { typing = ''; return; }
     for (const ch of data) {
+      if (ch === '\x03' || ch === '\x15') { typing = ''; continue; }
       if (ch === '\r') {
         const line = typing.trim();
         if (line && !/^(explain|explica)(\s|$)/.test(line)) lastLine = line;
@@ -169,7 +174,17 @@ export function start() {
     $('desktop-note').hidden = true;
     term.open($('terminal'));
     fitRows();
-    addEventListener('resize', () => { fitRows(); if (guestReady) send1(setupLine(`stty -F /dev/ttyS0 rows ${term.rows} cols ${COLS}`)); });
+    let resizeTimer = 0;
+    addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        fitRows();
+        if (guestReady && term.rows !== sentRows) {
+          sentRows = term.rows;
+          send1(setupLine(`stty -F /dev/ttyS0 rows ${sentRows} cols ${COLS}`));
+        }
+      }, 200);
+    });
     const status = $('boot-status');
     status.hidden = false;
     const bar = $('boot-bar');
@@ -182,7 +197,8 @@ export function start() {
         bios: { url: '/v86/seabios.bin' },
         vga_bios: { url: '/v86/vgabios.bin' },
         bzimage: { url: '/v86/bzImage' },
-        cmdline: 'console=ttyS0 quiet',
+        // loglevel=1: v86's harmless ACPI/MP-table warnings would scare a beginner; init's own lines still show.
+        cmdline: 'console=ttyS0 loglevel=1',
         uart1: true,
         autostart: true,
         disable_keyboard: true,
@@ -202,10 +218,12 @@ export function start() {
     const decoder = new TextDecoder();
     let pending: number[] = [];
     emu.add_listener('serial0-output-byte', (b: number) => {
-      if (pending.length === 0) requestAnimationFrame(() => {
+      if (b === 0xff) return; // stray UART byte at boot; never valid in UTF-8
+      // setTimeout, not requestAnimationFrame: rAF stops in a hidden tab and the buffer would grow.
+      if (pending.length === 0) setTimeout(() => {
         term.write(decoder.decode(new Uint8Array(pending), { stream: true }));
         pending = [];
-      });
+      }, 16);
       pending.push(b);
     });
     const lines = new LineSplitter();

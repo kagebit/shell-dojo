@@ -22,7 +22,7 @@ hints:
 flag_sha256: 9cd18f6f414b496d9ca197486595997efcefa57bb3f765e8c71b0861afb3d70a
 setup: |
   d=/home/dojo/tatami/04
-  rm -rf "$d"; mkdir -p "$d"
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
   i=1
   while [ $i -le 2000 ]; do echo "hay hay hay straw hay $i"; i=$((i+1)); done > "$d/haystack.txt"
   sed -i '1337s/.*/DOJO{grep_finds_the_needle}/' "$d/haystack.txt"

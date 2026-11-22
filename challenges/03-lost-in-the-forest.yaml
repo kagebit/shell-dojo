@@ -13,8 +13,8 @@ concept:
   en: pwd tells you where you are; find searches a whole tree of folders at once.
   es: pwd te dice dónde estás; find busca en todo un árbol de carpetas a la vez.
 hints:
-  - en: Walking folder by folder works. cd forest, ls, cd into a path, and pwd tells you where you are.
-    es: Ir carpeta a carpeta funciona. cd forest, ls, cd a un camino, y pwd te dice dónde estás.
+  - en: Walking folder by folder works. cd ~/tatami/03/forest, ls, cd into a path, and pwd tells you where you are.
+    es: Ir carpeta a carpeta funciona. cd ~/tatami/03/forest, ls, cd a un camino, y pwd te dice dónde estás.
   - en: There is a faster way. find looks inside every folder below the one you give it.
     es: Hay una forma más rápida. find mira dentro de todas las carpetas que cuelgan de la que le das.
   - en: Try find ~/tatami/03 -name "*.txt" and read the file that is not a decoy.
@@ -22,7 +22,7 @@ hints:
 flag_sha256: fcc8bdc18729000a7ebe4e798cd284c65d04df0febef1f8fe61de3afc4ab1b52
 setup: |
   d=/home/dojo/tatami/03/forest
-  rm -rf /home/dojo/tatami/03
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
   for p in north/river south/hill/old-tree west/fog east/cave/deeper; do mkdir -p "$d/$p"; done
   for p in north/river south/hill/old-tree west/fog; do printf 'Just leaves here. / Aquí solo hay hojas.\n' > "$d/$p/leaves.txt"; done
   printf 'DOJO{find_the_path_home}\n' > "$d/east/cave/deeper/stone.txt"

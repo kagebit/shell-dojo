@@ -1,5 +1,16 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+
+// astro preview ignores public/_headers, so the tests add the production CSP to every HTML page themselves.
+const csp = /Content-Security-Policy: (.+)/.exec(readFileSync('public/_headers', 'utf8'))![1];
+test.beforeEach(async ({ page }) => {
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() !== 'document') return route.continue();
+    const res = await route.fetch();
+    await route.fulfill({ response: res, headers: { ...res.headers(), 'content-security-policy': csp } });
+  });
+});
 
 // Types into xterm.js the way a student does: focus the terminal and press keys.
 async function type(page: Page, text: string) {
@@ -29,6 +40,9 @@ test.describe('desktop', () => {
 
     await type(page, 'cd ~/tatami/01 && cat scroll.txt');
     await expect.poll(() => terminalText(page)).toContain('DOJO{first_steps_on_the_tatami}');
+
+    await type(page, 'echo ¿ñandú?');
+    await expect.poll(() => terminalText(page)).toContain('\n¿ñandú?');
 
     await type(page, 'explica ls -a');
     await expect.poll(() => terminalText(page)).toContain('-a: muestra también los archivos ocultos');

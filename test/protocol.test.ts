@@ -7,7 +7,8 @@ describe('base64', () => {
   });
   it('builds newline-terminated lines', () => {
     expect(setupLine('ls')).toBe(`SETUP ${toBase64('ls')}\n`);
-    expect(replyLine('hola')).toBe(`REPLY ${toBase64('hola')}\n`);
+    expect(replyLine('', 'hola')).toBe(`REPLY ${toBase64('hola')}\n`);
+    expect(replyLine('42', 'hola')).toBe(`REPLY 42 ${toBase64('hola')}\n`);
   });
 });
 
@@ -17,17 +18,24 @@ describe('parseGuestLine', () => {
     expect(parseGuestLine('ÿBOOTED')).toEqual({ kind: 'BOOTED' }); // stray UART byte seen in real boots
   });
   it('parses HINT with empty arg and FLAG with arg', () => {
-    expect(parseGuestLine('HINT')).toEqual({ kind: 'HINT', arg: '' });
-    expect(parseGuestLine(`FLAG ${toBase64('DOJO{x}')}`)).toEqual({ kind: 'FLAG', arg: 'DOJO{x}' });
+    expect(parseGuestLine('HINT')).toEqual({ kind: 'HINT', id: '', arg: '' });
+    expect(parseGuestLine(`FLAG ${toBase64('DOJO{x}')}`)).toEqual({ kind: 'FLAG', id: '', arg: 'DOJO{x}' });
+    expect(parseGuestLine(`FLAG 123 ${toBase64('DOJO{x}')}`)).toEqual({ kind: 'FLAG', id: '123', arg: 'DOJO{x}' });
+    expect(parseGuestLine('HINT 77 ')).toEqual({ kind: 'HINT', id: '77', arg: '' });
   });
   it('accepts CRLF endings', () => {
     expect(parseGuestLine('READY\r')).toEqual({ kind: 'READY' });
-    expect(parseGuestLine(`FLAG ${toBase64('é')}\r`)).toEqual({ kind: 'FLAG', arg: 'é' });
+    expect(parseGuestLine(`FLAG ${toBase64('é')}\r`)).toEqual({ kind: 'FLAG', id: '', arg: 'é' });
   });
   it('returns null for garbage and invalid base64', () => {
     expect(parseGuestLine('hello world')).toBeNull();
     expect(parseGuestLine('')).toBeNull();
     expect(parseGuestLine('FLAG !!!notbase64')).toBeNull();
+  });
+  it('drops an unfinished line that grows past 64 KB', () => {
+    const s = new LineSplitter();
+    expect(s.push('x'.repeat(70 * 1024))).toEqual([]);
+    expect(s.push('READY\n')).toEqual(['READY']);
   });
 });
 

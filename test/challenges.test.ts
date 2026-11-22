@@ -29,7 +29,7 @@ describe('challenges', () => {
         expect(c.level).toBeLessThanOrEqual(2);
       });
       it('setup only touches /home/dojo/tatami', () => {
-        const paths = [...c.setup.matchAll(/(?:^|[\s="'])(\/[\w.\/-]+)/gm)].map((m) => m[1]);
+        const paths = [...c.setup.replace(/"\$d"\S*/g, '') /* paths under "$d" are inside tatami by construction */.matchAll(/(?:^|[\s="'])(\/[\w.\/-]+)/gm)].map((m) => m[1]);
         for (const p of paths) expect(p.startsWith('/home/dojo/tatami'), p).toBe(true);
       });
       it('flag from setup passes checkFlag; variants do not', async () => {

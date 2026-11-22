@@ -24,6 +24,7 @@ describe('progress', () => {
   });
   it('wrong version gives empty progress', () => {
     expect(loadProgress({ getItem: () => JSON.stringify({ version: 2, solved: {}, hints: {} }) })).toEqual(empty);
+    expect(loadProgress({ getItem: () => JSON.stringify({ version: 1, solved: { a: 'd', b: 5 }, hints: { a: 9, b: -2, c: 'x', d: 1.7 } }) })).toEqual({ version: 1, solved: { a: 'd' }, hints: { a: 3, b: 0, d: 1 } });
   });
   it('throwing storage gives empty progress and save returns false', () => {
     expect(loadProgress(throwing)).toEqual(empty);

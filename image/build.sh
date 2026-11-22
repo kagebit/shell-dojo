@@ -33,7 +33,9 @@ if [ ! -f "$TARBALL" ]; then
   mv "$TARBALL.part" "$TARBALL"
 fi
 echo "$BR_SHA256  $TARBALL" | sha256sum -c - || { rm -f "$TARBALL"; echo "Buildroot tarball hash mismatch: stopping" >&2; exit 1; }
-[ -d "$SRC" ] || tar -C "$WORK" -xf "$TARBALL"
+if [ ! -d "$SRC" ]; then  # extract aside, then move: an interrupted tar never leaves a half tree
+  rm -rf "$SRC.tmp" && mkdir -p "$SRC.tmp" && tar -C "$SRC.tmp" -xf "$TARBALL" && mv "$SRC.tmp/buildroot-${BR_VERSION}" "$SRC" && rmdir "$SRC.tmp"
+fi
 
 export BR2_DL_DIR="$WORK/dl"
 make -C "$SRC" O="$BUILD" BR2_EXTERNAL="$HERE/br2-external" shelldojo_defconfig
