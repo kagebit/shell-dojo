@@ -18,7 +18,7 @@ El ordenador emulado **no tiene conexión de red**: el emulador se arranca sin n
 
 ## Qué descarga la página
 
-En un ordenador, la página descarga el emulador, la BIOS y la imagen Linux (unos 11,5 MB en total) **de este mismo sitio**; su política de seguridad no permite ningún otro origen. En un móvil muestra «Mejor en ordenador» y no descarga nada de eso.
+Cuando arranca el dojo, la página descarga el emulador, la BIOS y la imagen Linux (unos 11,5 MB en total) **de este mismo sitio**; la política de seguridad que publica el sitio (su archivo `_headers`, que aplica el alojamiento) no permite ningún otro origen. En una pantalla estrecha (menos de 900 px de ancho) muestra «Mejor en ordenador» y no descarga nada de eso salvo que pulses «Empezar igualmente».
 
 ## Tu progreso se queda en este navegador
 

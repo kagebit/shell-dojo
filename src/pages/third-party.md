@@ -12,19 +12,18 @@ This page summarises `THIRD_PARTY_NOTICES.md` in the repository, which, with the
 
 - [v86](https://github.com/copy/v86) (BSD-2-Clause): the x86 emulator running in your browser.
 - [xterm.js](https://github.com/xtermjs/xterm.js) and its fit add-on (MIT): the terminal.
-- [yaml](https://github.com/eemeli/yaml) (ISC): reads the challenge files.
 - Geist, Geist Mono and Space Grotesk (SIL Open Font License 1.1, through [Fontsource](https://fontsource.org)): the typefaces.
 
 ## Inside the Linux image and the BIOS
 
 - [Linux](https://www.kernel.org) 7.1.13 (GPL-2.0-only, with the Linux syscall note): the kernel.
-- [BusyBox](https://busybox.net) 1.38.0 (GPL-2.0-only): the shell and the tools.
+- [BusyBox](https://busybox.net) 1.38.0 (GPL-2.0-only; its bzip2 parts under the bzip2 1.0.6 licence): the shell and the tools.
 - [musl](https://musl.libc.org) 1.2.6 (MIT): the C library.
 - GCC runtime 15.3.0 (GPL-3.0 with the GCC Runtime Library Exception).
 - [Buildroot](https://buildroot.org) 2026.08.2 skeleton and init scripts (GPL-2.0-or-later); Buildroot also builds the image.
 - [SeaBIOS](https://www.seabios.org) rel-1.16.2 and SeaVGABIOS (LGPL-3.0): the BIOS the emulator boots.
 
-The site is built with Astro (MIT), which is not served.
+The site is built with Astro (MIT) and reads the challenge files with [yaml](https://github.com/eemeli/yaml) (ISC); neither is served.
 
 ## Source code of the image
 

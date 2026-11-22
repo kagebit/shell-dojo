@@ -25,4 +25,4 @@ El ordenador emulado ejecuta software con sus propias licencias, entre ellas GPL
 
 - **Sin cesión de marcas.** Mira [Marcas](/es/marcas/).
 - **Sin garantía.** Todo se ofrece **«tal cual»**, sin garantía de ningún tipo, y los autores no responden de los daños derivados de su uso, en los términos de cada licencia.
-- **Una máquina de prácticas.** La máquina virtual es para aprender. No tiene red y nada de lo que haces en ella toca tu ordenador real; lo que funciona en ella puede comportarse distinto en un sistema real.
+- **Una máquina de prácticas.** La máquina virtual es para aprender. No tiene red y se ejecuta aislada dentro de tu navegador, aparte de tus archivos y de tu sistema; lo que funciona en ella puede comportarse distinto en un sistema real.

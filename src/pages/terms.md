@@ -25,4 +25,4 @@ The emulated computer runs software under its own licences, including GPL-2.0 (L
 
 - **No trademark grant.** See [Trademarks](/trademarks/).
 - **No warranty.** Everything is provided **"as is"**, without warranty of any kind, and the authors are not liable for damages arising from its use, as each licence details.
-- **A practice machine.** The virtual machine is for learning. It has no network and nothing you do in it touches your real computer; what works in it may behave differently on a real system.
+- **A practice machine.** The virtual machine is for learning. It has no network and runs isolated inside your browser, apart from your files and your system; what works in it may behave differently on a real system.

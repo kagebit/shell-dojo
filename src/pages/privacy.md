@@ -18,7 +18,7 @@ The emulated computer has **no network connection**: the emulator is started wit
 
 ## What the page downloads
 
-On a computer, the page downloads the emulator, the BIOS and the Linux image (about 11.5 MB in all) **from this same site**; its security policy allows no other origin. On a phone it shows "Best on desktop" and downloads none of them.
+When the dojo starts, the page downloads the emulator, the BIOS and the Linux image (about 11.5 MB in all) **from this same site**; the security policy the site publishes (its `_headers` file, applied by the host) allows no other origin. On a narrow screen (under 900 px wide) it shows "Best on desktop" and downloads none of them unless you press "Start anyway".
 
 ## Your progress stays in this browser
 

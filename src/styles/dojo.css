@@ -126,7 +126,6 @@ button { font: inherit; color: inherit; }
 .desktop-only .btn { border-color: var(--paper); }
 .desktop-only .btn.primary { border-color: var(--kage); }
 
-
 /* ---------- narrow screens: readable, terminal below ---------- */
 @media (max-width: 899px) {
   .app { height: auto; min-height: 100dvh; }
