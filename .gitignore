@@ -18,3 +18,6 @@ C:*
 # Agent instructions stay private (decision 2026-11-21)
 CLAUDE.md
 .claude/
+
+# Build output, wherever a build script puts it
+_build/
