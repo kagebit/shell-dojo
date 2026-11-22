@@ -90,6 +90,39 @@ test.describe('guest hardening', () => {
   });
 });
 
+test.describe('all challenges', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  // The reference solution of each challenge, as a beginner would type it after the third hint.
+  const solutions = [
+    'flag $(grep DOJO ~/tatami/01/scroll.txt)',
+    'flag $(cat ~/tatami/02/.shadow)',
+    'flag $(cat $(find ~/tatami/03 -name stone.txt))',
+    'flag $(grep DOJO ~/tatami/04/haystack.txt)',
+    'chmod u+r ~/tatami/05/scroll.txt && flag $(cat ~/tatami/05/scroll.txt)',
+  ];
+
+  test('every challenge can be solved, and restarting keeps the shell usable', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
+    for (const [i, cmd] of solutions.entries()) {
+      if (i > 0) {
+        await page.locator('#next-top').click();
+        await page.waitForTimeout(1500); // SETUP round trip
+      }
+      await type(page, 'clear');
+      await type(page, cmd);
+      await expect.poll(() => terminalText(page), { message: cmd }).toContain('[Kage] Correct.');
+    }
+    // Restart while standing inside the challenge folder: the folder is emptied, not replaced.
+    await type(page, 'cd ~/tatami/05 && clear');
+    await page.locator('#restart-btn').click();
+    await page.waitForTimeout(1500);
+    await type(page, 'ls');
+    await expect.poll(() => terminalText(page)).toMatch(/\$ ls\s*\nscroll\.txt/);
+  });
+});
+
 test.describe('mobile', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
