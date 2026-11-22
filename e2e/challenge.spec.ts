@@ -70,6 +70,26 @@ test.describe('desktop', () => {
   });
 });
 
+test.describe('guest hardening', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('the student cannot become root and dojod runs once', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
+    await type(page, 'su -c id root');
+    await expect.poll(() => terminalText(page)).toContain('su: must be suid');
+    await type(page, 'ls -l /bin/busybox');
+    await expect.poll(() => terminalText(page)).toMatch(/-rwxr-xr-x\s.*\/bin\/busybox/);
+    await type(page, 'ps | grep -c "[d]ojod"');
+    // One dojod = 2 processes: the main loop and its forwarder subshell. A duplicated dojod would show 4.
+    await expect.poll(() => terminalText(page)).toMatch(/grep -c "\[d\]ojod"\s*\n2\s*\n/);
+    expect(await terminalText(page)).not.toContain('uid=0(root)');
+    // The control channel still answers after the hardening (ids on requests).
+    await type(page, 'hint');
+    await expect.poll(() => terminalText(page)).toContain('[Kage] Move into the folder first');
+  });
+});
+
 test.describe('mobile', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
