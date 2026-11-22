@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-11-22)
 
 - Real Linux in the browser: Buildroot 2026.08.2 image (i686, Linux 7.1.13, BusyBox 1.38.0, musl), one 8.6 MB `bzImage`, booted by v86 with SeaBIOS.
 - Challenge engine: YAML challenges with a JSON Schema, EN/ES texts, setup scripts, SHA-256 flags and three hints.
