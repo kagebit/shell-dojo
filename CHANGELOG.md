@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Level 3 (processes and cron), first three challenges, EN/ES with three hints each: the hidden ninja (a running process carries the flag: `ps`), the night schedule (read a crontab's five time fields) and the noisy drum (`kill` lets a process clean up and leave a receipt; `kill -9` does not). They run on the v0.2.0 image; their setups start background processes as the student, and the tests stop them afterwards.
-- `explain` knows `ps`, `kill` (and `-9`), `sleep` and `&`.
+- Level 3 (processes, ports and cron), five challenges, EN/ES with three hints each: the hidden ninja (a running process carries the flag: `ps`), the night schedule (read a crontab's five time fields), the noisy drum (`kill` lets a process clean up and leave a receipt; `kill -9` does not), three open doors (`netstat -ltn` and `telnet` on 127.0.0.1) and the busy port (`fuser 8080/tcp` and `kill`). Fifteen in total, on the same image: the services are BusyBox `inetd` started by the student on high ports of 127.0.0.1 only, and a test checks that every service a setup opens is on 127.0.0.1.
+- Setups start background processes as the student; the host tests stop them afterwards. The two port challenges need `inetd` and `telnet`, which the host does not have: their solution and wrong moves run in the real guest (e2e), and a unit test checks the e2e covers them.
+- `explain` knows `ps`, `kill` (and `-9`), `sleep`, `&`, `netstat`, `fuser` and `telnet`.
 
 ## 0.2.0 (2026-11-28)
 
