@@ -14,7 +14,7 @@
 - Progress stays in your browser (localStorage) and can be exported as JSON.
 - Desktop-first: on a phone you can read the challenge, and the page tells you why the terminal wants a keyboard.
 
-v0.1.0 has 5 challenges (levels 1–2: files, hidden files, finding things, grep, permissions). The plan is 20 in 4 levels, a teacher mode and a landing page for v1.0.
+There are 8 challenges (levels 1–2: files, hidden files, finding things, grep, permissions, pipes, compressed files, names that look like options); v0.1.0 had the first 5. The plan is 20 in 4 levels, a teacher mode and a landing page for v1.0.
 
 ## Run it locally
 
