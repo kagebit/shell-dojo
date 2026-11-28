@@ -74,6 +74,16 @@ const COMMANDS: Record<string, CommandHelp> = {
     options: { '-9': { en: 'SIGKILL: ends the process at once, without letting it clean up', es: 'SIGKILL: corta el proceso en seco, sin dejarle recoger' } },
   },
   sleep: { what: { en: 'waits the given number of seconds', es: 'espera los segundos que le digas' } },
+  netstat: {
+    what: { en: 'shows network connections and the ports programs listen on', es: 'muestra las conexiones de red y los puertos en los que escuchan los programas' },
+    options: {
+      '-l': { en: 'only the ports that are listening (waiting for connections)', es: 'solo los puertos que escuchan (esperan conexiones)' },
+      '-t': { en: 'only TCP', es: 'solo TCP' },
+      '-n': { en: 'numbers instead of names (127.0.0.1:8080, not localhost:http-alt)', es: 'números en vez de nombres (127.0.0.1:8080, no localhost:http-alt)' },
+    },
+  },
+  fuser: { what: { en: 'prints the PIDs of the processes using a file or a port (8080/tcp)', es: 'muestra los PID de los procesos que usan un archivo o un puerto (8080/tcp)' } },
+  telnet: { what: { en: 'connects to a host and port and shows what it answers', es: 'se conecta a una máquina y un puerto y muestra lo que responde' } },
   chmod: {
     what: { en: 'changes the permissions of a file', es: 'cambia los permisos de un archivo' },
   },

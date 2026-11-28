@@ -88,4 +88,11 @@ describe('explain', () => {
     expect(k).toContain('-9: ');
     expect(explain('sleep 60 &', 'en')).toContain('&: runs the command in the background');
   });
+  it('netstat and telnet for the port challenges', () => {
+    const en = explain('netstat -ltn', 'en');
+    expect(en).toContain('netstat: ');
+    expect(en).toContain('-l: only the ports that are listening');
+    expect(explain('fuser 8080/tcp', 'en')).toContain('fuser: prints the PIDs');
+    expect(explain('telnet 127.0.0.1 8080', 'es')).toContain('telnet: se conecta');
+  });
 });
