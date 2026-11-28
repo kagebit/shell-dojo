@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Level 3 (processes and cron), first three challenges, EN/ES with three hints each: the hidden ninja (a running process carries the flag: `ps`), the night schedule (read a crontab's five time fields) and the noisy drum (`kill` lets a process clean up and leave a receipt; `kill -9` does not). They run on the v0.2.0 image; their setups start background processes as the student, and the tests stop them afterwards.
+- `explain` knows `ps`, `kill` (and `-9`), `sleep` and `&`.
+
+## 0.2.0 (2026-11-28)
+
 - Five new level-2 challenges, EN/ES with three hints each: the loudest chant (pipes, `sort | uniq -c`), the sealed scroll (`zcat` on a `.gz`), a name that looks like an option (`./-name`, `--`), the black belt ledger (`grep` + `cut` on a CSV) and the sensei's secret code (`tr`, ROT13, `<`). Ten in total. They run on the v0.1.0 image: no rebuild.
 - Every challenge is validated automatically: the tests run its setup in a throwaway home, check that the reference solution yields an accepted flag and that the tempting wrong moves (for example `grep` on the `.gz`, `cat *` on the dash file, or a plain `grep black` that also hits a name) do not. The e2e solves all ten in the real guest.
 - **Security:** challenge setups run as the student (`su -s /bin/sh dojo`), no longer as root. Before, a symlink the student planted in `~/tatami` (for example to `/etc`) let a root setup delete or write through it, and its final `chown -R` could hand system files to the student. The e2e plants such a link in the real guest and checks that `/etc` is untouched.
