@@ -48,4 +48,12 @@ describe('explain', () => {
     expect(explain('cat -- -scroll.txt', 'en')).toContain('-scroll.txt: what the command works on');
     expect(explain('cat ./-scroll.txt', 'es')).toContain('./-scroll.txt: sobre qué trabaja');
   });
+  it('cut, tr and < are known', () => {
+    const en = explain('cut -d, -f3 ledger.csv', 'en');
+    expect(en).toContain('cut: keeps only some fields');
+    expect(en).toContain('-d,: the character that separates the fields');
+    expect(en).toContain('-f3: which fields to keep');
+    expect(explain("tr 'A-Z' 'N-ZA-M' < scroll.txt", 'es')).toContain('tr: cambia cada carácter');
+    expect(explain("tr 'A-Z' 'N-ZA-M' < scroll.txt", 'en')).toContain('<: feeds the file on its right to the command');
+  });
 });

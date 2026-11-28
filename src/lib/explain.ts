@@ -3,6 +3,7 @@ import type { Lang, Text } from './challenges';
 interface CommandHelp {
   what: Text;
   options?: Record<string, Text>;
+  valued?: string[]; // options that take a value glued to them (cut -d, -f3)
 }
 
 // Only the commands the challenges use, plus the dojo's own.
@@ -56,6 +57,15 @@ const COMMANDS: Record<string, CommandHelp> = {
   zcat: { what: { en: 'prints a .gz file without unpacking it', es: 'muestra un archivo .gz sin descomprimirlo' } },
   gunzip: { what: { en: 'unpacks a .gz file into a normal file', es: 'descomprime un archivo .gz en un archivo normal' } },
   gzip: { what: { en: 'compresses a file into a .gz', es: 'comprime un archivo en un .gz' } },
+  cut: {
+    what: { en: 'keeps only some fields (columns) of each line', es: 'se queda solo con algunos campos (columnas) de cada línea' },
+    options: {
+      '-d': { en: 'the character that separates the fields (here, right after -d)', es: 'el carácter que separa los campos (aquí, justo después de -d)' },
+      '-f': { en: 'which fields to keep, counting from 1', es: 'qué campos conservar, contando desde 1' },
+    },
+    valued: ['-d', '-f'],
+  },
+  tr: { what: { en: 'swaps characters one by one: each one in the first set becomes the one in the same place of the second', es: 'cambia cada carácter del primer grupo por el que ocupa su mismo lugar en el segundo' } },
   chmod: {
     what: { en: 'changes the permissions of a file', es: 'cambia los permisos de un archivo' },
   },
@@ -103,14 +113,16 @@ const END_OF_OPTIONS: Text = {
   en: 'end of options: what follows is a name, even if it starts with -',
   es: 'fin de las opciones: lo que sigue es un nombre aunque empiece por -',
 };
+const FEED: Text = {
+  en: '<: feeds the file on its right to the command',
+  es: '<: le pasa al comando el archivo de su derecha',
+};
 
 /** Breaks a command line into lines of "piece: meaning". Unknown commands get an honest answer. */
 export function explain(line: string, lang: Lang): string {
   // shortcut: | inside quotes is taken as a pipe too; fine for the dojo's commands, upgrade to a real tokenizer if a challenge needs quoted |.
   const segments = line.split('|').map((s) => s.trim());
-  if (segments.length > 1 && segments.every(Boolean)) return segments.map((s) => explainOne(s, lang)).join(`
-${PIPE[lang]}
-`);
+  if (segments.length > 1 && segments.every(Boolean)) return segments.map((s) => explainOne(s, lang)).join(`\n${PIPE[lang]}\n`);
   return explainOne(line, lang);
 }
 
@@ -132,6 +144,7 @@ function explainOne(line: string, lang: Lang): string {
       out.push(`  --: ${END_OF_OPTIONS[lang]}`);
       continue;
     }
+    if (word === '<') { out.push(`  ${FEED[lang]}`); continue; }
     if (cmd === 'chmod') {
       const mode = chmodMode(word, lang);
       if (mode) { out.push(`  ${word}: ${mode}`); continue; }
@@ -139,6 +152,9 @@ function explainOne(line: string, lang: Lang): string {
     if (word.startsWith('-') && !operandsOnly && help.options) {
       const whole = help.options[word];
       if (whole) { out.push(`  ${word}: ${whole[lang]}`); continue; }
+      // An option with its value attached: -d, or -f3
+      const valued = help.valued?.includes(word.slice(0, 2)) ? help.options[word.slice(0, 2)] : undefined;
+      if (valued) { out.push(`  ${word}: ${valued[lang]}`); continue; }
       // Grouped short options: -la = -l -a
       for (const c of word.slice(1)) {
         const opt = help.options[`-${c}`];
