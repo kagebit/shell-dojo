@@ -68,6 +68,12 @@ const COMMANDS: Record<string, CommandHelp> = {
     valued: ['-d', '-f'],
   },
   tr: { what: { en: 'swaps characters one by one: each one in the first set becomes the one in the same place of the second', es: 'cambia cada carácter del primer grupo por el que ocupa su mismo lugar en el segundo' } },
+  ps: { what: { en: 'lists the running processes: PID, user, time and command line', es: 'lista los procesos en marcha: PID, usuario, tiempo y línea de comandos' } },
+  kill: {
+    what: { en: 'sends a signal to a process by its PID; by default SIGTERM, a polite request to stop', es: 'envía una señal a un proceso por su PID; por defecto SIGTERM, una petición educada de parar' },
+    options: { '-9': { en: 'SIGKILL: ends the process at once, without letting it clean up', es: 'SIGKILL: corta el proceso en seco, sin dejarle recoger' } },
+  },
+  sleep: { what: { en: 'waits the given number of seconds', es: 'espera los segundos que le digas' } },
   chmod: {
     what: { en: 'changes the permissions of a file', es: 'cambia los permisos de un archivo' },
   },
@@ -119,6 +125,7 @@ const REDIRECT: Record<string, Text> = {
   '<': { en: 'feeds the file on its right to the command', es: 'le pasa al comando el archivo de su derecha' },
   '>': { en: 'writes what the command prints into the file on its right, replacing it', es: 'escribe lo que muestra el comando en el archivo de su derecha, reemplazándolo' },
   '>>': { en: 'adds what the command prints to the end of the file on its right', es: 'añade lo que escribe el comando al final del archivo de su derecha' },
+  '&': { en: 'runs the command in the background and gives you the prompt back', es: 'ejecuta el comando en segundo plano y te devuelve el prompt' },
 };
 
 /** Splits at | outside quotes and $( ): grep -E "a|b" and flag $(a | b) stay one command. */

@@ -81,4 +81,11 @@ describe('explain', () => {
     expect(explain('ls > out.txt', 'en')).toContain('>: writes what the command prints into the file on its right, replacing it');
     expect(explain('ls >> out.txt', 'es')).toContain('>>: añade lo que escribe el comando al final del archivo de su derecha');
   });
+  it('ps, kill and & for the process challenges', () => {
+    expect(explain('ps', 'en')).toContain('ps: lists the running processes');
+    const k = explain('kill -9 123', 'es');
+    expect(k).toContain('kill: ');
+    expect(k).toContain('-9: ');
+    expect(explain('sleep 60 &', 'en')).toContain('&: runs the command in the background');
+  });
 });
