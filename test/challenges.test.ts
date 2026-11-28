@@ -10,7 +10,7 @@ const schema = JSON.parse(readFileSync(new URL('schema.json', dir), 'utf8'));
 const validate = new Ajv({ allErrors: true, strict: false }).compile(schema);
 
 describe('challenges', () => {
-  it('has the 13 expected files', () => expect(files).toHaveLength(13));
+  it('has the 15 expected files', () => expect(files).toHaveLength(15));
 
   it('ids are unique', () => {
     const ids = parseChallenges(raw).map((c) => c.id);
@@ -30,11 +30,15 @@ describe('challenges', () => {
       });
       it('setup only touches /home/dojo/tatami', () => {
         const paths = [...c.setup.replace(/"\$d"\S*/g, '') /* paths under "$d" are inside tatami by construction */.matchAll(/(?:^|[\s="'])(\/[\w.\/-]+)/gm)].map((m) => m[1]);
-        for (const p of paths) expect(p.startsWith('/home/dojo/tatami'), p).toBe(true);
+        // programs a setup starts (inetd runs /bin/echo) are read, not written
+        for (const p of paths.filter((p) => !/^\/(usr\/)?bin\/\w+$/.test(p))) expect(p.startsWith('/home/dojo/tatami'), p).toBe(true);
       });
       it('setup needs no root and stays put: no chown/su/sudo, cd, .. or network tools', () => {
         // the page runs it as the student (asStudent), so it must work without root
         expect(c.setup.replaceAll('"$d"/..?*', '' /* the cleanup glob for names like ..x */)).not.toMatch(/\b(chown|su|sudo|cd|curl|wget|nc|ssh)\b|\.\./);
+      });
+      it('every service a setup opens listens on 127.0.0.1 only', () => {
+        for (const [, addr] of c.setup.matchAll(/(\S+)\s+stream\s+tcp\b/g)) expect(addr, addr).toMatch(/^['"]?127\.0\.0\.1:\d{4,5}$/);
       });
       // Flags are checked by running each challenge: test/solutions.test.ts.
     });

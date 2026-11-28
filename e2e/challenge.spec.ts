@@ -121,7 +121,28 @@ test.describe('all challenges', () => {
     'flag $(ps | grep -o "DOJO{[a-z_]*}" | head -1)',
     'flag $(sh ~/tatami/12/jobs/sweep.sh)',
     "kill $(ps | grep '[.]drum.sh' | awk '{print $1}') && sleep 2 && flag $(cat ~/tatami/13/receipt.txt)",
+    'flag $(timeout 5 telnet 127.0.0.1 4545 2>/dev/null | grep -o "DOJO{[a-z_]*}")',
+    `kill $(fuser 8080/tcp 2>/dev/null) && sleep 3 && flag $(timeout 5 telnet 127.0.0.1 8080 2>/dev/null | grep -o "DOJO{[a-z_]*}")`,
   ];
+
+  // Ports run only here (the host has no inetd): the wrong moves of test/solutions.test.ts, in the real guest.
+  const wrongMoves: Record<string, string[]> = {
+    '14-open-doors': ['flag $(timeout 5 telnet 127.0.0.1 2323 2>/dev/null | grep -o "DOJO{[a-z_]*}")', 'flag $(grep -r -o "DOJO{[a-z_]*}" ~/tatami/14)'],
+    // before the old copy is stopped, 8080 answers "Busy"
+    '15-busy-port': ['flag $(timeout 5 telnet 127.0.0.1 8080 2>/dev/null | grep -o "DOJO{[a-z_]*}")', 'flag $(grep -r -o "DOJO{[a-z_]*}" ~/tatami/15)'],
+  };
+  for (const [id, moves] of Object.entries(wrongMoves)) {
+    test(`${id}: the wrong moves get no accepted flag`, async ({ page }) => {
+      await page.goto(`/#${id}`);
+      await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
+      for (const cmd of moves) {
+        await type(page, 'clear');
+        await type(page, cmd);
+        await expect.poll(() => terminalText(page), { message: cmd, timeout: 15_000 }).toMatch(/\[Kage\] Not that one|Type the flag after the command/);
+        expect(await terminalText(page)).not.toContain('[Kage] Correct.');
+      }
+    });
+  }
 
   test('every challenge can be solved, and restarting keeps the shell usable', async ({ page }) => {
     await page.goto('/');
@@ -133,7 +154,7 @@ test.describe('all challenges', () => {
       }
       await type(page, 'clear');
       await type(page, cmd);
-      await expect.poll(() => terminalText(page), { message: cmd }).toContain('[Kage] Correct.');
+      await expect.poll(() => terminalText(page), { message: cmd, timeout: 15_000 }).toContain('[Kage] Correct.');
     }
     // Restart while standing inside the challenge folder: the folder is emptied, not replaced.
     await type(page, 'cd ~/tatami/05 && clear');

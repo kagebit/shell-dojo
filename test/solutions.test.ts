@@ -9,7 +9,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { checkFlag, parseChallenges, type Challenge } from '../src/lib/challenges';
 
 // good: what a student types after the third hint. bad: the tempting wrong move the challenge teaches against.
-const SOLUTIONS: Record<string, { good: string; bad: string[] }> = {
+const SOLUTIONS: Record<string, { good: string; bad: string[]; guest?: true }> = {
   '01-first-steps': { good: 'cd ~/tatami/01 && cat scroll.txt', bad: ['ls ~/tatami/01'] },
   '02-hidden-files': { good: 'ls -a ~/tatami/02 && cat ~/tatami/02/.shadow', bad: ['cat ~/tatami/02/*'] },
   '03-lost-in-the-forest': { good: 'find ~/tatami/03 -name "*.txt" -exec cat {} \\;', bad: ['ls ~/tatami/03/forest', 'cat ~/tatami/03/forest/*/*/leaves.txt'] },
@@ -31,7 +31,8 @@ const SOLUTIONS: Record<string, { good: string; bad: string[] }> = {
     good: "tr 'A-Za-z' 'N-ZA-Mn-za-m' < ~/tatami/10/scroll.txt",
     // only the capitals, or the wrong direction of a shift that is not 13
     bad: ['grep DOJO ~/tatami/10/scroll.txt', "tr 'A-Z' 'N-ZA-M' < ~/tatami/10/scroll.txt", "tr 'A-Za-z' 'B-ZAb-za' < ~/tatami/10/scroll.txt"],
-  },  // Level 3. Host-flavoured commands: GNU ps needs -eo args to list every process (BusyBox ps does by default).
+  },
+  // Level 3. Host-flavoured commands: GNU ps needs -eo args to list every process (BusyBox ps does by default).
   '11-hidden-ninja': {
     good: 'ps -eo args | grep -o "DOJO{[a-z_]*}" | head -1',
     bad: ['grep -r DOJO ~/tatami/11', 'cat ~/tatami/11/report.txt', 'ls -a ~/tatami/11'],
@@ -45,6 +46,18 @@ const SOLUTIONS: Record<string, { good: string; bad: string[] }> = {
     good: 'kill $(cat ~/tatami/13/.drum.pid); sleep 2; cat ~/tatami/13/receipt.txt',
     // kill -9 stops it before it can write the receipt
     bad: ['kill -9 $(cat ~/tatami/13/.drum.pid); sleep 2; cat ~/tatami/13/receipt.txt', 'cat ~/tatami/13/drum.log'],
+  },
+  // Ports need BusyBox inetd and telnet, which the host does not have: these run only in the real guest (e2e),
+  // in BusyBox syntax. The test below checks that the e2e really runs every one of them.
+  '14-open-doors': {
+    guest: true,
+    good: 'flag $(timeout 5 telnet 127.0.0.1 4545 2>/dev/null | grep -o "DOJO{[a-z_]*}")',
+    bad: ['flag $(timeout 5 telnet 127.0.0.1 2323 2>/dev/null | grep -o "DOJO{[a-z_]*}")', 'flag $(grep -r -o "DOJO{[a-z_]*}" ~/tatami/14)'],
+  },
+  '15-busy-port': {
+    guest: true,
+    good: 'kill $(fuser 8080/tcp 2>/dev/null) && sleep 3 && flag $(timeout 5 telnet 127.0.0.1 8080 2>/dev/null | grep -o "DOJO{[a-z_]*}")',
+    bad: ['flag $(timeout 5 telnet 127.0.0.1 8080 2>/dev/null | grep -o "DOJO{[a-z_]*}")', 'flag $(grep -r -o "DOJO{[a-z_]*}" ~/tatami/15)'],
   },
 };
 
@@ -86,7 +99,14 @@ describe('solutions', () => {
     expect(challenges.map((c) => c.id).sort()).toEqual(Object.keys(SOLUTIONS).sort());
   });
 
-  for (const c of challenges) {
+  const e2e = readFileSync(new URL('../e2e/challenge.spec.ts', import.meta.url), 'utf8');
+  for (const c of challenges.filter((c) => SOLUTIONS[c.id]?.guest)) {
+    it(`${c.id}: the e2e runs its reference solution and every wrong move in the real guest`, () => {
+      for (const cmd of [SOLUTIONS[c.id].good, ...SOLUTIONS[c.id].bad]) expect(e2e, cmd).toContain(cmd);
+    });
+  }
+
+  for (const c of challenges.filter((c) => !SOLUTIONS[c.id]?.guest)) {
     describe(c.id, () => {
       it('the reference solution yields an accepted flag; variants of it do not', async () => {
         const out = sh(setUp(c), SOLUTIONS[c.id].good);

@@ -1,0 +1,43 @@
+id: 15-busy-port
+level: 3
+title:
+  en: The busy port
+  es: El puerto ocupado
+story:
+  en: The dojo's gate service must answer on 127.0.0.1 port 8080, but an old copy is still holding the port. The new one waits for it to be free.
+  es: El servicio de la puerta del dojo debe responder en el puerto 8080 de 127.0.0.1, pero una copia vieja sigue ocupándolo. La nueva espera a que quede libre.
+goal:
+  en: Find the process that holds port 8080, stop it, and submit the flag the new gate service answers with.
+  es: Encuentra el proceso que ocupa el puerto 8080, páralo y envía la flag con la que responde el nuevo servicio.
+concept:
+  en: Only one program can listen on a port. fuser PORT/tcp prints the PID of the process that holds it, and kill frees it.
+  es: Solo un programa puede escuchar en un puerto. fuser PUERTO/tcp muestra el PID del proceso que lo ocupa, y kill lo libera.
+hints:
+  - en: Run telnet 127.0.0.1 8080 to see who answers right now.
+    es: Ejecuta telnet 127.0.0.1 8080 para ver quién responde ahora mismo.
+  - en: netstat -ltn shows that 127.0.0.1:8080 is taken. fuser 8080/tcp prints the PID of the process that holds it.
+    es: netstat -ltn muestra que 127.0.0.1:8080 está ocupado. fuser 8080/tcp muestra el PID del proceso que lo tiene.
+  - en: Run kill with that PID (kill $(fuser 8080/tcp) works too), wait two seconds and run telnet 127.0.0.1 8080 again.
+    es: Ejecuta kill con ese PID (kill $(fuser 8080/tcp) también vale), espera dos segundos y vuelve a ejecutar telnet 127.0.0.1 8080.
+flag_sha256: b25ba01dec38625d5264e3f496cc4a46deaf7a77361b4d3202f46fd0da6c6ffe
+setup: |
+  d=/home/dojo/tatami/15
+  [ -f "$d/.pids" ] && kill $(cat "$d/.pids") 2>/dev/null  # a restart: the old copy, the waiting gate and the gate itself
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  printf 'The gate service needs 127.0.0.1:8080.\nEl servicio de la puerta necesita 127.0.0.1:8080.\n' > "$d/notice.txt"
+  # The old copy: loopback only, a high port.
+  echo '127.0.0.1:8080 stream tcp nowait dojo /bin/echo echo Busy - an old copy holds this port - Ocupado por una copia vieja' > "$d/.old.conf"
+  inetd -f "$d/.old.conf" >/dev/null 2>&1 </dev/null &
+  echo $! > "$d/.pids"
+  # The new gate waits until 8080 is free, then answers with the flag (decoded only at that moment).
+  cat > "$d/.gate.sh" <<GATE
+  while netstat -ltn | grep -q '127.0.0.1:8080 '; do sleep 1; done
+  echo "127.0.0.1:8080 stream tcp nowait dojo /bin/echo echo \$(echo RE9KT3tmcmVlX3RoZV9wb3J0X2ZpcnN0fQ== | base64 -d)" > "$d/.gate.conf"
+  inetd -f "$d/.gate.conf" >/dev/null 2>&1 </dev/null &
+  echo \$! >> "$d/.pids"
+  sleep 1; rm -f "$d/.gate.conf"
+  wait
+  GATE
+  sh "$d/.gate.sh" >/dev/null 2>&1 </dev/null &
+  echo $! >> "$d/.pids"
+  sleep 1; rm -f "$d/.gate.sh" "$d/.old.conf"
