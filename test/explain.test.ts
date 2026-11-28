@@ -56,4 +56,29 @@ describe('explain', () => {
     expect(explain("tr 'A-Z' 'N-ZA-M' < scroll.txt", 'es')).toContain('tr: cambia cada carácter');
     expect(explain("tr 'A-Z' 'N-ZA-M' < scroll.txt", 'en')).toContain('<: feeds the file on its right to the command');
   });
+  it('names inherited from Object are unknown commands, not a crash', () => {
+    expect(explain('constructor', 'en')).toBe('Kage does not know "constructor" yet.');
+    expect(explain('toString x', 'es')).toContain('todavía no conoce');
+  });
+  it('control characters typed by the student are not echoed back', () => {
+    const out = explain('ls \x1b]0;pwned\x07 \x1b[31mred', 'en');
+    expect(out).not.toMatch(/[\x00-\x08\x0b-\x1f\x7f]/);
+    expect(out).toContain('ls: lists the files');
+  });
+  it('a | inside quotes or $( ) is not a pipe', () => {
+    expect(explain('grep -E "a|b" f', 'en')).not.toContain('|: sends');
+    const sub = explain('flag DOJO{$(sort f | uniq -c)}', 'en');
+    expect(sub).not.toContain('|: sends');
+    expect(sub).toContain('flag: submits a flag');
+  });
+  it('head and tail explain -n and -NUMBER', () => {
+    expect(explain('tail -1 f', 'en')).toContain('-1: only the last 1 lines');
+    expect(explain('head -n 5 f', 'es')).toContain('-n: cuántas líneas');
+    expect(explain('head -3 f', 'es')).toContain('-3: solo las primeras 3 líneas');
+  });
+  it('< glued to the file, > and >> are redirections, not files to work on', () => {
+    expect(explain('tr a b <scroll.txt', 'en')).toContain('<scroll.txt: feeds the file scroll.txt to the command');
+    expect(explain('ls > out.txt', 'en')).toContain('>: writes what the command prints into the file on its right, replacing it');
+    expect(explain('ls >> out.txt', 'es')).toContain('>>: añade lo que escribe el comando al final del archivo de su derecha');
+  });
 });

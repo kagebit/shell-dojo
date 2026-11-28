@@ -6,6 +6,8 @@ interface CommandHelp {
   valued?: string[]; // options that take a value glued to them (cut -d, -f3)
 }
 
+const HOW_MANY: Text = { en: 'how many lines (the number after it)', es: 'cuántas líneas (el número que va detrás)' };
+
 // Only the commands the challenges use, plus the dojo's own.
 const COMMANDS: Record<string, CommandHelp> = {
   ls: {
@@ -40,8 +42,8 @@ const COMMANDS: Record<string, CommandHelp> = {
     what: { en: 'counts lines, words and bytes', es: 'cuenta líneas, palabras y bytes' },
     options: { '-l': { en: 'only the number of lines', es: 'solo el número de líneas' } },
   },
-  head: { what: { en: 'prints the first lines of a file', es: 'muestra las primeras líneas de un archivo' } },
-  tail: { what: { en: 'prints the last lines of a file', es: 'muestra las últimas líneas de un archivo' } },
+  head: { what: { en: 'prints the first lines of a file', es: 'muestra las primeras líneas de un archivo' }, options: { '-n': HOW_MANY } },
+  tail: { what: { en: 'prints the last lines of a file', es: 'muestra las últimas líneas de un archivo' }, options: { '-n': HOW_MANY } },
   less: { what: { en: 'opens a file page by page (q to quit)', es: 'abre un archivo página a página (q para salir)' } },
   sort: {
     what: { en: 'puts the lines in order', es: 'ordena las líneas' },
@@ -60,7 +62,7 @@ const COMMANDS: Record<string, CommandHelp> = {
   cut: {
     what: { en: 'keeps only some fields (columns) of each line', es: 'se queda solo con algunos campos (columnas) de cada línea' },
     options: {
-      '-d': { en: 'the character that separates the fields (here, right after -d)', es: 'el carácter que separa los campos (aquí, justo después de -d)' },
+      '-d': { en: 'the character that separates the fields', es: 'el carácter que separa los campos' },
       '-f': { en: 'which fields to keep, counting from 1', es: 'qué campos conservar, contando desde 1' },
     },
     valued: ['-d', '-f'],
@@ -113,15 +115,32 @@ const END_OF_OPTIONS: Text = {
   en: 'end of options: what follows is a name, even if it starts with -',
   es: 'fin de las opciones: lo que sigue es un nombre aunque empiece por -',
 };
-const FEED: Text = {
-  en: '<: feeds the file on its right to the command',
-  es: '<: le pasa al comando el archivo de su derecha',
+const REDIRECT: Record<string, Text> = {
+  '<': { en: 'feeds the file on its right to the command', es: 'le pasa al comando el archivo de su derecha' },
+  '>': { en: 'writes what the command prints into the file on its right, replacing it', es: 'escribe lo que muestra el comando en el archivo de su derecha, reemplazándolo' },
+  '>>': { en: 'adds what the command prints to the end of the file on its right', es: 'añade lo que escribe el comando al final del archivo de su derecha' },
 };
+
+/** Splits at | outside quotes and $( ): grep -E "a|b" and flag $(a | b) stay one command. */
+function splitPipes(line: string): string[] {
+  const parts = [''];
+  let quote = '';
+  let depth = 0;
+  for (const ch of line) {
+    if (quote) { if (ch === quote) quote = ''; }
+    else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === '|' && depth === 0) { parts.push(''); continue; }
+    parts[parts.length - 1] += ch;
+  }
+  return parts.map((s) => s.trim());
+}
 
 /** Breaks a command line into lines of "piece: meaning". Unknown commands get an honest answer. */
 export function explain(line: string, lang: Lang): string {
-  // shortcut: | inside quotes is taken as a pipe too; fine for the dojo's commands, upgrade to a real tokenizer if a challenge needs quoted |.
-  const segments = line.split('|').map((s) => s.trim());
+  line = line.replace(/[\x00-\x1f\x7f]/g, ' '); // the answer is echoed to the terminal: no escape sequences
+  const segments = splitPipes(line);
   if (segments.length > 1 && segments.every(Boolean)) return segments.map((s) => explainOne(s, lang)).join(`\n${PIPE[lang]}\n`);
   return explainOne(line, lang);
 }
@@ -132,7 +151,7 @@ function explainOne(line: string, lang: Lang): string {
     return lang === 'en' ? 'Type explain followed by a command, for example: explain ls -a' : 'Escribe explica seguido de un comando, por ejemplo: explica ls -a';
   }
   const [cmd, ...rest] = words;
-  const help = COMMANDS[cmd];
+  const help = Object.hasOwn(COMMANDS, cmd) ? COMMANDS[cmd] : undefined; // not constructor, toString...
   if (!help) {
     return lang === 'en' ? `Kage does not know "${cmd}" yet.` : `Kage todavía no conoce «${cmd}».`;
   }
@@ -144,7 +163,17 @@ function explainOne(line: string, lang: Lang): string {
       out.push(`  --: ${END_OF_OPTIONS[lang]}`);
       continue;
     }
-    if (word === '<') { out.push(`  ${FEED[lang]}`); continue; }
+    if (Object.hasOwn(REDIRECT, word)) { out.push(`  ${word}: ${REDIRECT[word][lang]}`); continue; }
+    if (word.startsWith('<')) {
+      out.push(`  ${word}: ${lang === 'en' ? `feeds the file ${word.slice(1)} to the command` : `le pasa al comando el archivo ${word.slice(1)}`}`);
+      continue;
+    }
+    if ((cmd === 'head' || cmd === 'tail') && /^-\d+$/.test(word) && !operandsOnly) {
+      const n = word.slice(1);
+      const which = { head: { en: 'first', es: 'primeras' }, tail: { en: 'last', es: 'últimas' } }[cmd];
+      out.push(`  ${word}: ${lang === 'en' ? `only the ${which.en} ${n} lines` : `solo las ${which.es} ${n} líneas`}`);
+      continue;
+    }
     if (cmd === 'chmod') {
       const mode = chmodMode(word, lang);
       if (mode) { out.push(`  ${word}: ${mode}`); continue; }
