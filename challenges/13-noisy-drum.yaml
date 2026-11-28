@@ -1,0 +1,35 @@
+id: 13-noisy-drum
+level: 3
+title:
+  en: The noisy drum
+  es: El tambor ruidoso
+story:
+  en: Someone left a drum beating in ~/tatami/13. drum.log gets a new boom every second. The drummer promised to leave a receipt if asked politely to stop.
+  es: Alguien dejó un tambor sonando en ~/tatami/13. drum.log recibe un boom nuevo cada segundo. El tamborilero prometió dejar un recibo si se le pide con educación que pare.
+goal:
+  en: Stop the drummer politely and submit the flag on the receipt.
+  es: Para al tamborilero con educación y envía la flag del recibo.
+concept:
+  en: Every process has a PID. kill PID sends SIGTERM, which lets the process clean up before it ends; kill -9 PID sends SIGKILL, which ends it at once.
+  es: Cada proceso tiene un PID. kill PID envía SIGTERM, que deja al proceso recoger antes de acabar; kill -9 PID envía SIGKILL, que lo corta en seco.
+hints:
+  - en: Run wc -l drum.log twice, a few seconds apart. Something is still running, and ps lists what is.
+    es: Ejecuta wc -l drum.log dos veces, con unos segundos entre medias. Algo sigue en marcha, y ps lista lo que lo está.
+  - en: kill PID asks politely (SIGTERM) and kill -9 PID does not (SIGKILL), so there is no receipt after -9. If you already used it, press Restart the challenge.
+    es: kill PID lo pide con educación (SIGTERM) y kill -9 PID no (SIGKILL), así que después de -9 no hay recibo. Si ya lo usaste, pulsa Reiniciar el reto.
+  - en: Find the PID with ps | grep drum, run kill followed by that number (without -9), wait a second and cat ~/tatami/13/receipt.txt.
+    es: Busca el PID con ps | grep drum, ejecuta kill seguido de ese número (sin -9), espera un segundo y haz cat ~/tatami/13/receipt.txt.
+flag_sha256: c8522aaf28a80e5422c4e8c688e8865432cc3264cea400d0edc65e1e63940bde
+setup: |
+  d=/home/dojo/tatami/13
+  [ -f "$d/.drum.pid" ] && kill -9 "$(cat "$d/.drum.pid")" 2>/dev/null  # a restart: silence the old drum, no receipt
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  : > "$d/drum.log"
+  # The receipt is written only from the TERM trap. The script is deleted once the drummer has read it.
+  cat > "$d/.drum.sh" <<DRUM
+  trap 'echo RE9KT3t0ZXJtX2xldHNfaXRfY2xlYW5fdXB9Cg== | base64 -d > "$d/receipt.txt"; exit' TERM
+  while :; do echo boom >> "$d/drum.log"; sleep 1; done
+  DRUM
+  sh "$d/.drum.sh" >/dev/null 2>&1 </dev/null &
+  echo $! > "$d/.drum.pid"
+  sleep 1; rm -f "$d/.drum.sh"

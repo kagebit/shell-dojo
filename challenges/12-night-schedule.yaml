@@ -1,0 +1,36 @@
+id: 12-night-schedule
+level: 3
+title:
+  en: The night schedule
+  es: El horario nocturno
+story:
+  en: The dojo's crontab is in ~/tatami/12/crontab. crond, the clock keeper you can see in ps, reads files like this one and runs each job when its time comes.
+  es: La crontab del dojo está en ~/tatami/12/crontab. crond, el guardián del reloj que puedes ver en ps, lee archivos como este y lanza cada tarea cuando le toca.
+goal:
+  en: Find the job that runs at 03:30 on Sundays only, run it with sh, and submit the flag it prints.
+  es: Encuentra la tarea que se ejecuta a las 03:30 solo los domingos, ejecútala con sh y envía la flag que muestra.
+concept:
+  en: 'Each crontab line has five time fields (minute, hour, day of the month, month, day of the week; * means every) and then the command.'
+  es: 'Cada línea de una crontab tiene cinco campos de tiempo (minuto, hora, día del mes, mes, día de la semana; * significa todos) y después el comando.'
+hints:
+  - en: Read it with cat crontab in ~/tatami/12. Lines that start with # are comments; the first one names the columns.
+    es: Léela con cat crontab en ~/tatami/12. Las líneas que empiezan por # son comentarios; la primera nombra las columnas.
+  - en: 03:30 is minute 30 and hour 3. Two lines match that time, but only one also names a day of the week, and 0 is Sunday.
+    es: Las 03:30 son el minuto 30 y la hora 3. Dos líneas casan con esa hora, pero solo una dice además un día de la semana, y el 0 es el domingo.
+  - en: The line 30 3 * * 0 runs sweep.sh. Run sh ~/tatami/12/jobs/sweep.sh.
+    es: La línea 30 3 * * 0 ejecuta sweep.sh. Ejecuta sh ~/tatami/12/jobs/sweep.sh.
+flag_sha256: 7ec26adec55caa98bc85020a7474b41b359ed845d4252e7b2af79d080e82c318
+setup: |
+  d=/home/dojo/tatami/12
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  mkdir -p "$d/jobs"
+  printf '%s\n' '# m   h  dom mon dow  command' \
+    '*/5   *  *   *   *    sh ~/tatami/12/jobs/heartbeat.sh' \
+    '30    3  *   *   *    sh ~/tatami/12/jobs/backup.sh' \
+    '30    3  *   *   0    sh ~/tatami/12/jobs/sweep.sh' \
+    '0     0  1   *   *    sh ~/tatami/12/jobs/report.sh' > "$d/crontab"
+  # Every job prints a flag-shaped answer: only reading the time fields tells you which one is right.
+  echo 'echo DOJO{heartbeat_every_five}' > "$d/jobs/heartbeat.sh"
+  echo 'echo DOJO{backup_every_night}' > "$d/jobs/backup.sh"
+  echo 'echo DOJO{cron_reads_five_fields}' > "$d/jobs/sweep.sh"
+  echo 'echo DOJO{report_once_a_month}' > "$d/jobs/report.sh"

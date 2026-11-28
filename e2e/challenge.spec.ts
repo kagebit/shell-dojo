@@ -118,6 +118,9 @@ test.describe('all challenges', () => {
     'cd ~/tatami/08 && flag $(cat ./-scroll.txt)',
     'flag DOJO{$(grep ,black, ~/tatami/09/ledger.csv | cut -d, -f3)}',
     "flag $(tr 'A-Za-z' 'N-ZA-Mn-za-m' < ~/tatami/10/scroll.txt | tail -1)",
+    'flag $(ps | grep -o "DOJO{[a-z_]*}" | head -1)',
+    'flag $(sh ~/tatami/12/jobs/sweep.sh)',
+    "kill $(ps | grep '[.]drum.sh' | awk '{print $1}') && sleep 2 && flag $(cat ~/tatami/13/receipt.txt)",
   ];
 
   test('every challenge can be solved, and restarting keeps the shell usable', async ({ page }) => {

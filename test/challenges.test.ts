@@ -10,7 +10,7 @@ const schema = JSON.parse(readFileSync(new URL('schema.json', dir), 'utf8'));
 const validate = new Ajv({ allErrors: true, strict: false }).compile(schema);
 
 describe('challenges', () => {
-  it('has the 10 expected files', () => expect(files).toHaveLength(10));
+  it('has the 13 expected files', () => expect(files).toHaveLength(13));
 
   it('ids are unique', () => {
     const ids = parseChallenges(raw).map((c) => c.id);
@@ -23,10 +23,10 @@ describe('challenges', () => {
       it('validates against schema.json', () => {
         expect(validate(c), JSON.stringify(validate.errors)).toBe(true);
       });
-      it('id matches the file name and level is 1-2', () => {
+      it('id matches the file name and level is 1-3', () => {
         expect(`${c.id}.yaml`).toBe(file);
         expect(c.level).toBeGreaterThanOrEqual(1);
-        expect(c.level).toBeLessThanOrEqual(2);
+        expect(c.level).toBeLessThanOrEqual(3);
       });
       it('setup only touches /home/dojo/tatami', () => {
         const paths = [...c.setup.replace(/"\$d"\S*/g, '') /* paths under "$d" are inside tatami by construction */.matchAll(/(?:^|[\s="'])(\/[\w.\/-]+)/gm)].map((m) => m[1]);

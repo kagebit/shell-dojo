@@ -1,0 +1,30 @@
+id: 11-hidden-ninja
+level: 3
+title:
+  en: The hidden ninja
+  es: El ninja escondido
+story:
+  en: Kage saw a ninja slip into the system. No file in ~/tatami/11 holds its name, but the ninja is still here, running.
+  es: Kage vio a un ninja colarse en el sistema. Ningún archivo de ~/tatami/11 guarda su nombre, pero el ninja sigue aquí, en marcha.
+goal:
+  en: Find the running ninja and submit the flag it carries.
+  es: Encuentra al ninja en marcha y envía la flag que lleva.
+concept:
+  en: ps lists the processes that are running, each with its PID, its user and its command line. A program can be running even if no file mentions it.
+  es: ps lista los procesos en marcha, cada uno con su PID, su usuario y su línea de comandos. Un programa puede estar en marcha aunque ningún archivo lo mencione.
+hints:
+  - en: Files are not the only place to look. Something is running right now.
+    es: Los archivos no son el único sitio donde mirar. Hay algo en marcha ahora mismo.
+  - en: ps shows every running process. Read the COMMAND column of the processes whose user is dojo.
+    es: ps muestra todos los procesos en marcha. Lee la columna COMMAND de los procesos cuyo usuario es dojo.
+  - en: Run ps | grep DOJO. The flag is part of the ninja's command line.
+    es: Ejecuta ps | grep DOJO. La flag forma parte de la línea de comandos del ninja.
+flag_sha256: ea517856e8bcbc2dce4cc06a7ac4b99a25a358d4e76d98bb562228d62e5365b5
+setup: |
+  d=/home/dojo/tatami/11
+  [ -f "$d/.pid" ] && kill "$(cat "$d/.pid")" 2>/dev/null  # a restart: one ninja at a time
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  printf 'Kage saw a ninja slip in. No file holds its name.\nKage vio colarse a un ninja. Ningún archivo guarda el nombre.\n' > "$d/report.txt"
+  # The flag is the ninja's last argument, so ps shows it. The while loop keeps sh from turning into a bare sleep.
+  sh -c 'while :; do sleep 9; done' DOJO{ps_sees_all} >/dev/null 2>&1 </dev/null &
+  echo $! > "$d/.pid"

@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { checkFlag, parseChallenges, type Challenge } from '../src/lib/challenges';
 
@@ -31,6 +31,20 @@ const SOLUTIONS: Record<string, { good: string; bad: string[] }> = {
     good: "tr 'A-Za-z' 'N-ZA-Mn-za-m' < ~/tatami/10/scroll.txt",
     // only the capitals, or the wrong direction of a shift that is not 13
     bad: ['grep DOJO ~/tatami/10/scroll.txt', "tr 'A-Z' 'N-ZA-M' < ~/tatami/10/scroll.txt", "tr 'A-Za-z' 'B-ZAb-za' < ~/tatami/10/scroll.txt"],
+  },  // Level 3. Host-flavoured commands: GNU ps needs -eo args to list every process (BusyBox ps does by default).
+  '11-hidden-ninja': {
+    good: 'ps -eo args | grep -o "DOJO{[a-z_]*}" | head -1',
+    bad: ['grep -r DOJO ~/tatami/11', 'cat ~/tatami/11/report.txt', 'ls -a ~/tatami/11'],
+  },
+  '12-night-schedule': {
+    good: 'sh ~/tatami/12/jobs/sweep.sh',
+    // every night at 03:30 is not "Sundays only"; every five minutes is not either
+    bad: ['sh ~/tatami/12/jobs/backup.sh', 'sh ~/tatami/12/jobs/heartbeat.sh', 'cat ~/tatami/12/crontab'],
+  },
+  '13-noisy-drum': {
+    good: 'kill $(cat ~/tatami/13/.drum.pid); sleep 2; cat ~/tatami/13/receipt.txt',
+    // kill -9 stops it before it can write the receipt
+    bad: ['kill -9 $(cat ~/tatami/13/.drum.pid); sleep 2; cat ~/tatami/13/receipt.txt', 'cat ~/tatami/13/drum.log'],
   },
 };
 
@@ -38,7 +52,15 @@ const dir = new URL('../challenges/', import.meta.url);
 const raw = Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.yaml')).map((f) => [f, readFileSync(new URL(f, dir), 'utf8')]));
 const challenges = parseChallenges(raw);
 const homes: string[] = [];
-afterAll(() => homes.forEach((h) => rmSync(h, { recursive: true, force: true })));
+afterAll(() => {
+  for (const h of homes) {
+    // Level 3 setups leave a process running (the ninja, the drum): stop them before deleting their home.
+    for (const f of ['tatami/11/.pid', 'tatami/13/.drum.pid']) {
+      try { process.kill(Number(readFileSync(join(h, f), 'utf8')), 'SIGKILL'); } catch { /* not this challenge, or already gone */ }
+    }
+    rmSync(h, { recursive: true, force: true });
+  }
+});
 
 /** Runs the setup as the guest does (as the unprivileged student), with /home/dojo moved to a throwaway home. */
 function setUp(c: Challenge): string {
@@ -79,7 +101,7 @@ describe('solutions', () => {
         it.skipIf(c.id === '05-locked-scroll' && process.getuid?.() === 0)(`does not give the flag away to: ${bad}`, async () => {
           const home = setUp(c);
           // A typo in a path would make the wrong move "fail" for the wrong reason: every named path must exist.
-          for (const [, rel] of bad.matchAll(/~\/(tatami\/[\w./-]*[\w/])/g)) expect(existsSync(join(home, rel)), rel).toBe(true);
+          for (const [, rel] of bad.matchAll(/~\/(tatami\/[\w./-]*[\w/])/g)) expect(existsSync(dirname(join(home, rel))), rel).toBe(true); // the folder: a file may only appear later (a receipt)
           const out = sh(home, bad);
           expect(await accepted(c, out), out).toBe(false);
         });
