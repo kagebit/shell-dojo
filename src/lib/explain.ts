@@ -5,7 +5,7 @@ interface CommandHelp {
   options?: Record<string, Text>;
 }
 
-// Only the commands the level 1–2 challenges use, plus the dojo's own.
+// Only the commands the challenges use, plus the dojo's own.
 const COMMANDS: Record<string, CommandHelp> = {
   ls: {
     what: { en: 'lists the files in a folder', es: 'lista los archivos de una carpeta' },
@@ -42,6 +42,20 @@ const COMMANDS: Record<string, CommandHelp> = {
   head: { what: { en: 'prints the first lines of a file', es: 'muestra las primeras líneas de un archivo' } },
   tail: { what: { en: 'prints the last lines of a file', es: 'muestra las últimas líneas de un archivo' } },
   less: { what: { en: 'opens a file page by page (q to quit)', es: 'abre un archivo página a página (q para salir)' } },
+  sort: {
+    what: { en: 'puts the lines in order', es: 'ordena las líneas' },
+    options: {
+      '-n': { en: 'sorts by number, not letter by letter', es: 'ordena por número, no letra a letra' },
+      '-r': { en: 'reverse order', es: 'en orden inverso' },
+    },
+  },
+  uniq: {
+    what: { en: 'merges repeated lines that are next to each other (sort first)', es: 'junta las líneas repetidas que están seguidas (ordena antes)' },
+    options: { '-c': { en: 'puts in front of each line how many times it repeats', es: 'pone delante de cada línea cuántas veces se repite' } },
+  },
+  zcat: { what: { en: 'prints a .gz file without unpacking it', es: 'muestra un archivo .gz sin descomprimirlo' } },
+  gunzip: { what: { en: 'unpacks a .gz file into a normal file', es: 'descomprime un archivo .gz en un archivo normal' } },
+  gzip: { what: { en: 'compresses a file into a .gz', es: 'comprime un archivo en un .gz' } },
   chmod: {
     what: { en: 'changes the permissions of a file', es: 'cambia los permisos de un archivo' },
   },
@@ -81,8 +95,26 @@ function chmodMode(mode: string, lang: Lang): string | null {
   return null;
 }
 
+const PIPE: Text = {
+  en: '|: sends what the left command prints into the right one',
+  es: '|: pasa lo que escribe el comando de la izquierda al de la derecha',
+};
+const END_OF_OPTIONS: Text = {
+  en: 'end of options: what follows is a name, even if it starts with -',
+  es: 'fin de las opciones: lo que sigue es un nombre aunque empiece por -',
+};
+
 /** Breaks a command line into lines of "piece: meaning". Unknown commands get an honest answer. */
 export function explain(line: string, lang: Lang): string {
+  // shortcut: | inside quotes is taken as a pipe too; fine for the dojo's commands, upgrade to a real tokenizer if a challenge needs quoted |.
+  const segments = line.split('|').map((s) => s.trim());
+  if (segments.length > 1 && segments.every(Boolean)) return segments.map((s) => explainOne(s, lang)).join(`
+${PIPE[lang]}
+`);
+  return explainOne(line, lang);
+}
+
+function explainOne(line: string, lang: Lang): string {
   const words = line.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) {
     return lang === 'en' ? 'Type explain followed by a command, for example: explain ls -a' : 'Escribe explica seguido de un comando, por ejemplo: explica ls -a';
@@ -93,12 +125,18 @@ export function explain(line: string, lang: Lang): string {
     return lang === 'en' ? `Kage does not know "${cmd}" yet.` : `Kage todavía no conoce «${cmd}».`;
   }
   const out = [`${cmd}: ${help.what[lang]}`];
+  let operandsOnly = false;
   for (const word of rest) {
+    if (word === '--' && !operandsOnly) {
+      operandsOnly = true;
+      out.push(`  --: ${END_OF_OPTIONS[lang]}`);
+      continue;
+    }
     if (cmd === 'chmod') {
       const mode = chmodMode(word, lang);
       if (mode) { out.push(`  ${word}: ${mode}`); continue; }
     }
-    if (word.startsWith('-') && help.options) {
+    if (word.startsWith('-') && !operandsOnly && help.options) {
       const whole = help.options[word];
       if (whole) { out.push(`  ${word}: ${whole[lang]}`); continue; }
       // Grouped short options: -la = -l -a

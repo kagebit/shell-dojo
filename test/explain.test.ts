@@ -29,4 +29,23 @@ describe('explain', () => {
     expect(explain('pista', 'es')).toContain('pide a Kage la siguiente pista');
     expect(explain('explica', 'es')).toContain('explica un comando');
   });
+  it('a pipe explains each command and what | does', () => {
+    const en = explain('sort chants.txt | uniq -c | sort -n', 'en');
+    expect(en).toContain('sort: puts the lines in order');
+    expect(en).toContain('|: sends what the left command prints into the right one');
+    expect(en).toContain('uniq: ');
+    expect(en).toContain('-c: puts in front of each line how many times it repeats');
+    expect(en).toContain('-n: sorts by number');
+    expect(explain('sort f | uniq -c', 'es')).toContain('|: pasa lo que escribe el comando de la izquierda al de la derecha');
+  });
+  it('zcat, gunzip and gzip are known', () => {
+    expect(explain('zcat scroll.gz', 'en')).toContain('zcat: prints a .gz file');
+    expect(explain('gunzip scroll.gz', 'es')).toContain('gunzip: descomprime');
+    expect(explain('gzip f', 'en')).toContain('gzip: compresses');
+  });
+  it('-- and ./-name are explained, not taken as options', () => {
+    expect(explain('cat -- -scroll.txt', 'en')).toContain('--: end of options');
+    expect(explain('cat -- -scroll.txt', 'en')).toContain('-scroll.txt: what the command works on');
+    expect(explain('cat ./-scroll.txt', 'es')).toContain('./-scroll.txt: sobre qué trabaja');
+  });
 });
