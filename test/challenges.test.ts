@@ -32,6 +32,10 @@ describe('challenges', () => {
         const paths = [...c.setup.replace(/"\$d"\S*/g, '') /* paths under "$d" are inside tatami by construction */.matchAll(/(?:^|[\s="'])(\/[\w.\/-]+)/gm)].map((m) => m[1]);
         for (const p of paths) expect(p.startsWith('/home/dojo/tatami'), p).toBe(true);
       });
+      it('setup needs no root and stays put: no chown/su/sudo, cd, .. or network tools', () => {
+        // the page runs it as the student (asStudent), so it must work without root
+        expect(c.setup.replaceAll('"$d"/..?*', '' /* the cleanup glob for names like ..x */)).not.toMatch(/\b(chown|su|sudo|cd|curl|wget|nc|ssh)\b|\.\./);
+      });
       // Flags are checked by running each challenge: test/solutions.test.ts.
     });
   }

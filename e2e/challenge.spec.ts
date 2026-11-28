@@ -88,6 +88,19 @@ test.describe('guest hardening', () => {
     await type(page, 'hint');
     await expect.poll(() => terminalText(page)).toContain('[Kage] Move into the folder first');
   });
+
+  test('setups run as the student: a symlink planted in ~/tatami cannot reach /etc', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
+    await type(page, 'rm -rf ~/tatami && ln -s /etc ~/tatami && clear');
+    await page.locator('#restart-btn').click(); // re-runs setup 01 through the link
+    await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 30_000 });
+    await type(page, 'clear; ls -l /etc/passwd; ls /etc/01; echo DONE');
+    await expect.poll(() => terminalText(page)).toContain('DONE');
+    const text = await terminalText(page);
+    expect(text).toMatch(/root\s+root\s.*\/etc\/passwd/);
+    expect(text).toMatch(/\/etc\/01.*No such file or directory/);
+  });
 });
 
 test.describe('all challenges', () => {

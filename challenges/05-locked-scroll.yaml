@@ -24,5 +24,4 @@ setup: |
   d=/home/dojo/tatami/05
   mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
   printf 'DOJO{owners_hold_the_key}\n' > "$d/scroll.txt"
-  chown -R dojo:dojo /home/dojo/tatami
   chmod 000 "$d/scroll.txt"

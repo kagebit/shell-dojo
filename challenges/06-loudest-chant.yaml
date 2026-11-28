@@ -17,7 +17,7 @@ hints:
     es: El archivo tiene 178 líneas y las palabras más repetidas van muy igualadas. Contar a ojo es una trampa; deja que cuente la shell.
   - en: sort chants.txt puts equal words next to each other. uniq -c then writes each word once with how many times it appears. Join them with |.
     es: sort chants.txt pone juntas las palabras iguales. Después uniq -c escribe cada palabra una vez con las veces que aparece. Únelos con |.
-  - en: Run sort chants.txt | uniq -c | sort -n in ~/tatami/06. The last line wins. If it is kiai, type flag DOJO{kiai}.
+  - en: Run sort chants.txt | uniq -c | sort -n in ~/tatami/06. The last line wins. If it were kiai, you would type flag DOJO{kiai}.
     es: Ejecuta sort chants.txt | uniq -c | sort -n en ~/tatami/06. Gana la última línea. Si fuera kiai, escribirías flag DOJO{kiai}.
 flag_sha256: 9737f63b95786be40fc080f24d7010751a9382dd51ed326e2fbef18181927b9f
 setup: |
@@ -31,4 +31,3 @@ setup: |
     [ $((i % 5)) -eq 0 ] && echo kata
     i=$((i+1))
   done > "$d/chants.txt"
-  chown -R dojo:dojo /home/dojo/tatami

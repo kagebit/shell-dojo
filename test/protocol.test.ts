@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LineSplitter, fromBase64, parseGuestLine, replyLine, setupLine, toBase64 } from '../src/lib/protocol';
+import { LineSplitter, asStudent, fromBase64, parseGuestLine, replyLine, setupLine, toBase64 } from '../src/lib/protocol';
 
 describe('base64', () => {
   it('round-trips accents and emoji', () => {
@@ -45,5 +45,17 @@ describe('LineSplitter', () => {
     expect(s.push('REA')).toEqual([]);
     expect(s.push('DY\nPON')).toEqual(['READY']);
     expect(s.push('G\nA\n')).toEqual(['PONG', 'A']);
+  });
+});
+
+describe('asStudent', () => {
+  it('runs the setup as dojo, carried in base64 so no quote or $ can break out', () => {
+    const script = `d=/home/dojo/tatami/01\nprintf 'it'"'"'s $HOME' > "$d/x"; echo "$(id)"`;
+    const line = asStudent(script);
+    expect(line.startsWith('su -s /bin/sh dojo -c "$(printf %s ')).toBe(true);
+    expect(line.endsWith(`' | base64 -d)"`)).toBe(true);
+    const b64 = /printf %s '([A-Za-z0-9+/=]*)'/.exec(line)![1];
+    expect(fromBase64(b64)).toBe(script);
+    expect(line).not.toContain('\n');
   });
 });

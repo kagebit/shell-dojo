@@ -26,4 +26,3 @@ setup: |
   for p in north/river south/hill/old-tree west/fog east/cave/deeper; do mkdir -p "$d/$p"; done
   for p in north/river south/hill/old-tree west/fog; do printf 'Just leaves here. / Aquí solo hay hojas.\n' > "$d/$p/leaves.txt"; done
   printf 'DOJO{find_the_path_home}\n' > "$d/east/cave/deeper/stone.txt"
-  chown -R dojo:dojo /home/dojo/tatami

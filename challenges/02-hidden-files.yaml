@@ -25,4 +25,3 @@ setup: |
   mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
   printf 'Nothing to see here. / Aquí no hay nada.\n' > "$d/note.txt"
   printf 'DOJO{dots_hide_in_plain_sight}\n' > "$d/.shadow"
-  chown -R dojo:dojo /home/dojo/tatami

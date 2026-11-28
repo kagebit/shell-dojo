@@ -24,4 +24,3 @@ setup: |
   d=/home/dojo/tatami/08
   mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
   printf 'DOJO{dashes_are_not_options}\n' > "$d/-scroll.txt"
-  chown -R dojo:dojo /home/dojo/tatami

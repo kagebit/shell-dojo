@@ -26,4 +26,3 @@ setup: |
   i=1
   while [ $i -le 2000 ]; do echo "hay hay hay straw hay $i"; i=$((i+1)); done > "$d/haystack.txt"
   sed -i '1337s/.*/DOJO{grep_finds_the_needle}/' "$d/haystack.txt"
-  chown -R dojo:dojo /home/dojo/tatami

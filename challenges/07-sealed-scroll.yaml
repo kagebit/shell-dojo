@@ -28,4 +28,3 @@ setup: |
   while [ $i -le 200 ]; do echo "wax seal wax seal wax seal"; i=$((i+1)); done > "$d/scroll"
   printf 'DOJO{zcat_breaks_the_seal}\n' >> "$d/scroll"
   gzip "$d/scroll"
-  chown -R dojo:dojo /home/dojo/tatami

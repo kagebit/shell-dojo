@@ -1,8 +1,8 @@
 // Automatic validation of every challenge: run its setup in a throwaway home with the host's sh,
 // then check that the reference solution yields a flag checkFlag accepts and that a wrong approach does not.
-// shortcut: host sh/coreutils stand in for the guest's BusyBox (applets checked once in the real guest, 2026-11-28); the e2e covers the guest itself.
+// shortcut: host sh/coreutils stand in for the guest's BusyBox; e2e/challenge.spec.ts solves every challenge in the real guest.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -40,11 +40,11 @@ const challenges = parseChallenges(raw);
 const homes: string[] = [];
 afterAll(() => homes.forEach((h) => rmSync(h, { recursive: true, force: true })));
 
-/** Runs the setup as the guest would (chown is a no-op: the test user already owns the files), returns the home. */
+/** Runs the setup as the guest does (as the unprivileged student), with /home/dojo moved to a throwaway home. */
 function setUp(c: Challenge): string {
   const home = mkdtempSync(join(tmpdir(), 'dojo-'));
   homes.push(home);
-  sh(home, `chown() { :; }\n${c.setup.replaceAll('/home/dojo', home)}`);
+  sh(home, c.setup.replaceAll('/home/dojo', home));
   return home;
 }
 
@@ -75,10 +75,12 @@ describe('solutions', () => {
       });
 
       for (const bad of SOLUTIONS[c.id].bad) {
-        it(`does not give the flag away to: ${bad}`, async () => {
-          // root reads files without permission bits, so the locked scroll can only be tested as a normal user
-          if (c.id === '05-locked-scroll' && process.getuid?.() === 0) return;
-          const out = sh(setUp(c), bad);
+        // root reads files without permission bits, so the locked scroll can only be tested as a normal user
+        it.skipIf(c.id === '05-locked-scroll' && process.getuid?.() === 0)(`does not give the flag away to: ${bad}`, async () => {
+          const home = setUp(c);
+          // A typo in a path would make the wrong move "fail" for the wrong reason: every named path must exist.
+          for (const [, rel] of bad.matchAll(/~\/(tatami\/[\w./-]*[\w/])/g)) expect(existsSync(join(home, rel)), rel).toBe(true);
+          const out = sh(home, bad);
           expect(await accepted(c, out), out).toBe(false);
         });
       }

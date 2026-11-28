@@ -31,4 +31,3 @@ setup: |
     if [ $i -eq 41 ]; then echo "student41,black,column_master"; else echo "student$i,$b,kata$i"; fi
     i=$((i+1))
   done >> "$d/ledger.csv"
-  chown -R dojo:dojo /home/dojo/tatami
