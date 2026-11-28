@@ -103,6 +103,8 @@ test.describe('all challenges', () => {
     "flag DOJO{$(sort ~/tatami/06/chants.txt | uniq -c | sort -n | tail -1 | awk '{print $2}')}",
     'flag $(zcat ~/tatami/07/scroll.gz | tail -1)',
     'cd ~/tatami/08 && flag $(cat ./-scroll.txt)',
+    'flag DOJO{$(grep ,black, ~/tatami/09/ledger.csv | cut -d, -f3)}',
+    "flag $(tr 'A-Za-z' 'N-ZA-Mn-za-m' < ~/tatami/10/scroll.txt | tail -1)",
   ];
 
   test('every challenge can be solved, and restarting keeps the shell usable', async ({ page }) => {

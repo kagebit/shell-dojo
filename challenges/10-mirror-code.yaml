@@ -1,0 +1,28 @@
+id: 10-mirror-code
+level: 2
+title:
+  en: The sensei's secret code
+  es: El código secreto del sensei
+story:
+  en: The scroll in ~/tatami/10 is written in the sensei's code. Its last line starts with QBWB, which looks a lot like DOJO.
+  es: El pergamino de ~/tatami/10 está escrito en el código del sensei. Su última línea empieza por QBWB, que se parece mucho a DOJO.
+goal:
+  en: Decode the scroll and submit the flag it hides.
+  es: Descifra el pergamino y envía la flag que esconde.
+concept:
+  en: tr swaps characters one by one, the first set for the second. < feeds a file to a command.
+  es: tr cambia caracteres uno a uno, los del primer grupo por los del segundo. < le pasa un archivo a un comando.
+hints:
+  - en: Compare QBWB with DOJO letter by letter. How many places down the alphabet is Q from D?
+    es: Compara QBWB con DOJO letra a letra. ¿Cuántos puestos del alfabeto hay de D a Q?
+  - en: Every letter moved 13 places, so moving 13 more brings it back. This code is called ROT13. tr can swap A-Z for N-Z followed by A-M.
+    es: Cada letra se movió 13 puestos, así que moverla 13 más la devuelve a su sitio. Este código se llama ROT13. tr puede cambiar A-Z por N-Z seguido de A-M.
+  - en: Run tr 'A-Za-z' 'N-ZA-Mn-za-m' < scroll.txt in ~/tatami/10. Lowercase letters need their own range too.
+    es: Ejecuta tr 'A-Za-z' 'N-ZA-Mn-za-m' < scroll.txt en ~/tatami/10. Las minúsculas necesitan también su propio rango.
+flag_sha256: a85546b27e3a8c460993cc78e003d6477390c4d78eb5e3cc852b9f630985603d
+setup: |
+  d=/home/dojo/tatami/10
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  # ROT13 of the scroll; the test decodes it with tr, and so does the student
+  printf 'Gur frafrv jebgr guvf fpebyy va n frperg pbqr.\nQBWB{ebg13_vf_abg_n_frperg}\n' > "$d/scroll.txt"
+  chown -R dojo:dojo /home/dojo/tatami

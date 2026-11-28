@@ -22,6 +22,16 @@ const SOLUTIONS: Record<string, { good: string; bad: string[] }> = {
   },
   '07-sealed-scroll': { good: 'zcat ~/tatami/07/scroll.gz', bad: ['grep -a DOJO ~/tatami/07/scroll.gz', 'cat ~/tatami/07/scroll.gz'] },
   '08-dash-scroll': { good: 'cd ~/tatami/08 && cat ./-scroll.txt', bad: ['cd ~/tatami/08 && cat -scroll.txt', 'cd ~/tatami/08 && cat *'] },
+  '09-black-belt-ledger': {
+    good: 'grep ",black," ~/tatami/09/ledger.csv | cut -d, -f3 | awk \'{print "DOJO{" $0 "}"}\'',
+    // plain grep black also hits a name; the second field is the belt, not the code
+    bad: ['grep DOJO ~/tatami/09/ledger.csv', 'echo "DOJO{$(grep black ~/tatami/09/ledger.csv | cut -d, -f3 | head -1)}"', 'echo "DOJO{$(grep ",black," ~/tatami/09/ledger.csv | cut -d, -f2)}"'],
+  },
+  '10-mirror-code': {
+    good: "tr 'A-Za-z' 'N-ZA-Mn-za-m' < ~/tatami/10/scroll.txt",
+    // only the capitals, or the wrong direction of a shift that is not 13
+    bad: ['grep DOJO ~/tatami/10/scroll.txt', "tr 'A-Z' 'N-ZA-M' < ~/tatami/10/scroll.txt", "tr 'A-Za-z' 'B-ZAb-za' < ~/tatami/10/scroll.txt"],
+  },
 };
 
 const dir = new URL('../challenges/', import.meta.url);

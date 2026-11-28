@@ -10,7 +10,7 @@ const schema = JSON.parse(readFileSync(new URL('schema.json', dir), 'utf8'));
 const validate = new Ajv({ allErrors: true, strict: false }).compile(schema);
 
 describe('challenges', () => {
-  it('has the 8 expected files', () => expect(files).toHaveLength(8));
+  it('has the 10 expected files', () => expect(files).toHaveLength(10));
 
   it('ids are unique', () => {
     const ids = parseChallenges(raw).map((c) => c.id);
