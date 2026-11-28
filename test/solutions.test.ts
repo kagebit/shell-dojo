@@ -43,9 +43,10 @@ const SOLUTIONS: Record<string, { good: string; bad: string[]; guest?: true }> =
     bad: ['sh ~/tatami/12/jobs/backup.sh', 'sh ~/tatami/12/jobs/heartbeat.sh', 'cat ~/tatami/12/crontab'],
   },
   '13-noisy-drum': {
-    good: 'kill $(cat ~/tatami/13/.drum.pid); sleep 2; cat ~/tatami/13/receipt.txt',
+    // the drummer's PID as a student finds it: ps (host-flavoured), this home only
+    good: 'kill $(ps -eo pid,args | grep "[.]drum.sh" | grep "$HOME" | awk \'{print $1}\'); sleep 1; cat ~/tatami/13/receipt.txt',
     // kill -9 stops it before it can write the receipt
-    bad: ['kill -9 $(cat ~/tatami/13/.drum.pid); sleep 2; cat ~/tatami/13/receipt.txt', 'cat ~/tatami/13/drum.log'],
+    bad: ['kill -9 $(ps -eo pid,args | grep "[.]drum.sh" | grep "$HOME" | awk \'{print $1}\'); sleep 1; cat ~/tatami/13/receipt.txt', 'cat ~/tatami/13/drum.log'],
   },
   // Ports need BusyBox inetd and telnet, which the host does not have: these run only in the real guest (e2e),
   // in BusyBox syntax. The test below checks that the e2e really runs every one of them.
@@ -67,9 +68,15 @@ const challenges = parseChallenges(raw);
 const homes: string[] = [];
 afterAll(() => {
   for (const h of homes) {
-    // Level 3 setups leave a process running (the ninja, the drum): stop them before deleting their home.
-    for (const f of ['tatami/11/.pid', 'tatami/13/.drum.pid']) {
-      try { process.kill(Number(readFileSync(join(h, f), 'utf8')), 'SIGKILL'); } catch { /* not this challenge, or already gone */ }
+    // Level 3 setups leave processes running (the ninja, the drum), listed in tatami/.procs: stop them first.
+    let pids: number[] = [];
+    try { pids = readFileSync(join(h, 'tatami/.procs'), 'utf8').split(/\s+/).filter(Boolean).map(Number); } catch { /* not level 3 */ }
+    for (const pid of pids) {
+      // never 0 or 1 (the runner's process group, init), and only if the PID is still this setup's, not a recycled one
+      if (!Number.isInteger(pid) || pid <= 1) continue;
+      let cmd = '';
+      try { cmd = readFileSync(`/proc/${pid}/cmdline`, 'latin1'); } catch { continue; } // already gone
+      if (cmd.includes(h) || cmd.includes('DOJO{')) try { process.kill(pid, 'SIGKILL'); } catch { /* raced */ }
     }
     rmSync(h, { recursive: true, force: true });
   }

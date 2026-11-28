@@ -21,16 +21,23 @@ hints:
     es: Ejecuta telnet 127.0.0.1 PUERTO con cada puerto que escucha. Dos dicen «Wrong door»; la tercera da la flag.
 flag_sha256: cb86550cc0ef56e479d70a5c315ccb76862e7432ba023495703403f73fef8019
 setup: |
-  d=/home/dojo/tatami/14
-  [ -f "$d/.pid" ] && kill "$(cat "$d/.pid")" 2>/dev/null  # a restart: one set of doors at a time
+  t=/home/dojo/tatami
+  d=$t/14
+  # Level 3 keeps one set of background processes at a time: stop the previous set (this challenge or
+  # another one) and wait until it is gone, so its ports are free again.
+  if [ -f "$t/.procs" ]; then
+    for p in $(cat "$t/.procs"); do kill "$p" 2>/dev/null; done
+    for p in $(cat "$t/.procs"); do i=0; while kill -0 "$p" 2>/dev/null && [ $i -lt 5 ]; do sleep 1; i=$((i+1)); done; done
+  fi
   mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
   printf 'Three doors are open, all on 127.0.0.1.\nHay tres puertas abiertas, todas en 127.0.0.1.\n' > "$d/notice.txt"
-  # inetd, run by the student, answers each connection with echo. Loopback only, high ports; the config is
-  # deleted once inetd has read it, so the flag lives only in the running service.
+  # inetd, run by the student, answers each connection with echo. Loopback only, high ports. The config is
+  # deleted once inetd listens (it has read it by then), so the flag lives only in the running service.
   printf '%s\n' \
     '127.0.0.1:2323 stream tcp nowait dojo /bin/echo echo Wrong door - Puerta equivocada' \
     '127.0.0.1:4545 stream tcp nowait dojo /bin/echo echo DOJO{netstat_shows_open_doors}' \
     '127.0.0.1:7070 stream tcp nowait dojo /bin/echo echo Wrong door - Puerta equivocada' > "$d/.doors.conf"
   inetd -f "$d/.doors.conf" >/dev/null 2>&1 </dev/null &
-  echo $! > "$d/.pid"
-  sleep 1; rm -f "$d/.doors.conf"
+  echo $! > "$t/.procs"
+  i=0; until netstat -ltn | grep -q '127.0.0.1:7070 ' || [ $i -ge 10 ]; do sleep 1; i=$((i+1)); done
+  rm -f "$d/.doors.conf"

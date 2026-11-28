@@ -19,7 +19,7 @@ hints:
     es: Las 03:30 son el minuto 30 y la hora 3. Dos líneas casan con esa hora, pero solo una dice además un día de la semana, y el 0 es el domingo.
   - en: The line 30 3 * * 0 runs sweep.sh. Run sh ~/tatami/12/jobs/sweep.sh.
     es: La línea 30 3 * * 0 ejecuta sweep.sh. Ejecuta sh ~/tatami/12/jobs/sweep.sh.
-flag_sha256: 7ec26adec55caa98bc85020a7474b41b359ed845d4252e7b2af79d080e82c318
+flag_sha256: a3f35fc9233aac0796a7817ec1afd09fea859df4d8ead3fca910f25b20b5d6f6
 setup: |
   d=/home/dojo/tatami/12
   mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
@@ -32,5 +32,5 @@ setup: |
   # Every job prints a flag-shaped answer: only reading the time fields tells you which one is right.
   echo 'echo DOJO{heartbeat_every_five}' > "$d/jobs/heartbeat.sh"
   echo 'echo DOJO{backup_every_night}' > "$d/jobs/backup.sh"
-  echo 'echo DOJO{cron_reads_five_fields}' > "$d/jobs/sweep.sh"
+  echo 'echo DOJO{sweep_on_sundays}' > "$d/jobs/sweep.sh"
   echo 'echo DOJO{report_once_a_month}' > "$d/jobs/report.sh"

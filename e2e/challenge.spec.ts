@@ -95,11 +95,22 @@ test.describe('guest hardening', () => {
     await type(page, 'rm -rf ~/tatami && ln -s /etc ~/tatami && clear');
     await page.locator('#restart-btn').click(); // re-runs setup 01 through the link
     await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 30_000 });
-    await type(page, 'clear; ls -l /etc/passwd; ls /etc/01; echo DONE');
-    await expect.poll(() => terminalText(page)).toContain('DONE');
+    // DO""NE: the typed line must not satisfy the wait, only the output
+    await type(page, 'clear; ls -l /etc/passwd; ls /etc/01; echo DO""NE');
+    await expect.poll(() => terminalText(page)).toMatch(/^DONE\s*$/m);
     const text = await terminalText(page);
     expect(text).toMatch(/root\s+root\s.*\/etc\/passwd/);
     expect(text).toMatch(/\/etc\/01.*No such file or directory/);
+  });
+
+  test("processes a setup leaves running do not hold dojod's control port", async ({ page }) => {
+    await page.goto('/#11-hidden-ninja');
+    await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
+    await type(page, 'clear; ls -l /proc/$(cat ~/tatami/.procs)/fd; echo DO""NE');
+    await expect.poll(() => terminalText(page)).toMatch(/^DONE\s*$/m);
+    const text = await terminalText(page);
+    expect(text).toContain('/dev/null');
+    expect(text).not.toContain('ttyS1');
   });
 });
 
@@ -131,8 +142,9 @@ test.describe('all challenges', () => {
     // before the old copy is stopped, 8080 answers "Busy"
     '15-busy-port': ['flag $(timeout 5 telnet 127.0.0.1 8080 2>/dev/null | grep -o "DOJO{[a-z_]*}")', 'flag $(grep -r -o "DOJO{[a-z_]*}" ~/tatami/15)'],
   };
+  const goodFor: Record<string, string> = { '14-open-doors': solutions[13], '15-busy-port': solutions[14] };
   for (const [id, moves] of Object.entries(wrongMoves)) {
-    test(`${id}: the wrong moves get no accepted flag`, async ({ page }) => {
+    test(`${id}: the wrong moves get no accepted flag; after Restart the services come back and it can be solved`, async ({ page }) => {
       await page.goto(`/#${id}`);
       await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
       for (const cmd of moves) {
@@ -141,6 +153,12 @@ test.describe('all challenges', () => {
         await expect.poll(() => terminalText(page), { message: cmd, timeout: 15_000 }).toMatch(/\[Kage\] Not that one|Type the flag after the command/);
         expect(await terminalText(page)).not.toContain('[Kage] Correct.');
       }
+      // Restart re-runs the setup over its own running services: the ports must be freed and taken again.
+      await page.locator('#restart-btn').click();
+      await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 60_000 });
+      await type(page, 'clear');
+      await type(page, goodFor[id]);
+      await expect.poll(() => terminalText(page), { message: goodFor[id], timeout: 20_000 }).toContain('[Kage] Correct.');
     });
   }
 

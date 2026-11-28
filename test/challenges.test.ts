@@ -37,8 +37,15 @@ describe('challenges', () => {
         // the page runs it as the student (asStudent), so it must work without root
         expect(c.setup.replaceAll('"$d"/..?*', '' /* the cleanup glob for names like ..x */)).not.toMatch(/\b(chown|su|sudo|cd|curl|wget|nc|ssh)\b|\.\./);
       });
-      it('every service a setup opens listens on 127.0.0.1 only', () => {
-        for (const [, addr] of c.setup.matchAll(/(\S+)\s+stream\s+tcp\b/g)) expect(addr, addr).toMatch(/^['"]?127\.0\.0\.1:\d{4,5}$/);
+      it('every inetd service is echo, run as dojo, on 127.0.0.1 only', () => {
+        for (const m of c.setup.matchAll(/(\S+)\s+(stream|dgram)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)/g)) {
+          const [, addr, type, proto, wait, user, prog] = m;
+          expect(addr, m[0]).toMatch(/^['"]?127\.0\.0\.1:\d{4,5}$/);
+          expect([type, proto, wait, user, prog], m[0]).toEqual(['stream', 'tcp', 'nowait', 'dojo', '/bin/echo']);
+        }
+      });
+      it('background loops end on their own (about an hour at most)', () => {
+        expect(c.setup).not.toMatch(/while :/);
       });
       // Flags are checked by running each challenge: test/solutions.test.ts.
     });

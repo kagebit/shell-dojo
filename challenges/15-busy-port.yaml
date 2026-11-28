@@ -17,27 +17,37 @@ hints:
     es: Ejecuta telnet 127.0.0.1 8080 para ver quién responde ahora mismo.
   - en: netstat -ltn shows that 127.0.0.1:8080 is taken. fuser 8080/tcp prints the PID of the process that holds it.
     es: netstat -ltn muestra que 127.0.0.1:8080 está ocupado. fuser 8080/tcp muestra el PID del proceso que lo tiene.
-  - en: Run kill with that PID (kill $(fuser 8080/tcp) works too), wait two seconds and run telnet 127.0.0.1 8080 again.
-    es: Ejecuta kill con ese PID (kill $(fuser 8080/tcp) también vale), espera dos segundos y vuelve a ejecutar telnet 127.0.0.1 8080.
+  - en: Run kill with that PID (kill $(fuser 8080/tcp) works too), wait a few seconds and run telnet 127.0.0.1 8080 again. If you stop the new gate too, press Restart the challenge.
+    es: Ejecuta kill con ese PID (kill $(fuser 8080/tcp) también vale), espera unos segundos y vuelve a ejecutar telnet 127.0.0.1 8080. Si paras también la puerta nueva, pulsa Reiniciar el reto.
 flag_sha256: b25ba01dec38625d5264e3f496cc4a46deaf7a77361b4d3202f46fd0da6c6ffe
 setup: |
-  d=/home/dojo/tatami/15
-  [ -f "$d/.pids" ] && kill $(cat "$d/.pids") 2>/dev/null  # a restart: the old copy, the waiting gate and the gate itself
+  t=/home/dojo/tatami
+  d=$t/15
+  # Level 3 keeps one set of background processes at a time: stop the previous set (this challenge or
+  # another one) and wait until it is gone, so its ports are free again.
+  if [ -f "$t/.procs" ]; then
+    for p in $(cat "$t/.procs"); do kill "$p" 2>/dev/null; done
+    for p in $(cat "$t/.procs"); do i=0; while kill -0 "$p" 2>/dev/null && [ $i -lt 5 ]; do sleep 1; i=$((i+1)); done; done
+  fi
   mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
   printf 'The gate service needs 127.0.0.1:8080.\nEl servicio de la puerta necesita 127.0.0.1:8080.\n' > "$d/notice.txt"
-  # The old copy: loopback only, a high port.
+  # The old copy: loopback only, a high port. Its config goes once it listens.
   echo '127.0.0.1:8080 stream tcp nowait dojo /bin/echo echo Busy - an old copy holds this port - Ocupado por una copia vieja' > "$d/.old.conf"
   inetd -f "$d/.old.conf" >/dev/null 2>&1 </dev/null &
-  echo $! > "$d/.pids"
-  # The new gate waits until 8080 is free, then answers with the flag (decoded only at that moment).
+  echo $! > "$t/.procs"
+  i=0; until netstat -ltn | grep -q '127.0.0.1:8080 ' || [ $i -ge 10 ]; do sleep 1; i=$((i+1)); done
+  rm -f "$d/.old.conf"
+  # The new gate starts only now that 8080 is taken. It waits (at most an hour) until 8080 is free, then
+  # answers with the flag, decoded only at that moment; it deletes its own script and config.
   cat > "$d/.gate.sh" <<GATE
-  while netstat -ltn | grep -q '127.0.0.1:8080 '; do sleep 1; done
+  rm -f "\$0"
+  n=0; while netstat -ltn | grep -q '127.0.0.1:8080 '; do sleep 1; n=\$((n+1)); [ \$n -lt 3600 ] || exit 0; done
   echo "127.0.0.1:8080 stream tcp nowait dojo /bin/echo echo \$(echo RE9KT3tmcmVlX3RoZV9wb3J0X2ZpcnN0fQ== | base64 -d)" > "$d/.gate.conf"
   inetd -f "$d/.gate.conf" >/dev/null 2>&1 </dev/null &
-  echo \$! >> "$d/.pids"
-  sleep 1; rm -f "$d/.gate.conf"
+  echo \$! >> "$t/.procs"
+  i=0; until netstat -ltn | grep -q '127.0.0.1:8080 ' || [ \$i -ge 10 ]; do sleep 1; i=\$((i+1)); done
+  rm -f "$d/.gate.conf"
   wait
   GATE
   sh "$d/.gate.sh" >/dev/null 2>&1 </dev/null &
-  echo $! >> "$d/.pids"
-  sleep 1; rm -f "$d/.gate.sh" "$d/.old.conf"
+  echo $! >> "$t/.procs"

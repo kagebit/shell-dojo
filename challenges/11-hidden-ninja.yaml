@@ -21,10 +21,17 @@ hints:
     es: Ejecuta ps | grep DOJO. La flag forma parte de la línea de comandos del ninja.
 flag_sha256: ea517856e8bcbc2dce4cc06a7ac4b99a25a358d4e76d98bb562228d62e5365b5
 setup: |
-  d=/home/dojo/tatami/11
-  [ -f "$d/.pid" ] && kill "$(cat "$d/.pid")" 2>/dev/null  # a restart: one ninja at a time
+  t=/home/dojo/tatami
+  d=$t/11
+  # Level 3 keeps one set of background processes at a time: stop the previous set (this challenge or
+  # another one) and wait until it is gone, so its ports are free again.
+  if [ -f "$t/.procs" ]; then
+    for p in $(cat "$t/.procs"); do kill "$p" 2>/dev/null; done
+    for p in $(cat "$t/.procs"); do i=0; while kill -0 "$p" 2>/dev/null && [ $i -lt 5 ]; do sleep 1; i=$((i+1)); done; done
+  fi
   mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
   printf 'Kage saw a ninja slip in. No file holds its name.\nKage vio colarse a un ninja. Ningún archivo guarda el nombre.\n' > "$d/report.txt"
-  # The flag is the ninja's last argument, so ps shows it. The while loop keeps sh from turning into a bare sleep.
-  sh -c 'while :; do sleep 9; done' DOJO{ps_sees_all} >/dev/null 2>&1 </dev/null &
-  echo $! > "$d/.pid"
+  # The flag is the ninja's last argument, so ps shows it. The trailing : keeps sh from turning into a bare sleep.
+  # The ninja leaves after an hour; Restart brings it back.
+  sh -c 'sleep 3600; :' DOJO{ps_sees_all} >/dev/null 2>&1 </dev/null &
+  echo $! > "$t/.procs"
