@@ -2,7 +2,7 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { checkFlag, type Challenge, type Lang } from '../lib/challenges';
 import { explain } from '../lib/explain';
-import { LineSplitter, parseGuestLine, replyLine, setupLine, type GuestMessage } from '../lib/protocol';
+import { LineSplitter, asStudent, parseGuestLine, replyLine, setupLine, type GuestMessage } from '../lib/protocol';
 import { exportProgress, loadProgress, resumeIndex, saveProgress } from '../lib/progress';
 import { ui } from '../i18n';
 
@@ -78,11 +78,33 @@ export function start() {
   const send1 = (line: string) => emu?.serial_send_bytes(1, encoder.encode(line));
 
   let sentRows = 0;
+  // Every SETUP line gets one READY back. Buttons stay off until all of them are answered:
+  // a hint or restart mid-setup would act on a half-built folder.
+  let pendingSetups = 0;
+  let setupWatch = 0;
+  function sendSetupLine(script: string) {
+    pendingSetups++;
+    setButtons(false);
+    clearTimeout(setupWatch);
+    // A lost READY (dojod stuck) must not lock the buttons for good.
+    setupWatch = window.setTimeout(() => {
+      if (pendingSetups === 0) return;
+      pendingSetups = 0;
+      setButtons(true);
+      kageState('warn', t.setupSlow);
+    }, 30_000);
+    send1(setupLine(script));
+  }
+  function setupAnswered() {
+    pendingSetups = Math.max(0, pendingSetups - 1);
+    if (pendingSetups > 0) return;
+    clearTimeout(setupWatch);
+    setButtons(true);
+  }
   function sendSetup() {
-    setButtons(false); // until the guest answers READY: a hint or restart mid-setup would act on a half-built folder
     sentRows = term.rows;
     // stty tells the student's shell the real size of the terminal.
-    send1(setupLine(`stty -F /dev/ttyS0 rows ${sentRows} cols ${COLS}\n${current().setup}`));
+    sendSetupLine(`stty -F /dev/ttyS0 rows ${sentRows} cols ${COLS}\n${asStudent(current().setup)}`);
   }
 
   function nextHint(): string {
@@ -98,8 +120,7 @@ export function start() {
   async function onGuest(msg: GuestMessage) {
     if (msg.kind === 'BOOTED') return;
     if (msg.kind === 'READY') {
-      guestReady = true;
-      setButtons(true);
+      setupAnswered();
       return;
     }
     if (msg.kind === 'HINT') {
@@ -183,7 +204,7 @@ export function start() {
         fitRows();
         if (guestReady && term.rows !== sentRows) {
           sentRows = term.rows;
-          send1(setupLine(`stty -F /dev/ttyS0 rows ${sentRows} cols ${COLS}`));
+          sendSetupLine(`stty -F /dev/ttyS0 rows ${sentRows} cols ${COLS}`);
         }
       }, 200);
     });
@@ -235,6 +256,9 @@ export function start() {
         if (msg?.kind === 'BOOTED') {
           status.hidden = true;
           kageState('neutral', t.kageIntro);
+          // From here a challenge change must send its setup; a respawned dojod forgets earlier SETUPs.
+          guestReady = true;
+          pendingSetups = 0;
           sendSetup();
           term.focus();
         }
