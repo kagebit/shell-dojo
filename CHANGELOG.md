@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-11-28)
 
-- Level 3 (processes, ports and cron), five challenges, EN/ES with three hints each: the hidden ninja (a running process carries the flag: `ps`), the night schedule (read a crontab's five time fields), the noisy drum (`kill` lets a process clean up and leave a receipt; `kill -9` does not), three open doors (`netstat -ltn` and `telnet` on 127.0.0.1) and the busy port (`fuser 8080/tcp` and `kill`). Fifteen in total, on the same image: the services are BusyBox `inetd` started by the student on high ports of 127.0.0.1 only, and a test checks that every service a setup opens is on 127.0.0.1.
-- Setups start background processes as the student; the host tests stop them afterwards. The two port challenges need `inetd` and `telnet`, which the host does not have: their solution and wrong moves run in the real guest (e2e), and a unit test checks the e2e covers them.
-- `explain` knows `ps`, `kill` (and `-9`), `sleep`, `&`, `netstat`, `fuser` and `telnet`.
+- Level 3 (processes, ports and cron), five challenges, EN/ES with three hints each: the hidden ninja (a running process carries the flag: `ps`), the night schedule (read a crontab's five time fields), the noisy drum (`kill` lets a process clean up and leave a receipt; `kill -9` does not), three open doors (`netstat -ltn` and `telnet` on 127.0.0.1) and the busy port (`fuser 8080/tcp` and `kill`). Fifteen in total, on the same image: the services are BusyBox `inetd` started by the student on high ports of 127.0.0.1 only, serving `/bin/echo`, and a test checks every `inetd` line.
+- Level 3 keeps one set of background processes at a time (`~/tatami/.procs`): a setup stops the previous set and waits for it, so Restart and switching challenges free the ports. Scripts and configs are deleted once they have been read (the drummer and the gate delete their own script; configs go once the port listens), and every loop ends within about an hour.
+- **Security:** the student's processes no longer inherit `dojod`'s read end of the control port (`3<&-` in `asStudent`); the e2e checks it in the real guest.
+- Setups start background processes as the student; the host tests stop them afterwards, only if the PID still belongs to the setup. The two port challenges need `inetd` and `telnet`, which the host does not have: their solution, wrong moves and a Restart run in the real guest (e2e), and a unit test checks the e2e covers them.
+- `explain` knows `ps` (`-o`), `kill` (`-9`, `-KILL`, `-15`, `-TERM`), `sleep`, `&`, `sh`, `netstat`, `fuser` and `telnet`.
 
 ## 0.2.0 (2026-11-28)
 
