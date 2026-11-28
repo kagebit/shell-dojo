@@ -53,7 +53,8 @@ describe('asStudent', () => {
     const script = `d=/home/dojo/tatami/01\nprintf 'it'"'"'s $HOME' > "$d/x"; echo "$(id)"`;
     const line = asStudent(script);
     expect(line.startsWith('su -s /bin/sh dojo -c "$(printf %s ')).toBe(true);
-    expect(line.endsWith(`' | base64 -d)"`)).toBe(true);
+    // 3<&-: the student's processes must not inherit dojod's read end of the control port (/dev/ttyS1)
+    expect(line.endsWith(`' | base64 -d)" 3<&-`)).toBe(true);
     const b64 = /printf %s '([A-Za-z0-9+/=]*)'/.exec(line)![1];
     expect(fromBase64(b64)).toBe(script);
     expect(line).not.toContain('\n');

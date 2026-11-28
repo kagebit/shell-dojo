@@ -19,8 +19,9 @@ export const setupLine = (script: string) => `SETUP ${toBase64(script)}\n`;
 /**
  * dojod runs SETUP as root; the challenge part runs as the student instead, so a symlink the student
  * planted under ~/tatami can only reach what dojo could already touch. Base64 keeps quotes and $ inert.
+ * 3<&- closes dojod's read end of the control port, so the long-lived processes a setup starts never hold it.
  */
-export const asStudent = (script: string) => `su -s /bin/sh dojo -c "$(printf %s '${toBase64(script)}' | base64 -d)"`;
+export const asStudent = (script: string) => `su -s /bin/sh dojo -c "$(printf %s '${toBase64(script)}' | base64 -d)" 3<&-`;
 /** The id echoes the request so dojo-cmd can skip late answers to an earlier command. */
 export const replyLine = (id: string, text: string) => (id ? `REPLY ${id} ${toBase64(text)}\n` : `REPLY ${toBase64(text)}\n`);
 
