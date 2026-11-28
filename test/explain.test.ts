@@ -95,4 +95,11 @@ describe('explain', () => {
     expect(explain('fuser 8080/tcp', 'en')).toContain('fuser: prints the PIDs');
     expect(explain('telnet 127.0.0.1 8080', 'es')).toContain('telnet: se conecta');
   });
+  it('kill signals by number or name, ps -o and sh', () => {
+    expect(explain('kill -TERM 12', 'en')).toContain('-TERM: SIGTERM');
+    expect(explain('kill -15 12', 'es')).toContain('-15: SIGTERM');
+    expect(explain('kill -KILL 12', 'en')).toContain('-KILL: SIGKILL');
+    expect(explain('ps -o pid,args', 'en')).toContain('-o: which columns to show');
+    expect(explain('sh jobs/sweep.sh', 'es')).toContain('sh: ejecuta los comandos');
+  });
 });

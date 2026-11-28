@@ -6,7 +6,9 @@ interface CommandHelp {
   valued?: string[]; // options that take a value glued to them (cut -d, -f3)
 }
 
-const HOW_MANY: Text = { en: 'how many lines (the number after it)', es: 'cuántas líneas (el número que va detrás)' };
+const SIGKILL: Text = { en: 'SIGKILL: ends the process at once, without letting it clean up', es: 'SIGKILL: corta el proceso en seco, sin dejarle recoger' };
+const SIGTERM: Text = { en: 'SIGTERM: asks the process to stop and lets it clean up (the default)', es: 'SIGTERM: pide al proceso que pare y le deja recoger (lo normal)' };
+const HOW_MANY: Text ={ en: 'how many lines (the number after it)', es: 'cuántas líneas (el número que va detrás)' };
 
 // Only the commands the challenges use, plus the dojo's own.
 const COMMANDS: Record<string, CommandHelp> = {
@@ -68,11 +70,15 @@ const COMMANDS: Record<string, CommandHelp> = {
     valued: ['-d', '-f'],
   },
   tr: { what: { en: 'swaps characters one by one: each one in the first set becomes the one in the same place of the second', es: 'cambia cada carácter del primer grupo por el que ocupa su mismo lugar en el segundo' } },
-  ps: { what: { en: 'lists the running processes: PID, user, time and command line', es: 'lista los procesos en marcha: PID, usuario, tiempo y línea de comandos' } },
+  ps: {
+    what: { en: 'lists the running processes: PID, user, time and command line', es: 'lista los procesos en marcha: PID, usuario, tiempo y línea de comandos' },
+    options: { '-o': { en: 'which columns to show, for example -o pid,args', es: 'qué columnas mostrar, por ejemplo -o pid,args' } },
+  },
   kill: {
     what: { en: 'sends a signal to a process by its PID; by default SIGTERM, a polite request to stop', es: 'envía una señal a un proceso por su PID; por defecto SIGTERM, una petición educada de parar' },
-    options: { '-9': { en: 'SIGKILL: ends the process at once, without letting it clean up', es: 'SIGKILL: corta el proceso en seco, sin dejarle recoger' } },
+    options: { '-9': SIGKILL, '-KILL': SIGKILL, '-15': SIGTERM, '-TERM': SIGTERM },
   },
+  sh: { what: { en: 'runs the commands written in a file (a shell script)', es: 'ejecuta los comandos escritos en un archivo (un script de shell)' } },
   sleep: { what: { en: 'waits the given number of seconds', es: 'espera los segundos que le digas' } },
   netstat: {
     what: { en: 'shows network connections and the ports programs listen on', es: 'muestra las conexiones de red y los puertos en los que escuchan los programas' },
