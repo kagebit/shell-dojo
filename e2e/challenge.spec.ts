@@ -100,6 +100,9 @@ test.describe('all challenges', () => {
     'flag $(cat $(find ~/tatami/03 -name stone.txt))',
     'flag $(grep DOJO ~/tatami/04/haystack.txt)',
     'chmod u+r ~/tatami/05/scroll.txt && flag $(cat ~/tatami/05/scroll.txt)',
+    "flag DOJO{$(sort ~/tatami/06/chants.txt | uniq -c | sort -n | tail -1 | awk '{print $2}')}",
+    'flag $(zcat ~/tatami/07/scroll.gz | tail -1)',
+    'cd ~/tatami/08 && flag $(cat ./-scroll.txt)',
   ];
 
   test('every challenge can be solved, and restarting keeps the shell usable', async ({ page }) => {
@@ -108,7 +111,7 @@ test.describe('all challenges', () => {
     for (const [i, cmd] of solutions.entries()) {
       if (i > 0) {
         await page.locator('#next-top').click();
-        await page.waitForTimeout(1500); // SETUP round trip
+        await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 30_000 }); // SETUP round trip (READY)
       }
       await type(page, 'clear');
       await type(page, cmd);
@@ -117,7 +120,7 @@ test.describe('all challenges', () => {
     // Restart while standing inside the challenge folder: the folder is emptied, not replaced.
     await type(page, 'cd ~/tatami/05 && clear');
     await page.locator('#restart-btn').click();
-    await page.waitForTimeout(1500);
+    await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 30_000 });
     await type(page, 'ls');
     await expect.poll(() => terminalText(page)).toMatch(/\$ ls\s*\nscroll\.txt/);
   });

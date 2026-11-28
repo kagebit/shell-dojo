@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exportProgress, loadProgress, saveProgress, type Progress } from '../src/lib/progress';
+import { exportProgress, loadProgress, resumeIndex, saveProgress, type Progress } from '../src/lib/progress';
 
 const empty: Progress = { version: 1, solved: {}, hints: {} };
 const fakeStorage = () => {
@@ -32,5 +32,15 @@ describe('progress', () => {
   });
   it('exportProgress includes app and data', () => {
     expect(JSON.parse(exportProgress(empty))).toMatchObject({ app: 'shell-dojo', version: 1, solved: {}, hints: {} });
+  });
+  it('resumeIndex: the first unsolved challenge, or the last one when all are solved', () => {
+    const ids = ['01', '02', '03'];
+    const p = (solved: string[]): Progress => ({ version: 1, solved: Object.fromEntries(solved.map((id) => [id, 'd'])), hints: {} });
+    expect(resumeIndex(p([]), ids)).toBe(0);
+    expect(resumeIndex(p(['01']), ids)).toBe(1);
+    expect(resumeIndex(p(['01', '03']), ids)).toBe(1);
+    expect(resumeIndex(p(['01', '02', '03']), ids)).toBe(2);
+    expect(resumeIndex(p(['99-removed']), ids)).toBe(0); // ids from an older version are ignored
+    expect(resumeIndex(p([]), [])).toBe(0);
   });
 });

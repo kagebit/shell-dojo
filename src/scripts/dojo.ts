@@ -3,7 +3,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { checkFlag, type Challenge, type Lang } from '../lib/challenges';
 import { explain } from '../lib/explain';
 import { LineSplitter, parseGuestLine, replyLine, setupLine, type GuestMessage } from '../lib/protocol';
-import { exportProgress, loadProgress, saveProgress } from '../lib/progress';
+import { exportProgress, loadProgress, resumeIndex, saveProgress } from '../lib/progress';
 import { ui } from '../i18n';
 
 const COLS = 80; // the guest's shell wraps at 80; rows follow the panel height
@@ -20,7 +20,8 @@ export function start() {
   const { lang, challenges } = JSON.parse($('dojo-data').textContent!) as { lang: Lang; challenges: Challenge[] };
   const t = ui[lang];
   const progress = loadProgress();
-  let index = Math.max(0, challenges.findIndex((c) => c.id === location.hash.slice(1)));
+  const fromHash = challenges.findIndex((c) => c.id === location.hash.slice(1));
+  let index = fromHash >= 0 ? fromHash : resumeIndex(progress, challenges.map((c) => c.id));
   let emu: Emulator | null = null;
   let guestReady = false;
   let lastLine = '';
@@ -78,6 +79,7 @@ export function start() {
 
   let sentRows = 0;
   function sendSetup() {
+    setButtons(false); // until the guest answers READY: a hint or restart mid-setup would act on a half-built folder
     sentRows = term.rows;
     // stty tells the student's shell the real size of the terminal.
     send1(setupLine(`stty -F /dev/ttyS0 rows ${sentRows} cols ${COLS}\n${current().setup}`));

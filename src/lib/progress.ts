@@ -39,3 +39,9 @@ export function saveProgress(p: Progress, storage: Pick<Storage, 'setItem'> | un
 }
 
 export const exportProgress = (p: Progress) => JSON.stringify({ app: 'shell-dojo', exported: new Date().toISOString(), ...p }, null, 2);
+
+/** Where to start when the URL names no challenge: the first unsolved one, or the last when all are solved. */
+export function resumeIndex(p: Progress, ids: string[]): number {
+  const i = ids.findIndex((id) => !p.solved[id]);
+  return i === -1 ? Math.max(0, ids.length - 1) : i;
+}
