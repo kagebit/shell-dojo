@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import Ajv from 'ajv';
 import { describe, expect, it } from 'vitest';
-import { checkFlag, parseChallenges } from '../src/lib/challenges';
+import { parseChallenges } from '../src/lib/challenges';
 
 const dir = new URL('../challenges/', import.meta.url);
 const files = readdirSync(dir).filter((f) => f.endsWith('.yaml'));
@@ -10,7 +10,7 @@ const schema = JSON.parse(readFileSync(new URL('schema.json', dir), 'utf8'));
 const validate = new Ajv({ allErrors: true, strict: false }).compile(schema);
 
 describe('challenges', () => {
-  it('has the 5 expected files', () => expect(files).toHaveLength(5));
+  it('has the 8 expected files', () => expect(files).toHaveLength(8));
 
   it('ids are unique', () => {
     const ids = parseChallenges(raw).map((c) => c.id);
@@ -32,15 +32,7 @@ describe('challenges', () => {
         const paths = [...c.setup.replace(/"\$d"\S*/g, '') /* paths under "$d" are inside tatami by construction */.matchAll(/(?:^|[\s="'])(\/[\w.\/-]+)/gm)].map((m) => m[1]);
         for (const p of paths) expect(p.startsWith('/home/dojo/tatami'), p).toBe(true);
       });
-      it('flag from setup passes checkFlag; variants do not', async () => {
-        const flag = /DOJO\{[a-z_]+\}/.exec(c.setup)![0];
-        expect(await checkFlag(c, flag)).toBe(true);
-        expect(await checkFlag(c, `  ${flag}\n`)).toBe(true);
-        expect(await checkFlag(c, 'DOJO{wrong}')).toBe(false);
-        expect(await checkFlag(c, '')).toBe(false);
-        expect(await checkFlag(c, flag.toLowerCase())).toBe(false);
-        expect(await checkFlag(c, flag.toUpperCase())).toBe(false);
-      });
+      // Flags are checked by running each challenge: test/solutions.test.ts.
     });
   }
 });

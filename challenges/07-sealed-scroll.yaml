@@ -1,0 +1,31 @@
+id: 07-sealed-scroll
+level: 2
+title:
+  en: The sealed scroll
+  es: El pergamino sellado
+story:
+  en: A messenger left ~/tatami/07/scroll.gz. It is sealed. cat prints gibberish and grep finds nothing.
+  es: Un mensajero dejó ~/tatami/07/scroll.gz. Está sellado. cat escupe símbolos raros y grep no encuentra nada.
+goal:
+  en: Break the seal without breaking the scroll, and submit the flag inside.
+  es: Rompe el sello sin romper el pergamino y envía la flag de dentro.
+concept:
+  en: A .gz file is compressed with gzip. zcat prints what is inside; gunzip unpacks it into a normal file.
+  es: Un archivo .gz está comprimido con gzip. zcat muestra lo que hay dentro; gunzip lo descomprime en un archivo normal.
+hints:
+  - en: The ending of a file name often tells you how it was packed. Look at the last part of scroll.gz.
+    es: El final del nombre de un archivo suele decir cómo se empaquetó. Fíjate en la última parte de scroll.gz.
+  - en: .gz means gzip squeezed the file. There is a cat for squeezed files, and its name starts with z.
+    es: .gz significa que gzip comprimió el archivo. Hay un cat para archivos comprimidos y su nombre empieza por z.
+  - en: Run zcat ~/tatami/07/scroll.gz and look at the last line. Add | tail -1 if it is too long.
+    es: Ejecuta zcat ~/tatami/07/scroll.gz y mira la última línea. Añade | tail -1 si sale demasiado.
+flag_sha256: c3f5f4219395653b914cd76ae0a88995d7c8b3c5e3f3f4c03e6971eb2ddbd2d9
+setup: |
+  d=/home/dojo/tatami/07
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  # Lots of repeated text, so gzip compresses for real and the flag never shows as plain bytes.
+  i=1
+  while [ $i -le 200 ]; do echo "wax seal wax seal wax seal"; i=$((i+1)); done > "$d/scroll"
+  printf 'DOJO{zcat_breaks_the_seal}\n' >> "$d/scroll"
+  gzip "$d/scroll"
+  chown -R dojo:dojo /home/dojo/tatami

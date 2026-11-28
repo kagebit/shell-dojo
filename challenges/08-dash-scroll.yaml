@@ -1,0 +1,27 @@
+id: 08-dash-scroll
+level: 2
+title:
+  en: A name that looks like an option
+  es: Un nombre que parece una opción
+story:
+  en: A prankster named the scroll in ~/tatami/08 -scroll.txt. Now cat -scroll.txt complains about options instead of reading it.
+  es: Un bromista llamó -scroll.txt al pergamino de ~/tatami/08. Ahora cat -scroll.txt se queja de las opciones en vez de leerlo.
+goal:
+  en: Read the file whose name starts with a dash and submit its flag.
+  es: Lee el archivo cuyo nombre empieza por un guion y envía su flag.
+concept:
+  en: A word that starts with - looks like an option. Writing ./ in front, or -- before it, tells the command it is a name.
+  es: Una palabra que empieza por - parece una opción. Poner ./ delante, o -- antes, le dice al comando que es un nombre.
+hints:
+  - en: Run ls in ~/tatami/08. The name starts with a dash, like the options you type after a command.
+    es: Ejecuta ls en ~/tatami/08. El nombre empieza por un guion, como las opciones que escribes después de un comando.
+  - en: To cat, -scroll.txt reads like the options -s -c -r -o... Write the path so that it does not start with a dash.
+    es: Para cat, -scroll.txt se lee como las opciones -s -c -r -o... Escribe la ruta de forma que no empiece por un guion.
+  - en: Run cat ./-scroll.txt inside ~/tatami/08 (cat -- -scroll.txt works too).
+    es: Ejecuta cat ./-scroll.txt dentro de ~/tatami/08 (cat -- -scroll.txt también vale).
+flag_sha256: 7e4b02f1b85a7e86a9603f2cf96f8a478abb830fdcf97edeb3f6c7a82e063fb2
+setup: |
+  d=/home/dojo/tatami/08
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  printf 'DOJO{dashes_are_not_options}\n' > "$d/-scroll.txt"
+  chown -R dojo:dojo /home/dojo/tatami

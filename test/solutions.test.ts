@@ -1,0 +1,77 @@
+// Automatic validation of every challenge: run its setup in a throwaway home with the host's sh,
+// then check that the reference solution yields a flag checkFlag accepts and that a wrong approach does not.
+// shortcut: host sh/coreutils stand in for the guest's BusyBox (applets checked once in the real guest, 2026-11-28); the e2e covers the guest itself.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { checkFlag, parseChallenges, type Challenge } from '../src/lib/challenges';
+
+// good: what a student types after the third hint. bad: the tempting wrong move the challenge teaches against.
+const SOLUTIONS: Record<string, { good: string; bad: string[] }> = {
+  '01-first-steps': { good: 'cd ~/tatami/01 && cat scroll.txt', bad: ['ls ~/tatami/01'] },
+  '02-hidden-files': { good: 'ls -a ~/tatami/02 && cat ~/tatami/02/.shadow', bad: ['cat ~/tatami/02/*'] },
+  '03-lost-in-the-forest': { good: 'find ~/tatami/03 -name "*.txt" -exec cat {} \\;', bad: ['ls ~/tatami/03/forest', 'cat ~/tatami/03/forest/*/*/leaves.txt'] },
+  '04-needle-in-a-haystack': { good: 'grep DOJO ~/tatami/04/haystack.txt', bad: ['head ~/tatami/04/haystack.txt', 'tail ~/tatami/04/haystack.txt'] },
+  '05-locked-scroll': { good: 'chmod u+r ~/tatami/05/scroll.txt && cat ~/tatami/05/scroll.txt', bad: ['cat ~/tatami/05/scroll.txt'] },
+  '06-loudest-chant': {
+    good: 'sort ~/tatami/06/chants.txt | uniq -c | sort -n | tail -1 | awk \'{print "DOJO{" $2 "}"}\'',
+    // the first word, and the runner-up: counting by eye picks one of these
+    bad: ['grep DOJO ~/tatami/06/chants.txt', 'echo "DOJO{$(head -1 ~/tatami/06/chants.txt)}"', 'echo "DOJO{$(sort ~/tatami/06/chants.txt | uniq -c | sort -n | tail -2 | head -1 | awk \'{print $2}\')}"'],
+  },
+  '07-sealed-scroll': { good: 'zcat ~/tatami/07/scroll.gz', bad: ['grep -a DOJO ~/tatami/07/scroll.gz', 'cat ~/tatami/07/scroll.gz'] },
+  '08-dash-scroll': { good: 'cd ~/tatami/08 && cat ./-scroll.txt', bad: ['cd ~/tatami/08 && cat -scroll.txt', 'cd ~/tatami/08 && cat *'] },
+};
+
+const dir = new URL('../challenges/', import.meta.url);
+const raw = Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.yaml')).map((f) => [f, readFileSync(new URL(f, dir), 'utf8')]));
+const challenges = parseChallenges(raw);
+const homes: string[] = [];
+afterAll(() => homes.forEach((h) => rmSync(h, { recursive: true, force: true })));
+
+/** Runs the setup as the guest would (chown is a no-op: the test user already owns the files), returns the home. */
+function setUp(c: Challenge): string {
+  const home = mkdtempSync(join(tmpdir(), 'dojo-'));
+  homes.push(home);
+  sh(home, `chown() { :; }\n${c.setup.replaceAll('/home/dojo', home)}`);
+  return home;
+}
+
+function sh(home: string, script: string): string {
+  try {
+    return execFileSync('sh', ['-c', script], { env: { PATH: process.env.PATH, HOME: home, LC_ALL: 'C' }, cwd: home, encoding: 'latin1', stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch (e) {
+    return String((e as { stdout?: string }).stdout ?? ''); // a failing command (permission denied, bad option) still counts as an attempt
+  }
+}
+
+const flagsIn = (out: string) => [...out.matchAll(/DOJO\{[^}\s]*\}/g)].map((m) => m[0]);
+const accepted = async (c: Challenge, out: string) => (await Promise.all(flagsIn(out).map((f) => checkFlag(c, f)))).some(Boolean);
+
+describe('solutions', () => {
+  it('every challenge has a reference solution and nothing else does', () => {
+    expect(challenges.map((c) => c.id).sort()).toEqual(Object.keys(SOLUTIONS).sort());
+  });
+
+  for (const c of challenges) {
+    describe(c.id, () => {
+      it('the reference solution yields an accepted flag; variants of it do not', async () => {
+        const out = sh(setUp(c), SOLUTIONS[c.id].good);
+        expect(await accepted(c, out), out).toBe(true);
+        const flag = flagsIn(out)[0];
+        expect(await checkFlag(c, `  ${flag}\n`)).toBe(true);
+        for (const v of ['DOJO{wrong}', '', flag.toLowerCase(), flag.toUpperCase()]) expect(await checkFlag(c, v), v).toBe(false);
+      });
+
+      for (const bad of SOLUTIONS[c.id].bad) {
+        it(`does not give the flag away to: ${bad}`, async () => {
+          // root reads files without permission bits, so the locked scroll can only be tested as a normal user
+          if (c.id === '05-locked-scroll' && process.getuid?.() === 0) return;
+          const out = sh(setUp(c), bad);
+          expect(await accepted(c, out), out).toBe(false);
+        });
+      }
+    });
+  }
+});

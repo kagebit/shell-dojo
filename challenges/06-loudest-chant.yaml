@@ -1,0 +1,34 @@
+id: 06-loudest-chant
+level: 2
+title:
+  en: The loudest chant
+  es: El grito más fuerte
+story:
+  en: During practice the students wrote down every word they shouted, one per line, in ~/tatami/06/chants.txt. The sensei wants to know which word they shouted most.
+  es: Durante el entrenamiento los alumnos apuntaron cada palabra que gritaban, una por línea, en ~/tatami/06/chants.txt. El sensei quiere saber cuál gritaron más.
+goal:
+  en: Find the word that appears most often and submit it as DOJO{word}.
+  es: Encuentra la palabra que más se repite y envíala como DOJO{palabra}.
+concept:
+  en: A | sends what one command prints into the next one. sort puts equal lines together and uniq -c counts them.
+  es: Una | pasa lo que escribe un comando al siguiente. sort junta las líneas iguales y uniq -c las cuenta.
+hints:
+  - en: The file has 178 lines and the top words are close. Counting by eye is a trap; let the shell count.
+    es: El archivo tiene 178 líneas y las palabras más repetidas van muy igualadas. Contar a ojo es una trampa; deja que cuente la shell.
+  - en: sort chants.txt puts equal words next to each other. uniq -c then writes each word once with how many times it appears. Join them with |.
+    es: sort chants.txt pone juntas las palabras iguales. Después uniq -c escribe cada palabra una vez con las veces que aparece. Únelos con |.
+  - en: Run sort chants.txt | uniq -c | sort -n in ~/tatami/06. The last line wins. If it is kiai, type flag DOJO{kiai}.
+    es: Ejecuta sort chants.txt | uniq -c | sort -n en ~/tatami/06. Gana la última línea. Si fuera kiai, escribirías flag DOJO{kiai}.
+flag_sha256: 9737f63b95786be40fc080f24d7010751a9382dd51ed326e2fbef18181927b9f
+setup: |
+  d=/home/dojo/tatami/06
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  # shuriken 50, kata 48, kiai 40, bokken 40: close enough that counting by eye fails
+  i=1
+  while [ $i -le 40 ]; do
+    echo kata; echo kiai; echo shuriken; echo bokken
+    [ $((i % 4)) -eq 0 ] && echo shuriken
+    [ $((i % 5)) -eq 0 ] && echo kata
+    i=$((i+1))
+  done > "$d/chants.txt"
+  chown -R dojo:dojo /home/dojo/tatami
