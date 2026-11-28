@@ -2,11 +2,12 @@
 
 ## Unreleased
 
-- Three new level-2 challenges, EN/ES with three hints each: the loudest chant (pipes, `sort | uniq -c`), the sealed scroll (`zcat` on a `.gz`) and a name that looks like an option (`./-name`, `--`). Eight in total. They run on the v0.1.0 image: no rebuild.
-- Every challenge is validated automatically: the tests run its setup in a throwaway home, check that the reference solution yields an accepted flag and that the tempting wrong move (for example `grep` on the `.gz`, or `cat *` on the dash file) does not. The e2e solves all eight in the real guest.
-- `explain` understands pipes (each command, then what `|` does), `sort`, `uniq`, `zcat`, `gunzip`, `gzip` and `--`.
+- Five new level-2 challenges, EN/ES with three hints each: the loudest chant (pipes, `sort | uniq -c`), the sealed scroll (`zcat` on a `.gz`), a name that looks like an option (`./-name`, `--`), the black belt ledger (`grep` + `cut` on a CSV) and the sensei's secret code (`tr`, ROT13, `<`). Ten in total. They run on the v0.1.0 image: no rebuild.
+- Every challenge is validated automatically: the tests run its setup in a throwaway home, check that the reference solution yields an accepted flag and that the tempting wrong moves (for example `grep` on the `.gz`, `cat *` on the dash file, or a plain `grep black` that also hits a name) do not. The e2e solves all ten in the real guest.
+- **Security:** challenge setups run as the student (`su -s /bin/sh dojo`), no longer as root. Before, a symlink the student planted in `~/tatami` (for example to `/etc`) let a root setup delete or write through it, and its final `chown -R` could hand system files to the student. The e2e plants such a link in the real guest and checks that `/etc` is untouched.
+- `explain` understands pipes (each command, then what `|` does; a `|` inside quotes or `$( )` is not a pipe), `<`, `<file`, `>`, `>>`, `sort`, `uniq`, `zcat`, `gunzip`, `gzip`, `cut` (also `-d,` and `-f3` with the value glued on), `tr`, `--`, and `head`/`tail` with `-n` or `-NUMBER`. Names like `constructor` are unknown commands instead of an error, and control characters are not echoed back to the terminal.
 - Opening the dojo without a challenge in the URL resumes at the first unsolved one.
-- Hint, explain and restart stay disabled while a challenge is being set up, so they never act on a half-built folder; the e2e waits for that instead of a fixed 1.5 s.
+- Hint, explain and restart stay disabled until every setup sent has been answered (READY), so they never act on a half-built folder; if an answer never comes, they come back after 30 s and Kage says so. The e2e waits for READY instead of a fixed 1.5 s.
 
 ## 0.1.0 (2026-11-22)
 

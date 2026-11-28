@@ -14,7 +14,7 @@
 - El progreso se queda en tu navegador (localStorage) y se puede exportar en JSON.
 - Pensado para ordenador: en el móvil puedes leer el reto y la página te explica por qué la terminal necesita teclado.
 
-Hay 8 retos (niveles 1–2: archivos, archivos ocultos, buscar, grep, permisos, tuberías, archivos comprimidos y nombres que parecen opciones); v0.1.0 traía los 5 primeros. Para v1.0 el plan son 20 retos en 4 niveles, modo profesor y landing.
+Hay 10 retos (niveles 1–2: archivos, archivos ocultos, buscar, grep, permisos, tuberías, archivos comprimidos, nombres que parecen opciones, columnas con cut y tr); v0.1.0 traía los 5 primeros. Para v1.0 el plan son 20 retos en 4 niveles, modo profesor y landing.
 
 ## Ejecutarlo en local
 
