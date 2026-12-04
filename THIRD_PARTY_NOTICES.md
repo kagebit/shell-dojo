@@ -29,3 +29,7 @@ Built by `image/build.sh` (Buildroot 2026.08.2) and fetched by `image/fetch-bios
 | SeaBIOS rel-1.16.2 + SeaVGABIOS (`seabios.bin`, `vgabios.bin`) | from `copy/v86` commit `678e287a` | LGPL-3.0 | [licenses/image/SeaBIOS-LGPL-3.0.txt](licenses/image/SeaBIOS-LGPL-3.0.txt) |
 
 Copied from `node_modules` at build time and served: `v86` (BSD-2-Clause) and `@xterm/xterm` + `@xterm/addon-fit` (MIT), listed above with the npm dependencies.
+
+## Served licence texts
+
+The web serves the licence text of each shipped package from `public/licenses/` (`/licenses/`), written by the kagebit script `site-licenses.mjs`; `licenses.test.ts` fails if one disappears.
