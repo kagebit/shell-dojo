@@ -4,6 +4,8 @@
 
 [Español](README.es.md)
 
+**Status:** v0.3.0. Not publicly deployed.
+
 ![The challenge screen: the statement and Kage on the left, a real Linux terminal on the right](docs/media/challenge.png)
 
 ## What it is
@@ -28,7 +30,7 @@ npm run v86                # copies runtime, BIOS and image into public/v86/
 npm run build && npm run preview
 ```
 
-Tests: `npm test` (unit: challenge schema, every flag, protocol, explain, progress) and `npx playwright test` (boots the real image, solves challenge 1 in Spanish, axe, production CSP).
+Tests: `npm test` (unit: challenge schema, every flag, protocol, explain, progress) and `npx playwright test` (boots the real image, solves the challenges, checks the hardening, axe and the production CSP).
 
 ## How it works
 
@@ -36,14 +38,14 @@ The terminal is the guest's first serial port, wired to [xterm.js](https://xterm
 
 ## Writing a challenge
 
-One file per challenge in `challenges/<nn>-<slug>.yaml`, validated by [challenges/schema.json](challenges/schema.json): title, story, goal, concept (EN and ES), three hints, `flag_sha256` and a `setup` shell script that runs as root in the guest and only touches `/home/dojo/tatami`. The tests check that the flag written by the setup matches the hash.
+One file per challenge in `challenges/<nn>-<slug>.yaml`, validated by [challenges/schema.json](challenges/schema.json): title, story, goal, concept (EN and ES), three hints, `flag_sha256` and a `setup` shell script that runs as the unprivileged user `dojo` in the guest and only touches `/home/dojo/tatami`. The tests check that the flag written by the setup matches the hash.
 
 It is a dojo, not an exam: the flags are in the page source for anyone who looks. Nothing is graded.
 
 ## Licences
 
 - Code: [MIT](LICENSE). Challenge texts, hints and explanations: [CC BY 4.0](LICENSE-CONTENT).
-- The guest image is built from GPL-2.0 (Linux, BusyBox) and LGPL-3.0 (SeaBIOS) software. Their complete source is published next to the image when the site goes public; see [docs/gpl-notes.md](docs/gpl-notes.md).
+- The guest image is built from GPL-2.0 (Linux, BusyBox) and LGPL-3.0 (SeaBIOS) software. Their complete source has to be published next to the image before the site goes public (not done yet); see [docs/gpl-notes.md](docs/gpl-notes.md).
 - v86 is BSD-2-Clause, xterm.js is MIT, the fonts are OFL-1.1.
 
 Security: [SECURITY.md](SECURITY.md).

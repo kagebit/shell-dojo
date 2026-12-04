@@ -4,6 +4,8 @@
 
 [English](README.md)
 
+**Estado:** v0.3.0. Sin despliegue público.
+
 ![La pantalla de reto: el enunciado y Kage a la izquierda, una terminal Linux de verdad a la derecha](docs/media/challenge.png)
 
 ## Qué es
@@ -28,7 +30,7 @@ npm run v86                # copia el runtime, la BIOS y la imagen a public/v86/
 npm run build && npm run preview
 ```
 
-Tests: `npm test` (unitarios: esquema de retos, cada flag, protocolo, explica y progreso) y `npx playwright test` (arranca la imagen real, resuelve el reto 1 en español, axe y CSP de producción).
+Tests: `npm test` (unitarios: esquema de retos, cada flag, protocolo, explica y progreso) y `npx playwright test` (arranca la imagen real, resuelve los retos, comprueba el endurecimiento, axe y la CSP de producción).
 
 ## Cómo funciona
 
@@ -36,14 +38,14 @@ La terminal es el primer puerto serie del Linux invitado, conectado a [xterm.js]
 
 ## Escribir un reto
 
-Un archivo por reto en `challenges/<nn>-<slug>.yaml`, validado por [challenges/schema.json](challenges/schema.json): título, historia, objetivo y concepto (EN y ES), tres pistas, `flag_sha256` y un script `setup` que se ejecuta como root en el invitado y solo toca `/home/dojo/tatami`. Los tests comprueban que la flag que escribe el setup coincide con el hash.
+Un archivo por reto en `challenges/<nn>-<slug>.yaml`, validado por [challenges/schema.json](challenges/schema.json): título, historia, objetivo y concepto (EN y ES), tres pistas, `flag_sha256` y un script `setup` que se ejecuta en el invitado como el usuario sin privilegios `dojo` y solo toca `/home/dojo/tatami`. Los tests comprueban que la flag que escribe el setup coincide con el hash.
 
 Es un dojo, no un examen: las flags están en el código de la página para quien quiera mirar. Nada se califica.
 
 ## Licencias
 
 - Código: [MIT](LICENSE). Enunciados, pistas y explicaciones: [CC BY 4.0](LICENSE-CONTENT).
-- La imagen se construye con software GPL-2.0 (Linux, BusyBox) y LGPL-3.0 (SeaBIOS). Su código fuente completo se publica junto a la imagen cuando la web sea pública; ver [docs/gpl-notes.md](docs/gpl-notes.md).
+- La imagen se construye con software GPL-2.0 (Linux, BusyBox) y LGPL-3.0 (SeaBIOS). Su código fuente completo tiene que publicarse junto a la imagen antes de que la web sea pública (aún no está hecho); ver [docs/gpl-notes.md](docs/gpl-notes.md).
 - v86 es BSD-2-Clause, xterm.js es MIT y las tipografías son OFL-1.1.
 
 Seguridad: [SECURITY.md](SECURITY.md).
