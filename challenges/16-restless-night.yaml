@@ -1,0 +1,39 @@
+id: 16-restless-night
+level: 4
+title:
+  en: The restless night
+  es: La noche inquieta
+story:
+  en: The dojo gate writes down every login attempt in ~/tatami/16/auth.log. Last night someone kept guessing passwords. One address failed more times than any other.
+  es: La puerta del dojo apunta cada intento de entrada en ~/tatami/16/auth.log. Anoche alguien estuvo probando contraseñas. Una dirección falló más veces que ninguna otra.
+goal:
+  en: Find the address with the most FAILED lines and how many it has, and submit DOJO{address_number}, for example DOJO{192.0.2.99_3}.
+  es: Encuentra la dirección con más líneas FAILED y cuántas tiene, y envía DOJO{dirección_número}, por ejemplo DOJO{192.0.2.99_3}.
+concept:
+  en: A log is a list of what happened, one line each. grep keeps the lines you care about, awk '{print $NF}' keeps their last word, and sort | uniq -c counts them.
+  es: Un log es una lista de lo que pasó, una cosa por línea. grep se queda con las líneas que interesan, awk '{print $NF}' con su última palabra, y sort | uniq -c las cuenta.
+hints:
+  - en: Run head auth.log in ~/tatami/16. Each line says whether the login FAILED or was ACCEPTED, and ends with the address it came from.
+    es: Ejecuta head auth.log en ~/tatami/16. Cada línea dice si la entrada falló (FAILED) o se aceptó (ACCEPTED) y termina con la dirección de la que venía.
+  - en: Count only the failures. grep FAILED auth.log keeps them, and awk '{print $NF}' prints the last word of each line, the address. uniq -c only counts repeats that are next to each other, so sort first.
+    es: Cuenta solo los fallos. grep FAILED auth.log se queda con ellos y awk '{print $NF}' muestra la última palabra de cada línea, la dirección. uniq -c solo cuenta repeticiones seguidas, así que ordena antes.
+  - en: Run grep FAILED auth.log | awk '{print $NF}' | sort | uniq -c | sort -n. The last line shows the count and the address; submit flag DOJO{address_count}.
+    es: Ejecuta grep FAILED auth.log | awk '{print $NF}' | sort | uniq -c | sort -n. La última línea muestra la cuenta y la dirección; envía flag DOJO{dirección_cuenta}.
+flag_sha256: d4f4470c0c97f7f1f28ffdb33310bcda7fe73ba9aaaa40ffe049ebfbfdff0fe6
+setup: |
+  d=/home/dojo/tatami/16
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  # Documentation addresses only (RFC 5737). 198.51.100.7 fails in one burst (uniq -c without sort points at it),
+  # 203.0.113.66 fails less at a time but more in total, and 192.0.2.10 has the most lines overall.
+  i=1
+  while [ $i -le 90 ]; do
+    if [ $i -ge 31 ] && [ $i -le 39 ]; then r=FAILED u=guest a=198.51.100.7
+    elif [ $((i % 5)) -eq 0 ]; then r=FAILED u=sensei a=203.0.113.66
+    elif [ $((i % 17)) -eq 3 ]; then r=FAILED u=admin a=198.51.100.23
+    elif [ $((i % 23)) -eq 7 ]; then r=FAILED u=hana a=192.0.2.10
+    elif [ $((i % 7)) -eq 1 ]; then r=ACCEPTED u=ren a=192.0.2.24
+    else r=ACCEPTED u=hana a=192.0.2.10
+    fi
+    printf '03-Dec 22:%02d:%02d %s login for %s from %s\n' $((i * 37 / 60)) $((i * 37 % 60)) $r $u $a
+    i=$((i+1))
+  done > "$d/auth.log"

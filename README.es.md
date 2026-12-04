@@ -16,7 +16,7 @@
 - El progreso se queda en tu navegador (localStorage) y se puede exportar en JSON.
 - Pensado para ordenador: en el móvil puedes leer el reto y la página te explica por qué la terminal necesita teclado.
 
-Hay 15 retos: niveles 1–2 (archivos, archivos ocultos, buscar, grep, permisos, tuberías, archivos comprimidos, nombres que parecen opciones, columnas con cut y tr) y nivel 3 (procesos, cron, señales y puertos, todo dentro del invitado en 127.0.0.1). Para v1.0 el plan son 20 retos en 4 niveles, modo profesor y landing.
+Hay 18 retos: niveles 1–2 (archivos, archivos ocultos, buscar, grep, permisos, tuberías, archivos comprimidos, nombres que parecen opciones, columnas con cut y tr), nivel 3 (procesos, cron, señales y puertos) y nivel 4 (logs, encontrar al intruso y conexiones), todo dentro del invitado, cuya única red es 127.0.0.1. Para v1.0 el plan son 20 retos en 4 niveles, modo profesor y landing.
 
 ## Ejecutarlo en local
 

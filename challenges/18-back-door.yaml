@@ -1,0 +1,51 @@
+id: 18-back-door
+level: 4
+title:
+  en: The back door
+  es: La puerta de atrás
+story:
+  en: The dojo only allows the ports listed in ~/tatami/18/services.txt. Somebody opened one more on 127.0.0.1, and visitors are already connected to it.
+  es: El dojo solo permite los puertos que aparecen en ~/tatami/18/services.txt. Alguien ha abierto uno más en 127.0.0.1 y ya hay visitas conectadas.
+goal:
+  en: Find the listening port that is not on the list, count the connections established to it and submit DOJO{port_connections}, for example DOJO{1234_5}.
+  es: Encuentra el puerto que escucha y no está en la lista, cuenta las conexiones establecidas con él y envía DOJO{puerto_conexiones}, por ejemplo DOJO{1234_5}.
+concept:
+  en: LISTEN is a program waiting; ESTABLISHED is a conversation under way. On 127.0.0.1 netstat shows both ends of each one, so look at which side holds the port.
+  es: LISTEN es un programa esperando; ESTABLISHED es una conversación en marcha. En 127.0.0.1 netstat muestra los dos extremos de cada una, así que mira qué lado tiene el puerto.
+hints:
+  - en: Read ~/tatami/18/services.txt, then run netstat -ltn. One listening port in the Local Address column is not on the list.
+    es: Lee ~/tatami/18/services.txt y ejecuta netstat -ltn. En la columna Local Address hay un puerto escuchando que no está en la lista.
+  - en: netstat -tn lists the connections. Each one appears twice, once per end. Count only the ESTABLISHED lines where your port is in the Local Address column.
+    es: netstat -tn lista las conexiones. Cada una sale dos veces, una por extremo. Cuenta solo las líneas ESTABLISHED con tu puerto en la columna Local Address.
+  - en: The extra port is 9001. Run netstat -tn, count the ESTABLISHED lines whose fourth column is 127.0.0.1:9001 and submit flag DOJO{9001_that_number}.
+    es: El puerto de más es el 9001. Ejecuta netstat -tn, cuenta las líneas ESTABLISHED cuya cuarta columna es 127.0.0.1:9001 y envía flag DOJO{9001_ese_número}.
+flag_sha256: 442d5b4fe399950a9c01978f1bfac65996133124c391dd3b21c6fa1ff4d5ae33
+setup: |
+  t=/home/dojo/tatami
+  d=$t/18
+  # Levels 3 and 4 keep one set of background processes at a time: stop the previous set (this challenge or
+  # another one) and wait until it is gone, so its ports are free again.
+  if [ -f "$t/.procs" ]; then
+    for p in $(cat "$t/.procs"); do kill "$p" 2>/dev/null; done
+    for p in $(cat "$t/.procs"); do i=0; while kill -0 "$p" 2>/dev/null && [ $i -lt 5 ]; do sleep 1; i=$((i+1)); done; done
+  fi
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  printf '%s\n' '# Ports the dojo allows - Puertos que permite el dojo' '2121 library - biblioteca' '4040 notice board - tablón' '8000 kata timer - cronómetro de katas' > "$d/services.txt"
+  # inetd, run by the student, hands each connection to cat, which ends when the caller hangs up.
+  # Loopback only, high ports. 9001 is the one that is not on the list; 8000 is allowed and busier.
+  printf '%s\n' \
+    '127.0.0.1:2121 stream tcp nowait dojo /bin/cat cat' \
+    '127.0.0.1:4040 stream tcp nowait dojo /bin/cat cat' \
+    '127.0.0.1:8000 stream tcp nowait dojo /bin/cat cat' \
+    '127.0.0.1:9001 stream tcp nowait dojo /bin/cat cat' > "$d/.ports.conf"
+  inetd -f "$d/.ports.conf" >/dev/null 2>&1 </dev/null &
+  echo $! > "$t/.procs"
+  i=0; until [ "$(netstat -ltn | grep -c -E '127.0.0.1:(2121|4040|8000|9001) ')" -eq 4 ] || [ $i -ge 10 ]; do sleep 1; i=$((i+1)); done
+  # The callers read from a pipe nobody writes to, so they stay on the line (at most an hour).
+  mkfifo "$d/.line"
+  for port in 2121 8000 8000 8000 8000 9001 9001 9001; do
+    timeout 3600 telnet 127.0.0.1 $port <>"$d/.line" >/dev/null 2>&1 &
+    echo $! >> "$t/.procs"
+  done
+  i=0; until [ "$(netstat -tn | grep -c ESTABLISHED)" -ge 16 ] || [ $i -ge 10 ]; do sleep 1; i=$((i+1)); done
+  rm -f "$d/.ports.conf" "$d/.line"

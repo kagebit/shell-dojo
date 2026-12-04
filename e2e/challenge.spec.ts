@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { LEVEL4 } from '../test/level4';
 
 // astro preview ignores public/_headers, so the tests add the production CSP to every HTML page themselves.
 const csp = /Content-Security-Policy: (.+)/.exec(readFileSync('public/_headers', 'utf8'))![1];
@@ -134,19 +135,28 @@ test.describe('all challenges', () => {
     "kill $(ps | grep '[.]drum.sh' | awk '{print $1}') && sleep 2 && flag $(cat ~/tatami/13/receipt.txt)",
     'flag $(timeout 5 telnet 127.0.0.1 4545 2>/dev/null | grep -o "DOJO{[a-z_]*}")',
     `kill $(fuser 8080/tcp 2>/dev/null) && sleep 3 && flag $(timeout 5 telnet 127.0.0.1 8080 2>/dev/null | grep -o "DOJO{[a-z_]*}")`,
+    ...Object.values(LEVEL4).map((l) => `flag $(${l.good})`),
   ];
 
-  // Ports run only here (the host has no inetd): the wrong moves of test/solutions.test.ts, in the real guest.
+  // The wrong moves in the real guest: the port challenges (the host has no inetd) and all of level 4.
   const wrongMoves: Record<string, string[]> = {
     '14-open-doors': ['flag $(timeout 5 telnet 127.0.0.1 2323 2>/dev/null | grep -o "DOJO{[a-z_]*}")', 'flag $(grep -r -o "DOJO{[a-z_]*}" ~/tatami/14)'],
     // before the old copy is stopped, 8080 answers "Busy"
     '15-busy-port': ['flag $(timeout 5 telnet 127.0.0.1 8080 2>/dev/null | grep -o "DOJO{[a-z_]*}")', 'flag $(grep -r -o "DOJO{[a-z_]*}" ~/tatami/15)'],
   };
   const goodFor: Record<string, string> = { '14-open-doors': solutions[13], '15-busy-port': solutions[14] };
+  for (const [id, l] of Object.entries(LEVEL4)) {
+    wrongMoves[id] = l.bad.map((cmd) => `flag $(${cmd})`);
+    goodFor[id] = `flag $(${l.good})`;
+  }
   for (const [id, moves] of Object.entries(wrongMoves)) {
     test(`${id}: the wrong moves get no accepted flag; after Restart the services come back and it can be solved`, async ({ page }) => {
       await page.goto(`/#${id}`);
       await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
+      if (id in LEVEL4) {
+        await expect(page.locator('#level-label')).toHaveText('Level 4 · Black belt');
+        await expect(page.locator('#belt')).toHaveAttribute('data-level', '4');
+      }
       for (const cmd of moves) {
         await type(page, 'clear');
         await type(page, cmd);

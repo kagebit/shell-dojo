@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Level 4 (black belt), three challenges, EN/ES with three hints each: the restless night (count the failed logins of a log: `grep`, `awk`, `sort | uniq -c`), find the intruder (join a login log and a session log) and the back door (`netstat`: a port that is not on the allowed list and the connections established to it). Eighteen in total, on the same image: no rebuild. The log challenges use documentation addresses only (RFC 5737).
+- Challenge 18 keeps connections open on 127.0.0.1 with BusyBox `inetd` serving `/bin/cat` and `telnet` callers started by the student; the `inetd` test now allows `cat` besides `echo`.
+- The attempts of level 4, right and wrong, live in `test/level4.ts` and run both on the host and in the real guest (18 only in the guest).
+- `explain` knows `awk`, `grep -c` and `-o`, `netstat -a`, and keeps a quoted text as one piece.
+
 ## 0.3.0 (2026-11-28)
 
 - Level 3 (processes, ports and cron), five challenges, EN/ES with three hints each: the hidden ninja (a running process carries the flag: `ps`), the night schedule (read a crontab's five time fields), the noisy drum (`kill` lets a process clean up and leave a receipt; `kill -9` does not), three open doors (`netstat -ltn` and `telnet` on 127.0.0.1) and the busy port (`fuser 8080/tcp` and `kill`). Fifteen in total, on the same image: the services are BusyBox `inetd` started by the student on high ports of 127.0.0.1 only, serving `/bin/echo`, and a test checks every `inetd` line.
