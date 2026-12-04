@@ -102,4 +102,11 @@ describe('explain', () => {
     expect(explain('ps -o pid,args', 'en')).toContain('-o: which columns to show');
     expect(explain('sh jobs/sweep.sh', 'es')).toContain('sh: ejecuta los comandos');
   });
+  it('awk, grep -c and netstat -a for the log and network challenges', () => {
+    const en = explain("grep FAILED auth.log | awk '{print $NF}'", 'en');
+    expect(en).toContain('awk: runs a small program');
+    expect(en).toContain("'{print $NF}': what the command works on");
+    expect(explain('grep -c FAILED auth.log', 'es')).toContain('-c: solo cuántas líneas coinciden');
+    expect(explain('netstat -tan', 'en')).toContain('-a: everything');
+  });
 });
