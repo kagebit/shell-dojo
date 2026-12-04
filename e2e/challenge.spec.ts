@@ -53,7 +53,7 @@ test.describe('desktop', () => {
 
     await type(page, 'flag DOJO{first_steps_on_the_tatami}');
     await expect(page.locator('#solved')).toBeVisible();
-    await expect(page.locator('#concept')).toContainText('cd te mete en una carpeta');
+    await expect(page.locator('#concept')).toContainText('cd cambia de carpeta');
 
     // Progress survives a reload (localStorage).
     const stored = await page.evaluate(() => localStorage.getItem('shell-dojo:progress'));

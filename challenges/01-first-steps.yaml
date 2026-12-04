@@ -10,8 +10,8 @@ goal:
   en: Read the scroll and submit its flag with flag DOJO{...}.
   es: Lee el pergamino y envía su flag con flag DOJO{...}.
 concept:
-  en: cd moves you into a folder, ls lists what is inside, cat prints a file.
-  es: cd te mete en una carpeta, ls lista lo que hay dentro y cat muestra un archivo.
+  en: cd changes the current folder, ls lists its contents, cat prints a file.
+  es: cd cambia de carpeta, ls lista su contenido y cat muestra un archivo.
 hints:
   - en: Move into the folder first. Type cd ~/tatami/01 and press Enter.
     es: Primero entra en la carpeta. Escribe cd ~/tatami/01 y pulsa Intro.
