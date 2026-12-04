@@ -30,3 +30,6 @@ The site is built with Astro (MIT) and reads the challenge files with [yaml](htt
 The image includes GPL and LGPL software. Its complete corresponding source code (packages, patches, configuration and build scripts) **will be published together with the image before the site opens to the public**. Until then the site is not public. How and where it will be published is still being decided.
 
 The licence of shell-dojo itself is in [Terms and license](/terms/).
+
+<!-- licence-texts -->
+Licence texts served with this site: [@fontsource/geist](/licenses/fontsource-geist.txt) · [@fontsource/geist-mono](/licenses/fontsource-geist-mono.txt) · [@fontsource/space-grotesk](/licenses/fontsource-space-grotesk.txt) · [@xterm/addon-fit](/licenses/xterm-addon-fit.txt) · [@xterm/xterm](/licenses/xterm-xterm.txt) · [astro](/licenses/astro.txt) · [v86](/licenses/v86.txt) · [yaml](/licenses/yaml.txt) · [SeaBIOS-LGPL-3.0](/licenses/image/SeaBIOS-LGPL-3.0.txt) · [busybox-LICENSE](/licenses/image/busybox-LICENSE.txt) · [gcc-COPYING.RUNTIME](/licenses/image/gcc-COPYING.RUNTIME.txt) · [linux-COPYING](/licenses/image/linux-COPYING.txt) · [musl-COPYRIGHT](/licenses/image/musl-COPYRIGHT.txt).
