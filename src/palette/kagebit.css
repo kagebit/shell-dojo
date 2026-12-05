@@ -1,0 +1,32 @@
+/* The one kagebit palette, taken from Kage (_hq/BRAND.md). Edit it only in _hq/kit/palette,
+   then run _hq/scripts/sync-palette.sh on every web: each web's test pins this file's sha256.
+   Rules: the accent is Kage's violet; scarf is danger; safe means "it works" and nothing else; warn only warns. */
+:root {
+  /* brand */
+  --kg-ink: #0B0B10;
+  --kg-paper: #F4EFE6;
+  --kg-night: #141B3D;
+  --kg-kage: #7C5CFF;
+  --kg-scarf: #FF3B5C;
+  --kg-safe: #22C55E;
+  --kg-warn: #F5B700;
+  --kg-high: #FF8A3D;
+  /* readable as text on paper */
+  --kg-ink-soft: #4A4A57;
+  --kg-kage-ink: #5B3DF0;
+  --kg-scarf-ink: #C8102E;
+  --kg-safe-ink: #166534;
+  --kg-warn-ink: #8A6100;
+  /* readable as text on night */
+  --kg-kage-soft: #A99BFF;
+  --kg-scarf-soft: #FF8FA0;
+  --kg-muted: #B4BBE0;
+  /* night surfaces */
+  --kg-deep: #0D1230;
+  --kg-raise: #1A2250;
+  --kg-line: rgb(244 239 230 / 0.14);
+  --kg-line-strong: rgb(244 239 230 / 0.42);
+  /* the primary button: violet ink with paper text (AA on any ground) */
+  --kg-button: var(--kg-kage-ink);
+  --kg-on-button: #FFFFFF;
+}

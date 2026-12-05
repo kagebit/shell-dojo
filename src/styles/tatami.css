@@ -1,9 +1,9 @@
 /* Front pages on ink ("tatami", direction A): shared by the teacher page and the landing.
    Colours and fonts come from tokens.css. */
 :root[data-theme="tatami"] {
-  --bg: var(--ink); --fg: var(--paper); --fg-muted: #B9B6C9; --accent-text: var(--kage-soft);
-  --line: #2c2c38; --surface: #101018;
-  --kit-fg: var(--paper); --kit-muted: #B9B6C9; --kit-accent: var(--kage); --kit-line: var(--line);
+  --bg: var(--ink); --fg: var(--paper); --fg-muted: var(--kg-muted); --accent-text: var(--kage-soft);
+  --line: var(--kg-line); --surface: var(--kg-night);
+  --kit-fg: var(--paper); --kit-muted: var(--kg-muted); --kit-accent: var(--kage); --kit-line: var(--line);
   --kit-surface: var(--surface); --kit-display: var(--font-display); --kit-mono: var(--font-mono);
   --kit-gutter: 40px; /* the footer lines up with .wrap */
   color-scheme: dark;

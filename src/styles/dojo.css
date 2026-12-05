@@ -74,7 +74,7 @@ button { font: inherit; color: inherit; }
   background: transparent; font-weight: 600; cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
-.btn.primary { background: var(--kage); border-color: var(--kage); color: var(--ink); }
+.btn.primary { background: var(--kg-button); border-color: var(--kg-button); color: var(--kg-on-button); }
 /* Ghost: a quiet text action. No side padding, so its text lines up with the panel edge. */
 .btn.ghost {
   padding-inline: 0; border-color: transparent; color: var(--fg-muted); font-weight: 400;
@@ -83,7 +83,7 @@ button { font: inherit; color: inherit; }
 .btn:disabled { opacity: 0.4; cursor: default; }
 @media (hover: hover) {
   .btn:hover:not(:disabled), .icon-btn:hover:not(:disabled) { background-color: color-mix(in oklab, currentColor 8%, transparent); }
-  .btn.primary:hover:not(:disabled) { background-color: color-mix(in oklab, var(--kage) 94%, black); }
+  .btn.primary:hover:not(:disabled) { background-color: color-mix(in oklab, var(--kg-button) 85%, black); }
   .btn.ghost:hover:not(:disabled) { background-color: transparent; color: var(--fg); }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -121,7 +121,7 @@ button { font: inherit; color: inherit; }
 }
 .solved[hidden] { display: none; }
 .solved p { margin: 0; }
-.solved .btn.primary { color: var(--ink); }
+.solved .btn.primary { color: var(--kg-on-button); }
 .solved .btn:focus-visible, .stage :focus-visible { outline-color: var(--paper); }
 
 .desktop-only { padding: var(--space-5) var(--space-4); }

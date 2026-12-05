@@ -1,22 +1,23 @@
 /* kagebit: tokens de marca + componente Kage, en UN solo archivo reutilizable.
    Fuente de verdad: _hq/BRAND.md. Cópialo tal cual a cada web junto con kage-states.svg. */
+@import '../palette/kagebit.css';
 :root {
-  /* color base */
-  --ink: oklch(15.2% 0.011 285.1);        /* #0B0B10 */
-  --paper: oklch(95.4% 0.013 82.4);       /* #F4EFE6 */
-  --night: oklch(23.7% 0.065 271.8);      /* #141B3D */
-  --kage: oklch(59.9% 0.230 286.2);       /* #7C5CFF */
-  --scarf: oklch(66.0% 0.229 17.5);       /* #FF3B5C */
-  --safe: oklch(72.3% 0.192 149.6);       /* #22C55E */
-  --warn: oklch(81.4% 0.167 83.9);        /* #F5B700 */
+  /* color base: valores en ../palette/kagebit.css (paleta común) */
+  --ink: var(--kg-ink);
+  --paper: var(--kg-paper);
+  --night: var(--kg-night);
+  --kage: var(--kg-kage);
+  --scarf: var(--kg-scarf);
+  --safe: var(--kg-safe);
+  --warn: var(--kg-warn);
   /* variantes para TEXTO sobre --paper (AA 4.5:1) */
-  --ink-soft: #4A4A57;
-  --kage-ink: #5B3DF0;
-  --scarf-ink: #C8102E;
-  --safe-ink: #166534;
-  --warn-ink: #8A6100;
+  --ink-soft: var(--kg-ink-soft);
+  --kage-ink: var(--kg-kage-ink);
+  --scarf-ink: var(--kg-scarf-ink);
+  --safe-ink: var(--kg-safe-ink);
+  --warn-ink: var(--kg-warn-ink);
   /* variante para texto violeta sobre --night / --ink */
-  --kage-soft: #A99BFF;
+  --kage-soft: var(--kg-kage-soft);
 
   /* semánticos (día) */
   --bg: var(--paper);
@@ -48,7 +49,7 @@
 [data-theme="night"] {
   --bg: var(--night);
   --fg: var(--paper);
-  --fg-muted: #B9B6C9;
+  --fg-muted: var(--kg-muted);
   --accent-text: var(--kage-soft);
   --danger-text: var(--scarf);
   --ok-text: var(--safe);
