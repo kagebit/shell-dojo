@@ -34,7 +34,7 @@ for (const { lang, page, path } of paths) {
   });
 }
 
-for (const home of ['/', '/es/']) {
+for (const home of ['/', '/es/', '/dojo/', '/es/dojo/']) {
   test(`footer on ${home}: four columns, internal links resolve, external ones only to kagebit on GitHub`, async ({ page, request }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(home);

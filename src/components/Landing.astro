@@ -1,0 +1,171 @@
+---
+// Front page: direction A "tatami" (the page is a terminal on ink) with the belt bar of direction B as the
+// progress indicator. Every challenge number and "planned" label comes from challenges/ (test/landing.test.ts).
+import '@fontsource/geist/latin-400.css';
+import '@fontsource/geist/latin-600.css';
+import '@fontsource/geist-mono/latin-400.css';
+import '@fontsource/space-grotesk/latin-600.css';
+import '../styles/tokens.css';
+import '../styles/tatami.css';
+import '../styles/landing.css';
+import KageSprite from './KageSprite.astro';
+import SiteFoot from './SiteFoot.astro';
+import plan from '../../challenges/plan.json';
+import { parseChallenges, type Lang } from '../lib/challenges';
+import { curriculum } from '../lib/curriculum';
+import { dojoPath, homePath, teachersPath } from '../lib/paths';
+import { legalPath } from '../kit/legal';
+import { setQuery } from '../lib/sets';
+import { landing } from '../landing-i18n';
+import { ui } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = landing[lang];
+const raw = import.meta.glob('../../challenges/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const challenges = parseChallenges(raw);
+const levels = curriculum(challenges, plan);
+const total = challenges.length;
+const planned = levels.reduce((sum, l) => sum + l.slots.length, 0);
+const first = challenges[0];
+const dojo = dojoPath(lang);
+const other: Lang = lang === 'en' ? 'es' : 'en';
+const two = (n: number) => String(n).padStart(2, '0');
+// The teachers' example: the first and the last of level 1 and the first of the last level.
+const example = [...new Set([challenges[0], challenges.filter((c) => c.level === challenges[0].level).at(-1)!, challenges.find((c) => c.level === challenges.at(-1)!.level)!])];
+const exampleUrl = dojo + setQuery(example.map((c) => c.id));
+const [totalMark, totalText] = t.totalSolved('0', total);
+---
+<!doctype html>
+<html lang={lang} data-theme="tatami">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description(total)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang={other} href={homePath(other)} />
+  </head>
+  <body>
+    <KageSprite />
+    <a class="skip" href="#main">{t.skip}</a>
+    <header>
+      <nav class="wrap top" aria-label="shell-dojo">
+        <a class="brand" href={homePath(lang)}>shell-dojo</a>
+        <a href="#levels">{t.navLevels}</a>
+        <a href="#teachers">{t.navTeachers}</a>
+        <a href={homePath(other)} lang={other} hreflang={other}>{ui[lang].langSwitch}</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <div class="wrap">
+        <section class="term" aria-labelledby="hero-title">
+          <svg class="kage" id="kage" viewBox="0 0 512 512" role="img" aria-label="Kage"><use href="#kage-neutral" /></svg>
+          <p class="bar" data-total={total}>{t.window(total)}</p>
+          <div class="body">
+            <p class="cmdline"><span class="ps">dojo@dojo:~$</span> {t.welcome}</p>
+            <h1 id="hero-title">{t.h1a} <em>{t.h1b}</em></h1>
+            <p class="lead" data-total={total}>{t.lead(total)}</p>
+            <div class="row"><a class="cta" id="start" href={`${dojo}#${first.id}`}>{t.start}</a><span class="aside">{t.free}</span></div>
+            <p class="cmdline"><span class="ps">dojo@dojo:~$</span> {t.hint}</p>
+            <p class="say">[Kage] {first.hints[0][lang]}</p>
+            <div id="log" aria-live="polite"></div>
+            <form class="cmdline try" id="try" hidden>
+              <label for="cmd" class="ps">dojo@dojo:~$<span class="sr"> {t.tryLabel}</span></label>
+              <input id="cmd" name="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="80" placeholder={t.tryPlaceholder} />
+            </form>
+            <p class="aside note">{t.preview}</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="belts" aria-labelledby="belts-title">
+        <div class="wrap">
+          <div class="belts-head">
+            <h2 id="belts-title">{t.beltsTitle}</h2>
+            <p data-total={total}><b id="solved-total">{totalMark}</b> {totalText}</p>
+            <a id="resume" href={dojo} hidden>{t.resume}</a>
+          </div>
+          <ol class="belt-bar">
+            {levels.map((l) => {
+              const [mark, text] = t.solvedOf('0', l.solvable);
+              return (
+                <li data-level={l.level} style={`flex-grow:${l.slots.length}`}>
+                  <a href={`#level-${l.level}`}>
+                    <span class="numeral" aria-hidden="true">{l.level}</span>
+                    <span class="name">{t.belts[l.level - 1]}</span>
+                    <span class="count"><b data-solved={l.level}>{mark}</b> {text}</span>
+                    <span class="notches" aria-hidden="true">{l.slots.map((s) => <i data-id={s.challenge?.id} class={s.challenge ? undefined : 'planned'} />)}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <section><h2 class="big">{t.big1} <span>{t.big2}</span></h2></section>
+
+        <section aria-labelledby="how-title">
+          <h2 id="how-title" class="cmd">$ man dojo <span class="sr">{t.howTitle}</span></h2>
+          <ol class="steps">
+            {t.how.map(([title, text], i) => <li><span class="num" aria-hidden="true">{two(i + 1)}</span><h3>{title}</h3><p>{text}</p></li>)}
+          </ol>
+        </section>
+
+        <section id="levels" aria-labelledby="levels-title">
+          <h2 id="levels-title" class="cmd" data-total={total} data-planned={planned}><span aria-hidden="true">{t.levelsCmd} </span>{planned > total ? t.levelsPlanned(total, planned) : t.levelsTitle(total, levels.length)}</h2>
+          <div class="levels">
+            {levels.map((l) => (
+              <div class="level" id={`level-${l.level}`}>
+                <h3><span class="swatch" data-level={l.level} aria-hidden="true"></span>{ui[lang].level(l.level)}</h3>
+                <p class="topic">{t.topics[l.level - 1]}</p>
+                <ol>
+                  {l.slots.map((s) => s.challenge ? (
+                    <li><a href={`${dojo}#${s.challenge.id}`} data-id={s.challenge.id}><span class="num">{two(s.number)}</span><span>{s.challenge.title[lang]}<span class="done" hidden> ✓<span class="sr"> {t.done}</span></span></span></a></li>
+                  ) : (
+                    <li class="planned"><span class="num">{two(s.number)}</span><span>{t.planned}</span></li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="teachers" aria-labelledby="teachers-title">
+          <div class="teachbox">
+            <div>
+              <h2 id="teachers-title">{t.teachTitle}</h2>
+              <p>{t.teachText}</p>
+              <a class="cta" href={teachersPath(lang)}>{t.teachCta}</a>
+            </div>
+            <div class="example">
+              <p>{t.teachExample}</p>
+              <ul>{example.map((c) => <li><span class="num">{c.id.slice(0, 2)}</span> {c.title[lang]}</li>)}</ul>
+              <p>→ {t.teachOne}</p>
+              <a href={exampleUrl}>{t.teachTry}</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">{t.faqTitle}</h2>
+          <div>
+            {t.faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
+            <details><summary>{t.licenceQ}</summary><p>{t.licenceA} <a href={legalPath(lang, 'third-party')}>{t.licenceLink}</a>.</p></details>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <SiteFoot lang={lang} />
+
+    <script type="application/json" id="landing-data" set:html={JSON.stringify({ lang, dojo, hints: first.hints.slice(1).map((h) => h[lang]) }).replace(/</g, '\\u003c')} />
+    <script>
+      import { start } from '../scripts/landing';
+      start();
+    </script>
+  </body>
+</html>

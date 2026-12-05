@@ -8,7 +8,7 @@ import '../styles/tokens.css';
 import '../styles/dojo.css';
 import KageSprite from './KageSprite.astro';
 import { parseChallenges, type Lang } from '../lib/challenges';
-import { dojoPath } from '../lib/paths';
+import { dojoPath, homePath } from '../lib/paths';
 import { ui } from '../i18n';
 import SiteFoot from './SiteFoot.astro';
 
@@ -36,7 +36,7 @@ const other = dojoPath(lang === 'en' ? 'es' : 'en');
 
     <div class="app">
     <header class="bar">
-      <span class="brand">shell-dojo</span>
+      <a class="brand" href={homePath(lang)}>shell-dojo</a>
       <span class="belt" data-level={first.level} id="belt"><span class="belt-dot" aria-hidden="true"></span><span id="level-label">{t.level(first.level)}</span></span>
       <nav class="steps" aria-label={t.challengeOf(1, challenges.length)}>
         <button type="button" class="icon-btn" id="prev" aria-label={t.prev}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l-5 5 5 5" /></svg></button>

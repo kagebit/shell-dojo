@@ -30,7 +30,7 @@ test.describe('desktop', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
-    await page.goto('/es/');
+    await page.goto('/es/dojo/');
     await expect(page.locator('#title')).toHaveText('Primeros pasos en el tatami');
     await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 }); // boot + setup READY
     await expect.poll(() => terminalText(page), { timeout: 30_000 }).toContain('dojo@dojo:~$');
@@ -75,7 +75,7 @@ test.describe('guest hardening', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
   test('the student cannot become root and dojod runs once', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/dojo/');
     await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
     await type(page, 'su -c id root');
     await expect.poll(() => terminalText(page)).toContain('su: must be suid');
@@ -91,7 +91,7 @@ test.describe('guest hardening', () => {
   });
 
   test('setups run as the student: a symlink planted in ~/tatami cannot reach /etc', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/dojo/');
     await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
     await type(page, 'rm -rf ~/tatami && ln -s /etc ~/tatami && clear');
     await page.locator('#restart-btn').click(); // re-runs setup 01 through the link
@@ -105,7 +105,7 @@ test.describe('guest hardening', () => {
   });
 
   test("processes a setup leaves running do not hold dojod's control port", async ({ page }) => {
-    await page.goto('/#11-hidden-ninja');
+    await page.goto('/dojo/#11-hidden-ninja');
     await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
     await type(page, 'clear; ls -l /proc/$(cat ~/tatami/.procs)/fd; echo DO""NE');
     await expect.poll(() => terminalText(page)).toMatch(/^DONE\s*$/m);
@@ -151,7 +151,7 @@ test.describe('all challenges', () => {
   }
   for (const [id, moves] of Object.entries(wrongMoves)) {
     test(`${id}: the wrong moves get no accepted flag; after Restart the services come back and it can be solved`, async ({ page }) => {
-      await page.goto(`/#${id}`);
+      await page.goto(`/dojo/#${id}`);
       await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
       if (id in LEVEL4) {
         await expect(page.locator('#level-label')).toHaveText('Level 4 · Black belt');
@@ -173,7 +173,7 @@ test.describe('all challenges', () => {
   }
 
   test('every challenge can be solved, and restarting keeps the shell usable', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/dojo/');
     await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
     for (const [i, cmd] of solutions.entries()) {
       if (i > 0) {
@@ -199,7 +199,7 @@ test.describe('mobile', () => {
   test('shows "Best on desktop" and does not boot the emulator', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', (r) => requests.push(r.url()));
-    await page.goto('/');
+    await page.goto('/dojo/');
     await expect(page.locator('#desktop-note')).toBeVisible();
     await expect(page.locator('#desktop-note h2')).toHaveText('Best on desktop');
     await expect(page.locator('#story')).toBeVisible();
@@ -224,7 +224,7 @@ test.describe('teacher mode', () => {
     for (const id of ['16-restless-night', '02-hidden-files']) await page.locator(`input[value="${id}"]`).check();
     await expect(page.locator('#set-status')).toHaveText('Retos en el set: 2');
     const link = await page.locator('#set-link').inputValue();
-    expect(link).toMatch(/\/es\/\?set=2,16$/);
+    expect(link).toMatch(/\/es\/dojo\/\?set=2,16$/);
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
 
@@ -239,17 +239,17 @@ test.describe('teacher mode', () => {
     await expect(page.locator('#counter')).toHaveText('Reto 2 de 2');
     await expect(page.locator('#title')).toHaveText('La noche inquieta');
     await expect(page.locator('#next-top')).toBeDisabled();
-    await expect(page).toHaveURL(/\/es\/\?set=2,16#16-restless-night$/);
-    await expect(page.locator('#lang-switch')).toHaveAttribute('href', '/?set=2,16#16-restless-night');
+    await expect(page).toHaveURL(/\/es\/dojo\/\?set=2,16#16-restless-night$/);
+    await expect(page.locator('#lang-switch')).toHaveAttribute('href', '/dojo/?set=2,16#16-restless-night');
     expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['shell-dojo:progress']);
     expect(errors).toEqual([]);
   });
 
   test('a link that names no real challenge shows the whole dojo and says so; a hash outside the set is ignored', async ({ page }) => {
-    await page.goto('/?set=99,abc');
+    await page.goto('/dojo/?set=99,abc');
     await expect(page.locator('#set-text')).toContainText('names no challenge');
     await expect(page.locator('#counter')).toHaveText('Challenge 1 of 20');
-    await page.goto('/?set=4,5#11-hidden-ninja');
+    await page.goto('/dojo/?set=4,5#11-hidden-ninja');
     await expect(page.locator('#counter')).toHaveText('Challenge 1 of 2');
     await expect(page.locator('#title')).toHaveText('A needle in a haystack');
     await page.locator('#set-all').click();

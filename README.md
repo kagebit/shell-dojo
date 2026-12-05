@@ -16,7 +16,7 @@
 - Progress stays in your browser (localStorage) and can be exported as JSON.
 - Desktop-first: on a phone you can read the challenge, and the page tells you why the terminal wants a keyboard.
 
-There are 20 challenges: levels 1–2 (files, hidden files, finding things, grep, permissions, pipes, compressed files, names that look like options, columns with cut, and tr), level 3 (processes, cron, signals and ports) and level 4 (logs, finding an intruder, traffic and connections), all inside the guest, whose only network is 127.0.0.1. The plan for v1.0 is 20 challenges in 4 levels, a teacher mode and a landing page.
+There are 20 challenges: levels 1–2 (files, hidden files, finding things, grep, permissions, pipes, compressed files, names that look like options, columns with cut, and tr), level 3 (processes, cron, signals and ports) and level 4 (logs, finding an intruder, traffic and connections), all inside the guest, whose only network is 127.0.0.1. A front page (`/`) shows the four belts with your progress, the dojo is at `/dojo/` (old `/#challenge` links are forwarded) and teachers build a class link at `/teachers/` (`?set=1,4,16`, no accounts). The challenge numbers on the front page come from `challenges/`, with `challenges/plan.json` saying how many each level is meant to have; a test fails if the page disagrees.
 
 ## Run it locally
 

@@ -8,7 +8,7 @@ import '../styles/tokens.css';
 import '../styles/tatami.css';
 import SiteFoot from './SiteFoot.astro';
 import { parseChallenges, type Lang } from '../lib/challenges';
-import { dojoPath, teachersPath } from '../lib/paths';
+import { dojoPath, homePath, teachersPath } from '../lib/paths';
 import { challengeNumber } from '../lib/sets';
 import { ui } from '../i18n';
 
@@ -36,7 +36,7 @@ const t = es
   <body>
     <a class="skip" href="#main">{t.skip}</a>
     <header class="wrap top">
-      <a class="brand" href={dojoPath(lang)}>shell-dojo</a>
+      <a class="brand" href={homePath(lang)}>shell-dojo</a>
       <a href={teachersPath(other)} lang={other} hreflang={other}>{ui[lang].langSwitch}</a>
     </header>
     <main id="main" class="wrap teach">

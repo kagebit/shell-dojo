@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Landing page (EN/ES): the page is a terminal on ink with a small preview that answers `hint`, a belt bar that shows your progress (it only reads the stored progress), how it works, the four levels, teachers and FAQ. Challenge counts and "planned" labels come from `challenges/` and `challenges/plan.json`; `test/landing.test.ts` renders the page and fails if they disagree.
+- **Routes:** the dojo moved to `/dojo/` and `/es/dojo/`; `/` and `/es/` are the landing and forward old `#NN-challenge` links to the dojo.
 - Teacher mode: `/teachers/` and `/es/profes/` build a class link (`?set=1,4,16`) that narrows the dojo to those challenges. No accounts, nothing new stored; numbers that match no challenge are ignored, and a link with none shows the whole dojo and says so.
 - Level 4 complete: two more challenges, EN/ES with three hints each: the heavy bag (add up bytes per destination with `awk` and compare with a list of trusted addresses) and the last kata (the intruder's session leads to a port on 127.0.0.1 whose answer is written in base64: `netstat`, `telnet`, `base64 -d`). Twenty in total, still on the same image. `explain` knows `base64 -d`.
 - Level 4 (black belt), three challenges, EN/ES with three hints each: the restless night (count the failed logins of a log: `grep`, `awk`, `sort | uniq -c`), find the intruder (join a login log and a session log) and the back door (`netstat`: a port that is not on the allowed list and the connections established to it). Eighteen in total, on the same image: no rebuild. The log challenges use documentation addresses only (RFC 5737).

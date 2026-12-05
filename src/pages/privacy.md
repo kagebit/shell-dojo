@@ -18,11 +18,11 @@ The emulated computer has **no network connection**: the emulator is started wit
 
 ## What the page downloads
 
-When the dojo starts, the page downloads the emulator, the BIOS and the Linux image (about 11.5 MB in all) **from this same site**; the security policy the site publishes (its `_headers` file, applied by the host) allows no other origin. On a narrow screen (under 900 px wide) it shows "Best on desktop" and downloads none of them unless you press "Start anyway".
+The front page and the teacher page download no emulator. A class link only carries challenge numbers in its address (`?set=1,4`), which the host sees like any other requested address. When the dojo starts, the page downloads the emulator, the BIOS and the Linux image (about 11.5 MB in all) **from this same site**; the security policy the site publishes (its `_headers` file, applied by the host) allows no other origin. On a narrow screen (under 900 px wide) it shows "Best on desktop" and downloads none of them unless you press "Start anyway".
 
 ## Your progress stays in this browser
 
-Your progress (which challenges you solved and when, and how many hints you used in each) is saved in this browser's `localStorage`, under the key `shell-dojo:progress`. It is never sent anywhere, there is no account, and another browser or device does not see it. "Export progress" saves a copy as a JSON file on your device. To delete it, clear this site's data in your browser. See [Cookies and storage](/cookies/).
+Your progress (which challenges you solved and when, and how many hints you used in each) is saved in this browser's `localStorage`, under the key `shell-dojo:progress`. The front page reads it to show your belts, without writing anything. It is never sent anywhere, there is no account, and another browser or device does not see it. "Export progress" saves a copy as a JSON file on your device. To delete it, clear this site's data in your browser. See [Cookies and storage](/cookies/).
 
 ## What the site does not do
 

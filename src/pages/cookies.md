@@ -14,9 +14,9 @@ This site sets **no cookies**, and has no analytics, advertising or other third-
 
 One entry in `localStorage`, under the key `shell-dojo:progress`. It holds which challenges you solved (with the date) and how many hints you used in each, and nothing else: not your commands, not your files.
 
-It never leaves your browser and is not shared between browsers or devices. "Export progress" saves a copy as a JSON file on your device. You can delete it any time by clearing this site's data in your browser; the dojo then forgets which challenges you solved. If your browser blocks storage, the dojo still works, but forgets your progress when you close the page.
+The dojo writes it and the front page only reads it, to show your belts. It never leaves your browser and is not shared between browsers or devices. "Export progress" saves a copy as a JSON file on your device. You can delete it any time by clearing this site's data in your browser; the dojo then forgets which challenges you solved. If your browser blocks storage, the dojo still works, but forgets your progress when you close the page.
 
-The language of the page is part of the URL (`/` or `/es/`) and is not stored.
+The language of the page and a class set (`?set=`) are part of the URL and are not stored.
 
 ## The virtual machine
 
