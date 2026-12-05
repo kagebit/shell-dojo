@@ -6,8 +6,9 @@ import '@fontsource/space-grotesk/latin-600.css';
 import '@xterm/xterm/css/xterm.css';
 import '../styles/tokens.css';
 import '../styles/dojo.css';
-import kageSprite from '../assets/kage-states.svg?raw';
+import KageSprite from './KageSprite.astro';
 import { parseChallenges, type Lang } from '../lib/challenges';
+import { dojoPath } from '../lib/paths';
 import { ui } from '../i18n';
 import SiteFoot from './SiteFoot.astro';
 
@@ -17,9 +18,7 @@ const t = ui[lang];
 const raw = import.meta.glob('../../challenges/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const challenges = parseChallenges(raw);
 const first = challenges[0];
-const other = lang === 'en' ? '/es/' : '/';
-// Only the sprite's <defs> are inlined; each Kage below picks a state with <use>.
-const spriteDefs = kageSprite.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+const other = dojoPath(lang === 'en' ? 'es' : 'en');
 ---
 <!doctype html>
 <html lang={lang}>
@@ -32,7 +31,7 @@ const spriteDefs = kageSprite.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg
     <link rel="alternate" hreflang={lang === 'en' ? 'es' : 'en'} href={other} />
   </head>
   <body>
-    <svg class="sprite" width="0" height="0" aria-hidden="true" set:html={spriteDefs} />
+    <KageSprite />
     <a class="skip" href="#terminal">{t.skip}</a>
 
     <div class="app">
@@ -44,11 +43,12 @@ const spriteDefs = kageSprite.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg
         <span id="counter" aria-live="polite">{t.challengeOf(1, challenges.length)}</span>
         <button type="button" class="icon-btn" id="next-top" aria-label={t.next}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l5 5-5 5" /></svg></button>
       </nav>
-      <a class="lang" href={other} hreflang={lang === 'en' ? 'es' : 'en'}>{t.langSwitch}</a>
+      <a class="lang" id="lang-switch" href={other} hreflang={lang === 'en' ? 'es' : 'en'}>{t.langSwitch}</a>
     </header>
 
     <main class="dojo">
       <aside class="panel">
+        <p class="set-note" id="set-note" hidden><span id="set-text"></span> <a id="set-all" href="./">{t.allChallenges}</a></p>
         <h1 id="title" class="title">{first.title[lang]}</h1>
         <p id="story" class="story">{first.story[lang]}</p>
         <p class="goal"><strong>{t.goal}:</strong> <span id="goal">{first.goal[lang]}</span></p>

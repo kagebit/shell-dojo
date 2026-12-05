@@ -1,0 +1,75 @@
+---
+// Teacher mode: tick challenges, get one link for the class. No accounts and nothing stored.
+import '@fontsource/geist/latin-400.css';
+import '@fontsource/geist/latin-600.css';
+import '@fontsource/geist-mono/latin-400.css';
+import '@fontsource/space-grotesk/latin-600.css';
+import '../styles/tokens.css';
+import '../styles/tatami.css';
+import SiteFoot from './SiteFoot.astro';
+import { parseChallenges, type Lang } from '../lib/challenges';
+import { dojoPath, teachersPath } from '../lib/paths';
+import { challengeNumber } from '../lib/sets';
+import { ui } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const raw = import.meta.glob('../../challenges/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const challenges = parseChallenges(raw);
+const levels = [...new Set(challenges.map((c) => c.level))].sort();
+const other: Lang = es ? 'en' : 'es';
+const t = es
+  ? { title: 'Para profes: un enlace de clase', description: 'Elige retos de shell-dojo y comparte un solo enlace con tu clase. Sin cuentas y sin ranking.', skip: 'Saltar al contenido', intro: 'Marca los retos de la clase y comparte el enlace. Quien lo abra verá solo esos retos. No hay cuentas, ni lista de alumnos, ni ranking: el progreso se queda en cada navegador y cada alumno puede exportarlo.', legend: 'Retos de la clase', link: 'Enlace para la clase', copy: 'Copiar el enlace', copied: 'Enlace copiado', open: 'Abrir el set', none: 'Marca al menos un reto.', chosen: 'Retos en el set:', noscript: 'Para crear el enlace hace falta JavaScript.' }
+  : { title: 'For teachers: one class link', description: 'Pick shell-dojo challenges and share a single link with your class. No accounts, no ranking.', skip: 'Skip to content', intro: 'Tick the challenges for your class and share the link. Whoever opens it sees only those challenges. There are no accounts, no student list and no ranking: progress stays in each browser, and each student can export it.', legend: 'Challenges for the class', link: 'Link for the class', copy: 'Copy the link', copied: 'Link copied', open: 'Open the set', none: 'Tick at least one challenge.', chosen: 'Challenges in the set:', noscript: 'Building the link needs JavaScript.' };
+---
+<!doctype html>
+<html lang={lang} data-theme="tatami">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${t.title} · shell-dojo`}</title>
+    <meta name="description" content={t.description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang={other} href={teachersPath(other)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="wrap top">
+      <a class="brand" href={dojoPath(lang)}>shell-dojo</a>
+      <a href={teachersPath(other)} lang={other} hreflang={other}>{ui[lang].langSwitch}</a>
+    </header>
+    <main id="main" class="wrap teach">
+      <h1>{t.title}</h1>
+      <p class="lead">{t.intro}</p>
+      <noscript><p class="lead">{t.noscript}</p></noscript>
+      <form id="set-form" data-dojo={dojoPath(lang)} data-none={t.none} data-chosen={t.chosen} data-copy={t.copy} data-copied={t.copied}>
+        <fieldset class="picker">
+          <legend class="sr">{t.legend}</legend>
+          {levels.map((n) => (
+            <fieldset>
+              <legend><span class="swatch" data-level={n} aria-hidden="true"></span>{ui[lang].level(n)}</legend>
+              {challenges.filter((c) => c.level === n).map((c) => (
+                <label><input type="checkbox" value={c.id} /><span class="num">{String(challengeNumber(c.id)).padStart(2, '0')}</span><span>{c.title[lang]}</span></label>
+              ))}
+            </fieldset>
+          ))}
+        </fieldset>
+        <div class="result">
+          <label for="set-link">{t.link}</label>
+          <input id="set-link" type="text" readonly />
+          <div class="row">
+            <button type="button" class="cta" id="set-copy" disabled>{t.copy}</button>
+            <a id="set-open" href={dojoPath(lang)} hidden>{t.open}</a>
+            <p id="set-status" role="status">{t.none}</p>
+          </div>
+        </div>
+      </form>
+    </main>
+    <SiteFoot lang={lang} />
+    <script>
+      import { start } from '../scripts/teachers';
+      start();
+    </script>
+  </body>
+</html>

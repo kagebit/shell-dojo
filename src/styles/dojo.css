@@ -49,6 +49,10 @@ button { font: inherit; color: inherit; }
 .story { margin: 0; color: var(--fg-muted); max-width: 65ch; text-wrap: pretty; }
 .goal { margin: 0; max-width: 65ch; text-wrap: pretty; }
 
+.set-note { margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid color-mix(in oklab, var(--ink) 20%, transparent); border-radius: var(--radius-sm); font-size: var(--text-sm); }
+.set-note[hidden], .set-note a[hidden] { display: none; }
+.set-note a { display: inline-block; min-height: 24px; color: var(--accent-text); font-weight: 600; text-underline-offset: 3px; }
+
 .sensei { display: grid; grid-template-columns: 88px 1fr; gap: var(--space-3); align-items: start; margin-top: var(--space-3); }
 .kage { --kage-size: 88px; transition: transform var(--dur-slow) var(--ease-out); }
 .kage.lean { animation: kage-lean 900ms var(--ease-out); }

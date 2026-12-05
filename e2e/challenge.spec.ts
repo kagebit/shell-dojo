@@ -210,3 +210,50 @@ test.describe('mobile', () => {
     expect(serious, JSON.stringify(serious, null, 2)).toEqual([]);
   });
 });
+
+test.describe('teacher mode', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('the builder makes a class link and the dojo shows only that set, in both languages', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.goto('/es/profes/');
+    await expect(page.locator('#set-copy')).toBeDisabled();
+    await expect(page.locator('#set-open')).toBeHidden();
+    for (const id of ['16-restless-night', '02-hidden-files']) await page.locator(`input[value="${id}"]`).check();
+    await expect(page.locator('#set-status')).toHaveText('Retos en el set: 2');
+    const link = await page.locator('#set-link').inputValue();
+    expect(link).toMatch(/\/es\/\?set=2,16$/);
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+
+    await page.goto(link);
+    await expect(page.locator('#set-text')).toHaveText('Set de clase: 2 retos.');
+    await expect(page.locator('#counter')).toHaveText('Reto 1 de 2');
+    await expect(page.locator('#title')).toHaveText('Lo que no se ve');
+    await expect(page.locator('#hint-btn')).toBeEnabled({ timeout: 180_000 });
+    await type(page, 'flag $(cat ~/tatami/02/.shadow)');
+    await expect(page.locator('#solved')).toBeVisible();
+    await page.locator('#next-btn').click();
+    await expect(page.locator('#counter')).toHaveText('Reto 2 de 2');
+    await expect(page.locator('#title')).toHaveText('La noche inquieta');
+    await expect(page.locator('#next-top')).toBeDisabled();
+    await expect(page).toHaveURL(/\/es\/\?set=2,16#16-restless-night$/);
+    await expect(page.locator('#lang-switch')).toHaveAttribute('href', '/?set=2,16#16-restless-night');
+    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['shell-dojo:progress']);
+    expect(errors).toEqual([]);
+  });
+
+  test('a link that names no real challenge shows the whole dojo and says so; a hash outside the set is ignored', async ({ page }) => {
+    await page.goto('/?set=99,abc');
+    await expect(page.locator('#set-text')).toContainText('names no challenge');
+    await expect(page.locator('#counter')).toHaveText('Challenge 1 of 20');
+    await page.goto('/?set=4,5#11-hidden-ninja');
+    await expect(page.locator('#counter')).toHaveText('Challenge 1 of 2');
+    await expect(page.locator('#title')).toHaveText('A needle in a haystack');
+    await page.locator('#set-all').click();
+    await expect(page.locator('#counter')).toHaveText('Challenge 4 of 20');
+    await expect(page.locator('#set-note')).toBeHidden();
+  });
+});
