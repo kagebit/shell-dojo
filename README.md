@@ -16,7 +16,7 @@
 - Progress stays in your browser (localStorage) and can be exported as JSON.
 - Desktop-first: on a phone you can read the challenge, and the page tells you why the terminal wants a keyboard.
 
-There are 18 challenges: levels 1–2 (files, hidden files, finding things, grep, permissions, pipes, compressed files, names that look like options, columns with cut, and tr), level 3 (processes, cron, signals and ports) and level 4 (logs, finding an intruder and connections), all inside the guest, whose only network is 127.0.0.1. The plan for v1.0 is 20 challenges in 4 levels, a teacher mode and a landing page.
+There are 20 challenges: levels 1–2 (files, hidden files, finding things, grep, permissions, pipes, compressed files, names that look like options, columns with cut, and tr), level 3 (processes, cron, signals and ports) and level 4 (logs, finding an intruder, traffic and connections), all inside the guest, whose only network is 127.0.0.1. The plan for v1.0 is 20 challenges in 4 levels, a teacher mode and a landing page.
 
 ## Run it locally
 

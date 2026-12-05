@@ -1,0 +1,61 @@
+id: 20-last-kata
+level: 4
+title:
+  en: The last kata
+  es: El último kata
+story:
+  en: The intruder came back and left a program listening on 127.0.0.1. ~/tatami/20/auth.log has the login attempts and ~/tatami/20/sessions.log the port each session opened. Several ports are listening; only one is his.
+  es: El intruso ha vuelto y ha dejado un programa escuchando en 127.0.0.1. ~/tatami/20/auth.log guarda los intentos de entrada y ~/tatami/20/sessions.log el puerto que abrió cada sesión. Hay varios puertos escuchando; solo uno es suyo.
+goal:
+  en: Find which session was the intruder's, connect to the port it opened, decode what the program answers and submit the flag you get.
+  es: Averigua qué sesión fue la del intruso, conéctate al puerto que abrió, descodifica lo que responde el programa y envía la flag que salga.
+concept:
+  en: One investigation joins everything - the log says who, the session says what, netstat says it is still there and telnet lets you hear it. base64 only changes how text is written; it hides nothing.
+  es: Una investigación lo junta todo - el log dice quién, la sesión dice qué, netstat dice que sigue ahí y telnet deja oírlo. base64 solo cambia la forma de escribir un texto; no esconde nada.
+hints:
+  - en: Find who got in after failing again and again. Run grep ACCEPTED auth.log in ~/tatami/20, then grep ADDRESS auth.log for each address, and keep the session number of the intruder.
+    es: Encuentra quién entró después de fallar una y otra vez. Ejecuta grep ACCEPTED auth.log en ~/tatami/20, luego grep DIRECCIÓN auth.log con cada dirección, y quédate con el número de sesión del intruso.
+  - en: grep session=NUMBER sessions.log shows the port that session opened, and netstat -ltn confirms it is listening. timeout 5 telnet 127.0.0.1 PORT shows what it answers; the text after KATA is written in base64.
+    es: grep session=NÚMERO sessions.log muestra el puerto que abrió esa sesión y netstat -ltn confirma que escucha. timeout 5 telnet 127.0.0.1 PUERTO muestra lo que responde; el texto que va tras KATA está en base64.
+  - en: The port is 5252. Run timeout 5 telnet 127.0.0.1 5252, copy the text after KATA, run echo THAT_TEXT | base64 -d and submit the result with flag.
+    es: El puerto es el 5252. Ejecuta timeout 5 telnet 127.0.0.1 5252, copia el texto que va tras KATA, ejecuta echo ESE_TEXTO | base64 -d y envía el resultado con flag.
+flag_sha256: ef7e2bf03112051dc10c1795eece3a6eb3633f6cf4785a3f9cd32c2052ba988e
+setup: |
+  t=/home/dojo/tatami
+  d=$t/20
+  # Levels 3 and 4 keep one set of background processes at a time: stop the previous set (this challenge or
+  # another one) and wait until it is gone, so its ports are free again.
+  if [ -f "$t/.procs" ]; then
+    for p in $(cat "$t/.procs"); do kill "$p" 2>/dev/null; done
+    for p in $(cat "$t/.procs"); do i=0; while kill -0 "$p" 2>/dev/null && [ $i -lt 5 ]; do sleep 1; i=$((i+1)); done; done
+  fi
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  # Documentation addresses only (RFC 5737). The scanner 198.51.100.200 fails the most and never gets in;
+  # hana mistypes once; only 203.0.113.99 gets in after a run of failures (session 5307).
+  line() { echo "05-Dec $1 $2 login for $3 from $4$5"; }
+  scan() { m=$2; for u in root admin test oracle guest backup; do line "$(printf '%s:%02d:07' $1 $m)" FAILED $u 198.51.100.200; m=$((m + 1)); done; }
+  {
+    line 00:05:40 ACCEPTED ren 192.0.2.31 ' session=5290'
+    scan 00 20
+    line 01:12:02 FAILED hana 192.0.2.10
+    line 01:12:15 ACCEPTED hana 192.0.2.10 ' session=5298'
+    scan 01 33
+    line 03:02:11 FAILED root 203.0.113.99
+    line 03:02:24 FAILED sensei 203.0.113.99
+    scan 03 3
+    line 03:09:40 FAILED ren 203.0.113.99
+    line 03:09:52 FAILED ren 203.0.113.99
+    line 03:10:05 ACCEPTED ren 203.0.113.99 ' session=5307'
+    line 07:15:00 ACCEPTED sensei 192.0.2.24 ' session=5321'
+  } > "$d/auth.log"
+  printf '%s\n' 'session=5290 opened port 3030' 'session=5298 opened port 6060' 'session=5307 opened port 5252' 'session=5321 opened no port' > "$d/sessions.log"
+  # inetd, run by the student, answers each connection with echo. Loopback only, high ports. The config is
+  # deleted once inetd listens (it has read it by then), so the answers live only in the running service.
+  printf '%s\n' \
+    '127.0.0.1:3030 stream tcp nowait dojo /bin/echo echo KATA VGVhIGlzIHJlYWR5IC0gRWwgdMOpIGVzdMOhIGxpc3Rv' \
+    '127.0.0.1:5252 stream tcp nowait dojo /bin/echo echo KATA RE9KT3t0aGVfZG9qb19pc19xdWlldF9hZ2Fpbn0=' \
+    '127.0.0.1:6060 stream tcp nowait dojo /bin/echo echo KATA VGhlIGxpYnJhcnkgaXMgY2xvc2VkIC0gTGEgYmlibGlvdGVjYSBlc3TDoSBjZXJyYWRh' > "$d/.kata.conf"
+  inetd -f "$d/.kata.conf" >/dev/null 2>&1 </dev/null &
+  echo $! > "$t/.procs"
+  i=0; until [ "$(netstat -ltn | grep -c -E '127.0.0.1:(3030|5252|6060) ')" -eq 3 ] || [ $i -ge 10 ]; do sleep 1; i=$((i+1)); done
+  rm -f "$d/.kata.conf"

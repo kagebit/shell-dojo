@@ -93,6 +93,10 @@ const COMMANDS: Record<string, CommandHelp> = {
     },
   },
   fuser: { what: { en: 'prints the PIDs of the processes using a file or a port (8080/tcp)', es: 'muestra los PID de los procesos que usan un archivo o un puerto (8080/tcp)' } },
+  base64: {
+    what: { en: 'writes data as plain letters and digits (it is not encryption)', es: 'escribe datos como letras y números corrientes (no es cifrar)' },
+    options: { '-d': { en: 'the way back: decodes base64 into the original', es: 'el camino de vuelta: descodifica base64 y saca el original' } },
+  },
   telnet: { what: { en: 'connects to a host and port and shows what it answers', es: 'se conecta a una máquina y un puerto y muestra lo que responde' } },
   chmod: {
     what: { en: 'changes the permissions of a file', es: 'cambia los permisos de un archivo' },

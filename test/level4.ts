@@ -7,8 +7,13 @@ const failed = "grep FAILED ~/tatami/16/auth.log | awk '{print $NF}'";
 
 const session = (pick: string) => `s=$(${pick} | awk '{print $NF}'); grep "$s " ~/tatami/17/sessions.log | awk '{print "DOJO{" $4 "}"}'`;
 const accepted = 'grep ACCEPTED ~/tatami/17/auth.log';
-// the address that got in after the most failures
-const intruder = `a=$(for x in $(${accepted} | awk '{print $(NF-1)}'); do echo "$(grep -c "FAILED.*from $x" ~/tatami/17/auth.log) $x"; done | sort -n | tail -1 | cut -d" " -f2)`;
+// the address that got in after the most failures (the login log of challenge 17 or 20)
+const intruder = (n = '17') => `a=$(for x in $(grep ACCEPTED ~/tatami/${n}/auth.log | awk '{print $(NF-1)}'); do echo "$(grep -c "FAILED.*from $x" ~/tatami/${n}/auth.log) $x"; done | sort -n | tail -1 | cut -d" " -f2)`;
+
+const totals = "awk '{s[$4] += $8} END {for (a in s) print s[a], a}'";
+const unknown = 'grep -v -e 192.0.2.10 -e 192.0.2.24 -e 198.51.100.5 ~/tatami/19/traffic.log';
+// what the program on that port says after KATA, still written in base64
+const heard = (port: string) => `timeout 5 telnet 127.0.0.1 ${port} 2>/dev/null | grep -o "KATA .*" | cut -d" " -f2 | tr -d "\r"`;
 
 const connections = (port: string, flags = '-tn') => `echo "DOJO{${port}_"$(netstat ${flags} | grep -c "127.0.0.1:${port} ")"}"`;
 
@@ -24,7 +29,7 @@ export const LEVEL4: Record<string, { good: string; bad: string[]; guest?: true 
     ],
   },
   '17-the-intruder': {
-    good: `${intruder}; ${session(`grep "ACCEPTED.*from $a " ~/tatami/17/auth.log`)}`,
+    good: `${intruder()}; ${session(`grep "ACCEPTED.*from $a " ~/tatami/17/auth.log`)}`,
     // the first or the last one who got in, and the sensei who mistyped once
     bad: [
       session(`${accepted} | head -1`),
@@ -43,6 +48,28 @@ export const LEVEL4: Record<string, { good: string; bad: string[]; guest?: true 
       connections('9001'),
       connections('9001', '-tan'),
       'grep -r DOJO ~/tatami/18',
+    ],
+  },
+  '19-heavy-bag': {
+    good: `awk 'NR == FNR {k[$1] = 1; next} !($4 in k) {s[$4] += $8} END {for (a in s) print s[a], a}' ~/tatami/19/known.txt ~/tatami/19/traffic.log | ${top()}`,
+    // the trusted backup (biggest of all), the biggest single transfer, the address that appears the most
+    bad: [
+      `${totals} ~/tatami/19/traffic.log | ${top()}`,
+      `${unknown} | awk '{print $8, $4}' | ${top()}`,
+      `${unknown} | awk '{print $4}' | sort | uniq -c | ${top()}`,
+      'grep -r DOJO ~/tatami/19',
+    ],
+  },
+  // inetd and telnet again: real guest only.
+  '20-last-kata': {
+    guest: true,
+    good: `${intruder('20')}; s=$(grep "ACCEPTED.*from $a " ~/tatami/20/auth.log | awk '{print $NF}'); p=$(grep "^$s " ~/tatami/20/sessions.log | awk '{print $NF}'); ${heard('$p')} | base64 -d`,
+    // the port of the first who got in, of the one who mistyped, the answer without decoding it, no talking at all
+    bad: [
+      `${heard('3030')} | base64 -d`,
+      `${heard('6060')} | base64 -d`,
+      heard('5252'),
+      'grep -r DOJO ~/tatami/20',
     ],
   },
 };
