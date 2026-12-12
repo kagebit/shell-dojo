@@ -15,3 +15,6 @@ code, kbd, samp, pre { font-family: var(--kb-mono, 'JetBrains Mono', ui-monospac
 .kit-draft.kit-draft.kit-draft.kit-draft { font-size: 1rem; line-height: 1.6; }
 .kit-foot.kit-foot.kit-foot.kit-foot a, .kit-title.kit-title.kit-title.kit-title { font-size: 0.8125rem; line-height: 1.5; }
 .kit-note.kit-note.kit-note.kit-note { line-height: 1.5; }
+
+/* inline code never under 13 px (decision 2026-12-12): max(13px, 0.9em) also in the shared policy pages */
+.kit-legal.kit-legal.kit-legal.kit-legal code { font-size: max(0.8125rem, 0.9em); }
