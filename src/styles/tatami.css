@@ -10,8 +10,8 @@
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 400 var(--text-base)/1.5 var(--font-ui); -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 var(--text-base)/1.6 var(--font-ui); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
 a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; border-radius: 2px; }

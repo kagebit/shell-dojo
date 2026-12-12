@@ -5,13 +5,13 @@ button, input, select, textarea { font-family: inherit; }
 code, kbd, samp, pre { font-family: var(--kb-mono, 'JetBrains Mono', ui-monospace, monospace); }
 
 /* The shared site kit (policy pages and footer, src/kit, pinned by sha256) on the scale: h1 31 → 39, h2 25, h3 20,
-   text 16/1.6, small 13/1.5. The class is repeated so these win over the kit's scoped styles without !important. */
-.kit-legal.kit-legal.kit-legal { line-height: 1.6; }
-.kit-legal.kit-legal.kit-legal h1 { font-weight: 600; font-size: 1.9375rem; line-height: 1.2; }
-@media (min-width: 768px) { .kit-legal.kit-legal.kit-legal h1 { font-size: 2.4375rem; line-height: 1.15; } }
-.kit-legal.kit-legal.kit-legal h2 { font-weight: 600; font-size: 1.5625rem; line-height: 1.25; }
-.kit-legal.kit-legal.kit-legal h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.35; }
-.kit-legal.kit-legal.kit-legal table, .kit-alt.kit-alt.kit-alt { font-size: 0.8125rem; line-height: 1.5; }
-.kit-draft.kit-draft.kit-draft { font-size: 1rem; line-height: 1.6; }
-.kit-foot.kit-foot.kit-foot a, .kit-title.kit-title.kit-title { font-size: 0.8125rem; line-height: 1.5; }
-.kit-note.kit-note.kit-note { line-height: 1.5; }
+   text 16/1.6, small 13/1.5. The class is repeated four times so these win over the kit's scoped styles (class + data attribute on each part) without !important. */
+.kit-legal.kit-legal.kit-legal.kit-legal { line-height: 1.6; }
+.kit-legal.kit-legal.kit-legal.kit-legal h1 { font-weight: 600; font-size: 1.9375rem; line-height: 1.2; }
+@media (min-width: 768px) { .kit-legal.kit-legal.kit-legal.kit-legal h1 { font-size: 2.4375rem; line-height: 1.15; } }
+.kit-legal.kit-legal.kit-legal.kit-legal h2 { font-weight: 600; font-size: 1.5625rem; line-height: 1.25; }
+.kit-legal.kit-legal.kit-legal.kit-legal h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.35; }
+.kit-legal.kit-legal.kit-legal.kit-legal table, .kit-alt.kit-alt.kit-alt.kit-alt { font-size: 0.8125rem; line-height: 1.5; }
+.kit-draft.kit-draft.kit-draft.kit-draft { font-size: 1rem; line-height: 1.6; }
+.kit-foot.kit-foot.kit-foot.kit-foot a, .kit-title.kit-title.kit-title.kit-title { font-size: 0.8125rem; line-height: 1.5; }
+.kit-note.kit-note.kit-note.kit-note { line-height: 1.5; }

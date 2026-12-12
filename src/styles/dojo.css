@@ -2,7 +2,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  background: var(--bg); color: var(--fg); font: 400 var(--text-base)/1.5 var(--font-ui);
+  background: var(--bg); color: var(--fg); font: 400 var(--text-base)/1.6 var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
 button { font: inherit; color: inherit; }
