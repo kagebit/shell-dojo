@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
+// The purple belt keeps its colour (its name in the curriculum): e2e/brand.spec.ts skips the belt swatches.
+process.env.BRAND_SKIP ??= '.belt-dot, .belt-bar li, .swatch';
+
 // Uses Debian's chromium package (apt), not a browser downloaded by Playwright.
 // The site must be built first (npm run v86 && npm run build): the e2e boots the real guest image.
 export default defineConfig({

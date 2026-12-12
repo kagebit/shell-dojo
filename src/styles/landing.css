@@ -15,7 +15,7 @@ section.term, section.belts { padding-top: 0; }
 .term h1 em { display: block; font-style: normal; color: var(--kage-soft); }
 .term .lead { max-width: 46ch; margin-bottom: var(--space-4); }
 .term .row { margin: 0 0 var(--space-5); }
-.say { max-width: 62ch; margin: var(--space-2) 0; padding: 12px var(--space-3); border-radius: var(--radius-sm); background: var(--kg-night); font: 400 15px/1.6 var(--font-mono); overflow-wrap: anywhere; }
+.say { max-width: 62ch; margin: var(--space-2) 0; padding: 12px var(--space-3); border-radius: var(--radius-sm); background: var(--kb-noche); font: 400 15px/1.6 var(--font-mono); overflow-wrap: anywhere; }
 .try { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1ch; max-width: 64ch; }
 .try[hidden] { display: none; }
 .try input { flex: 1 1 16ch; min-width: 0; min-height: 44px; padding: 0 var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--ink); color: var(--paper); caret-color: var(--kage-soft); font: inherit; }
@@ -34,12 +34,12 @@ section.term, section.belts { padding-top: 0; }
 .belt-bar { display: flex; margin: 0; padding: 0; list-style: none; border: 1px solid var(--paper); border-radius: var(--radius-sm); overflow: hidden; }
 .belt-bar li { --belt: var(--paper); --on: var(--ink); display: flex; flex: 1 1 0; min-width: 0; background: var(--belt); color: var(--on); }
 .belt-bar li[data-level="2"] { --belt: var(--warn); }
-.belt-bar li[data-level="3"] { --belt: var(--kage); }
+.belt-bar li[data-level="3"] { --belt: var(--belt-purple); }
 .belt-bar li[data-level="4"] { --belt: var(--ink); --on: var(--paper); }
 .belt-bar a { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 2px var(--space-3); width: 100%; padding: var(--space-3); text-decoration: none; }
 .belt-bar a:focus-visible { outline: 3px solid var(--on); outline-offset: -6px; }
 .numeral { grid-row: span 2; font: 600 3.5rem/0.9 var(--font-display); letter-spacing: -0.05em; }
-.belt-bar li[data-level="4"] .numeral { color: var(--scarf); } /* the intruder's level */
+.belt-bar li[data-level="4"] .numeral { color: var(--paper); } /* the intruder's level: stone, red is the logo's */
 .belt-bar .name { align-self: end; font: 600 var(--text-base)/1.2 var(--font-display); }
 .belt-bar .count { font: 400 13px/1.4 var(--font-mono); }
 .notches { grid-column: 1 / -1; display: flex; gap: 4px; margin-top: var(--space-2); }
@@ -49,7 +49,7 @@ section.term, section.belts { padding-top: 0; }
 
 /* ---------- sections ---------- */
 .big { max-width: 15em; font-size: clamp(2.25rem, 1rem + 4vw, 4rem); }
-.big span { color: color-mix(in oklab, var(--kg-muted) 78%, var(--kg-ink)); }
+.big span { color: color-mix(in oklab, var(--kb-niebla) 78%, var(--kb-tinta)); }
 .cmd { margin-bottom: var(--space-4); color: var(--kage-soft); font: 400 var(--text-sm)/1.5 var(--font-mono); letter-spacing: 0; white-space: pre-wrap; }
 .steps { margin: 0; padding: 0; list-style: none; }
 .steps li { display: grid; grid-template-columns: 80px 320px 1fr; gap: var(--space-4); align-items: baseline; padding-block: var(--space-4); border-top: 1px solid var(--line); }

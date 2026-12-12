@@ -168,11 +168,12 @@ export function start() {
   // ---------- Terminal ----------
   const term = new Terminal({
     cols: COLS,
-    fontFamily: '"Geist Mono", ui-monospace, monospace',
+    fontFamily: '"JetBrains Mono", ui-monospace, monospace',
     fontSize: 15,
     lineHeight: 1.4,
     cursorBlink: true,
-    theme: { background: '#0B0B10', foreground: '#F4EFE6', cursor: '#A99BFF', selectionBackground: '#5B3DF0' },
+    // kagebit palette: tinta, piedra, niebla, grafito
+    theme: { background: '#0B0B10', foreground: '#E2E3E0', cursor: '#B4BBE0', selectionBackground: '#45454F' },
   });
   const fit = new FitAddon();
   term.loadAddon(fit);

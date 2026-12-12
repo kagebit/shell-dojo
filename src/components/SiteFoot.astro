@@ -2,6 +2,7 @@
 // shell-dojo's footer: the shared kit (src/kit, pinned by sha256) with this site's columns. It replaces
 // the old one-line footer and the /licenses/ pages (now /third-party/ and /es/terceros/).
 import SiteFooter from '../kit/SiteFooter.astro';
+import Logo from './Logo.astro';
 import { legalPath, policiesColumn, type Column, type Lang } from '../kit/legal';
 import { dojoPath, homePath, teachersPath } from '../lib/paths';
 import '../styles/kit.css';
@@ -22,4 +23,6 @@ const note = es
   : 'Linux emulated in your browser with v86 (BSD-2-Clause). The virtual machine has no network, and your progress stays in this browser.';
 ---
 
+{/* the wordmark alone: the seal is already in the header (manual §02) */}
+<div class="foot-logo"><Logo kind="wordmark" label="kagebit" /></div>
 <SiteFooter label={es ? 'Pie de página' : 'Footer'} columns={columns} note={note} />

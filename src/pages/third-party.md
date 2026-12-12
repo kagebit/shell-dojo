@@ -12,7 +12,7 @@ This page summarises `THIRD_PARTY_NOTICES.md` in the repository, which, with the
 
 - [v86](https://github.com/copy/v86) (BSD-2-Clause): the x86 emulator running in your browser.
 - [xterm.js](https://github.com/xtermjs/xterm.js) and its fit add-on (MIT): the terminal.
-- Geist, Geist Mono and Space Grotesk (SIL Open Font License 1.1, through [Fontsource](https://fontsource.org)): the typefaces.
+- Hanken Grotesk and JetBrains Mono (SIL Open Font License 1.1): the kagebit brand typefaces.
 
 ## Inside the Linux image and the BIOS
 
@@ -32,4 +32,4 @@ The image includes GPL and LGPL software. Its complete corresponding source code
 The licence of shell-dojo itself is in [Terms and license](/terms/).
 
 <!-- licence-texts -->
-Licence texts served with this site: [@fontsource/geist](/licenses/fontsource-geist.txt) · [@fontsource/geist-mono](/licenses/fontsource-geist-mono.txt) · [@fontsource/space-grotesk](/licenses/fontsource-space-grotesk.txt) · [@xterm/addon-fit](/licenses/xterm-addon-fit.txt) · [@xterm/xterm](/licenses/xterm-xterm.txt) · [astro](/licenses/astro.txt) · [v86](/licenses/v86.txt) · [yaml](/licenses/yaml.txt) · [SeaBIOS-LGPL-3.0](/licenses/image/SeaBIOS-LGPL-3.0.txt) · [busybox-LICENSE](/licenses/image/busybox-LICENSE.txt) · [gcc-COPYING.RUNTIME](/licenses/image/gcc-COPYING.RUNTIME.txt) · [linux-COPYING](/licenses/image/linux-COPYING.txt) · [musl-COPYRIGHT](/licenses/image/musl-COPYRIGHT.txt).
+Licence texts served with this site: [Hanken Grotesk](/licenses/hanken-grotesk-OFL.txt) · [JetBrains Mono](/licenses/jetbrains-mono-OFL.txt) · [@xterm/addon-fit](/licenses/xterm-addon-fit.txt) · [@xterm/xterm](/licenses/xterm-xterm.txt) · [astro](/licenses/astro.txt) · [v86](/licenses/v86.txt) · [yaml](/licenses/yaml.txt) · [SeaBIOS-LGPL-3.0](/licenses/image/SeaBIOS-LGPL-3.0.txt) · [busybox-LICENSE](/licenses/image/busybox-LICENSE.txt) · [gcc-COPYING.RUNTIME](/licenses/image/gcc-COPYING.RUNTIME.txt) · [linux-COPYING](/licenses/image/linux-COPYING.txt) · [musl-COPYRIGHT](/licenses/image/musl-COPYRIGHT.txt).

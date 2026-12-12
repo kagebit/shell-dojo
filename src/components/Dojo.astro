@@ -1,8 +1,6 @@
 ---
-import '@fontsource/geist/latin-400.css';
-import '@fontsource/geist/latin-600.css';
-import '@fontsource/geist-mono/latin-400.css';
-import '@fontsource/space-grotesk/latin-600.css';
+import BrandHead from './BrandHead.astro';
+import Logo from './Logo.astro';
 import '@xterm/xterm/css/xterm.css';
 import '../styles/tokens.css';
 import '../styles/dojo.css';
@@ -27,7 +25,7 @@ const other = dojoPath(lang === 'en' ? 'es' : 'en');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{t.htmlTitle}</title>
     <meta name="description" content={t.description} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <BrandHead />
     <link rel="alternate" hreflang={lang === 'en' ? 'es' : 'en'} href={other} />
   </head>
   <body>
@@ -36,7 +34,7 @@ const other = dojoPath(lang === 'en' ? 'es' : 'en');
 
     <div class="app">
     <header class="bar">
-      <a class="brand" href={homePath(lang)}>shell-dojo</a>
+      <a class="brand" href={homePath(lang)}><Logo label="kagebit" /><Logo kind="symbol" label="kagebit" /><span class="product">shell-dojo</span></a>
       <span class="belt" data-level={first.level} id="belt"><span class="belt-dot" aria-hidden="true"></span><span id="level-label">{t.level(first.level)}</span></span>
       <nav class="steps" aria-label={t.challengeOf(1, challenges.length)}>
         <button type="button" class="icon-btn" id="prev" aria-label={t.prev}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l-5 5 5 5" /></svg></button>

@@ -1,10 +1,8 @@
 ---
 // Front page: direction A "tatami" (the page is a terminal on ink) with the belt bar of direction B as the
 // progress indicator. Every challenge number and "planned" label comes from challenges/ (test/landing.test.ts).
-import '@fontsource/geist/latin-400.css';
-import '@fontsource/geist/latin-600.css';
-import '@fontsource/geist-mono/latin-400.css';
-import '@fontsource/space-grotesk/latin-600.css';
+import BrandHead from './BrandHead.astro';
+import Logo from './Logo.astro';
 import '../styles/tokens.css';
 import '../styles/tatami.css';
 import '../styles/landing.css';
@@ -43,7 +41,7 @@ const [totalMark, totalText] = t.totalSolved('0', total);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{t.title}</title>
     <meta name="description" content={t.description(total)} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <BrandHead />
     <link rel="alternate" hreflang={other} href={homePath(other)} />
   </head>
   <body>
@@ -51,7 +49,7 @@ const [totalMark, totalText] = t.totalSolved('0', total);
     <a class="skip" href="#main">{t.skip}</a>
     <header>
       <nav class="wrap top" aria-label="shell-dojo">
-        <a class="brand" href={homePath(lang)}>shell-dojo</a>
+        <a class="brand" href={homePath(lang)}><Logo label="kagebit" /><Logo kind="symbol" label="kagebit" /><span class="product">shell-dojo</span></a>
         <a href="#levels">{t.navLevels}</a>
         <a href="#teachers">{t.navTeachers}</a>
         <a href={homePath(other)} lang={other} hreflang={other}>{ui[lang].langSwitch}</a>
