@@ -38,7 +38,7 @@ a { color: inherit; text-underline-offset: 3px; }
 /* ---------- teacher page ---------- */
 .teach { padding-block: var(--space-6) 0; }
 .teach h1 { font-size: var(--text-3xl); margin-bottom: var(--space-3); }
-.lead { max-width: 62ch; color: var(--fg-muted); font-size: 1.125rem; }
+.lead { max-width: 62ch; color: var(--fg-muted); font-size: 1.25rem; }
 .teach form { margin-top: var(--space-6); }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: var(--space-5) var(--space-4); }

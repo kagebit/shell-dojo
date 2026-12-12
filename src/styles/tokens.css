@@ -65,7 +65,7 @@
 .brand .product { padding-left: 10px; border-left: 1px solid color-mix(in oklab, currentColor 30%, transparent); }
 @media (max-width: 419px) { .brand .logo-horizontal { display: none; } .brand .logo-symbol { display: block; } }
 .foot-logo { max-width: var(--kit-max, 1200px); margin: 64px auto 0; padding: 0 var(--kit-gutter, 24px); }
-.foot-logo .logo { width: 120px; }
+.foot-logo .logo { width: 120px; margin-bottom: 8px; }
 code, pre, kbd, samp, textarea, input, button, select { font-family: inherit; }
 code, pre, kbd, samp { font-family: var(--font-mono); }
 @media (prefers-reduced-motion: reduce) {

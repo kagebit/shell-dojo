@@ -65,7 +65,7 @@ button { font: inherit; color: inherit; }
 }
 .bubble p { margin: 0 0 var(--space-2); white-space: pre-line; }
 .dots { display: flex; gap: var(--space-2); }
-.dots span { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--ink); }
+.dots span { width: 10px; height: 10px; border-radius: 0; /* bits: square, never round (manual §07) */ border: 1px solid var(--ink); }
 .dots span.on { background: var(--kb-noche); border-color: var(--kb-noche); }
 
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
