@@ -36,7 +36,8 @@ for (const path of PAGES) {
         if (e.closest('svg.kage, svg.logo, canvas')) continue; // Kage's own colours live in his SVG; the logo has its own test
         if (skip && e.closest(skip)) continue; // a colour that is content, named by the site (BRAND_SKIP)
         const s = getComputedStyle(e);
-        used.add(s.fontFamily.split(',')[0].replace(/["']/g, '').trim());
+        const family = s.fontFamily.split(',')[0].replace(/["']/g, '').trim();
+        if (family) used.add(family); // <source>, <track> and the like are not rendered: no family
         for (const c of [s.color, s.backgroundColor, s.borderTopColor, s.outlineColor]) if (banned.includes(c)) bad.push(`${e.tagName}.${e.getAttribute('class') ?? ''} ${c}`);
       }
       return { fonts: [...used].sort(), faces: [...new Set([...document.fonts].map((f) => f.family.replace(/"/g, '')))].sort(), bad };
