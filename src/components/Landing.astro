@@ -42,7 +42,7 @@ const [totalMark, totalText] = t.totalSolved('0', total);
     <title>{t.title}</title>
     <meta name="description" content={t.description(total)} />
     <BrandHead />
-    <link rel="alternate" hreflang={other} href={homePath(other)} />
+    <link rel="alternate" hreflang={other} href={Astro.site ? new URL(homePath(other), Astro.site).href : homePath(other)} />
   </head>
   <body>
     <KageSprite />

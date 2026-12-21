@@ -26,7 +26,7 @@ const other = dojoPath(lang === 'en' ? 'es' : 'en');
     <title>{t.htmlTitle}</title>
     <meta name="description" content={t.description} />
     <BrandHead />
-    <link rel="alternate" hreflang={lang === 'en' ? 'es' : 'en'} href={other} />
+    <link rel="alternate" hreflang={lang === 'en' ? 'es' : 'en'} href={Astro.site ? new URL(other, Astro.site).href : other} />
   </head>
   <body>
     <KageSprite />

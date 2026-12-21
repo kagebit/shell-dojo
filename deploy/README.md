@@ -24,6 +24,8 @@ https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pri
 - `_headers` is not read by CloudFront (the tests still take the CSP from it).
 
 ## Before and after deploying
+Build with `SITE_URL=https://DOMAIN` so canonical links and social images are absolute.
+
 Point the 403/404 error response at `/404.html` (S3 answers 403 for a missing file); whether the Free plan
 allows it is not confirmed. Then check: `curl -sI -A Mozilla https://DOMAIN/` shows `X-Robots-Tag`;
 `curl -o /dev/null -w '%{http_code}' -A '' https://DOMAIN/` and `-A python-requests/2.31` print `403`; the dojo boots.
