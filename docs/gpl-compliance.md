@@ -60,14 +60,14 @@ Fuente exacta de SeaBIOS (comprobado el 2026-12-21): `git ls-remote` sobre `http
 
 ## 4. Avisos en la web
 
-Ya está (rama `feat/marca-b`): `/third-party/` y `/es/terceros/` listan los componentes y enlazan textos en `/licenses/image/`; el pie enlaza esas páginas.
+Ya está: `/third-party/` y `/es/terceros/` listan los componentes y enlazan textos en `/licenses/image/`; el pie enlaza esas páginas.
 
 Falta:
 
 - [x] Textos añadidos en `licenses/image/` (copias exactas de los de `legal-info`): `linux-GPL-2.0.txt` y `linux-Linux-syscall-note.txt` (el `linux-COPYING.txt` solo remite a ellos y no se servían), `GPL-3.0.txt` (el `COPYING3` de GCC; lo piden libgcc, libatomic y la BIOS) y `busybox-bzip2-LICENSE.txt`.
-- [ ] Servirlos: desde la raíz del repo, `node ../_hq/scripts/site-licenses.mjs --image=licenses/image` copia la carpeta a `public/licenses/image/`, amplía la lista de `test/licenses.test.ts` y añade los enlaces a las páginas de terceros. **No ejecutado**: toca `src/` y `test/`, donde trabaja otro hilo.
-- [ ] Aviso de copyright y de ausencia de garantía.
-- [ ] Regenerar `THIRD_PARTY_NOTICES.md` (`scripts/third-party-licenses.sh`) con `docs/third-party-image.md`, que ya nombra `libgcc_s` y `libatomic`.
+- [x] Servidos en `public/licenses/image/`, enlazados desde `/third-party/` y `/es/terceros/` y cubiertos por `test/licenses.test.ts`.
+- [x] Aviso de copyright y de ausencia de garantía en las dos páginas.
+- [x] `THIRD_PARTY_NOTICES.md` actualizado a mano: `scripts/third-party-licenses.sh` borra la sección de tipografías y la de textos servidos, así que no usar su salida tal cual.
 - [ ] Sección de código fuente en presente y con el enlace real, a la vista desde donde se descarga la imagen.
 
 Texto propuesto (sustituir `URL` al publicar):

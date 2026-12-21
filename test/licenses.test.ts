@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 
 const EXTRA: string[] = [];
 const NOTICES = false;
-const IMAGE: string[] = ["SeaBIOS-LGPL-3.0.txt","busybox-LICENSE.txt","gcc-COPYING.RUNTIME.txt","linux-COPYING.txt","musl-COPYRIGHT.txt"];
+const IMAGE: string[] = ["GPL-3.0.txt","SeaBIOS-LGPL-3.0.txt","busybox-LICENSE.txt","busybox-bzip2-LICENSE.txt","gcc-COPYING.RUNTIME.txt","linux-COPYING.txt","linux-GPL-2.0.txt","linux-Linux-syscall-note.txt","musl-COPYRIGHT.txt"];
 const read = (p: string) => readFileSync(p, 'utf8');
 const pkg = JSON.parse(read('package.json'));
 const shipped = new Map<string, string>();
