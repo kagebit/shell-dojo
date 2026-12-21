@@ -1,6 +1,6 @@
 # Cumplimiento GPL/LGPL de la imagen invitada (borrador)
 
-**Estado: ABIERTO.** Borrador técnico del 2026-12-19, no es asesoramiento legal. No se ha publicado nada.
+**Estado: ABIERTO.** Borrador técnico del 2026-12-19 (actualizado el 21), no es asesoramiento legal. No se ha publicado nada.
 
 - Imagen: `bzImage` de 8.962.560 bytes, SHA-256 `5bb82f7ed878c7d5321b975bd7b56251112fcb1799b1d76ba97266d6970a909f` (la de `image/bzImage.sha256`).
 - Supuesto de este borrador: **se mantiene la imagen tal cual** y se publican las fuentes, incluidas las de GCC. Si se reconstruye, ver §5.
@@ -48,11 +48,13 @@ Propuesta: una Release de GitHub por imagen (etiqueta `image-5bb82f7e`). GitHub 
 | 8 | `manifest.csv`, `host-manifest.csv` | pequeño | `legal-info/` | listo |
 | 9 | Textos: `licenses/` de `legal-info` y GPL-3.0 (`COPYING3`, 35.147 bytes) | pequeño | `licenses/` y `host-licenses/gcc-final-15.3.0/` | listo |
 | 10 | BIOS: `COPYING.LESSER`, `seabios.config`, `fetch-and-build-seabios.sh` | pequeño | `image/out/bios/` | listo |
-| 11 | BIOS: fuente de SeaBIOS `rel-1.16.2` | sin medir | git.seabios.org | **falta** (hay que descargarla) |
+| 11 | BIOS: `seabios-1.16.2.tar.gz` (tarball oficial, 16-mar-2023), URL `https://www.seabios.org/downloads/seabios-1.16.2.tar.gz` | 635.918 (según el servidor) | seabios.org | **falta descargarla** (pide OK); SHA-256 al descargar |
 | 12 | `.config` de kernel y BusyBox de esta imagen | | árbol que la compiló | **falta** (§5) |
 | 13 | `RECOMPILAR.md` (§6) y `SHA256SUMS` de todo el conjunto | pequeño | al montar el paquete | **falta** |
 
 Total aproximado: 270 MB sin SeaBIOS. No publicar `legal-info` entero (671 MB).
+
+Fuente exacta de SeaBIOS (comprobado el 2026-12-21, sin descargar la fuente): `git ls-remote` sobre `https://git.seabios.org/seabios.git` da `refs/tags/rel-1.16.2` = `ea1b7a0733906b8425d948ae94fba63c32b1d425`, y `seabios.bin` lleva `rel-1.16.2-0-gea1b7a0`: coinciden. El tarball oficial es el mismo código sin `.git`, así que `make` no repetirá esa cadena de versión; no he comparado ambos. La página web de `git.seabios.org` ahora redirige a un 404 de coreboot, pero el acceso por `git` funciona. Dónde está `vgabios.bin` en esa fuente: lo genera la misma compilación (`CONFIG_BUILD_VGABIOS=y` en `seabios.config`, `out/vgabios.bin` en el script). Que los binarios del repo de v86 salgan de esa fuente y de ese `.config` sigue sin comprobarse bit a bit.
 
 `seabios-debug.config` no hace falta: solo sirve para los binarios de depuración, que no distribuimos. `RECOMPILAR.md` debe decir que se pare tras la primera compilación de SeaBIOS.
 
@@ -62,13 +64,11 @@ Ya está (rama `feat/marca-b`): `/third-party/` y `/es/terceros/` listan los com
 
 Falta:
 
-- [ ] Texto de GPL-2.0 para el kernel: `linux-COPYING.txt` solo remite a `LICENSES/preferred/GPL-2.0`, que no se sirve. Añadirlo, con `Linux-syscall-note`. (Hoy la GPL-2.0 solo aparece dentro de `busybox-LICENSE.txt`.)
-- [ ] Texto de GPL-3.0 (lo piden libgcc, libatomic y la BIOS).
-- [ ] Texto de la licencia de bzip2 (`busybox` `archival/libarchive/bz/LICENSE`).
+- [x] Textos añadidos en `licenses/image/` (copias exactas de los de `legal-info`): `linux-GPL-2.0.txt` y `linux-Linux-syscall-note.txt` (el `linux-COPYING.txt` solo remite a ellos y no se servían), `GPL-3.0.txt` (el `COPYING3` de GCC; lo piden libgcc, libatomic y la BIOS) y `busybox-bzip2-LICENSE.txt`.
+- [ ] Servirlos: desde la raíz del repo, `node ../_hq/scripts/site-licenses.mjs --image=licenses/image` copia la carpeta a `public/licenses/image/`, amplía la lista de `test/licenses.test.ts` y añade los enlaces a las páginas de terceros. **No ejecutado**: toca `src/` y `test/`, donde trabaja otro hilo.
 - [ ] Aviso de copyright y de ausencia de garantía.
-- [ ] Nombrar `libgcc_s` y `libatomic` junto a «runtime de GCC» (también en `THIRD_PARTY_NOTICES.md`).
+- [ ] Regenerar `THIRD_PARTY_NOTICES.md` (`scripts/third-party-licenses.sh`) con `docs/third-party-image.md`, que ya nombra `libgcc_s` y `libatomic`.
 - [ ] Sección de código fuente en presente y con el enlace real, a la vista desde donde se descarga la imagen.
-- [ ] Ajustar `test/licenses.test.ts` a los textos nuevos.
 
 Texto propuesto (sustituir `URL` al publicar):
 
@@ -80,7 +80,7 @@ Texto propuesto (sustituir `URL` al publicar):
 
 1. **`.config` que faltan.** Si el árbol que generó la imagen sigue en la máquina de compilación, basta copiar `build/linux-7.1.13/.config` y `build/busybox-1.38.0/.config`, sin recompilar. Si no, quedan las entradas que los generan (Buildroot, defconfig y fragmentos): creo que cubren los «scripts que controlan la compilación», pero no está probado que regeneren exactamente los mismos.
 2. **Mantener o reconstruir.** Reconstruir sin `libgcc_s` ni `libatomic` quita la fuente de GCC (101 MB), genera los `.config` y permite quitar usuario@equipo del banner del kernel. A cambio: hash nuevo, repetir pruebas y rehacer §3. Mantener publica la imagen con ese banner.
-3. **SeaBIOS:** descargar la fuente `rel-1.16.2`. Sigue sin aclarar si es LGPL-3.0 `only` u `or-later`.
+3. **SeaBIOS:** localizada (fila 11); falta el OK para descargarla. Sigue sin aclarar si es LGPL-3.0 `only` u `or-later`.
 4. **Alojamiento:** hacer público el repo (o usar otro sitio) a la vez que la web.
 5. **Revisión final** del propietario antes de dar esto por cerrado.
 
@@ -90,7 +90,7 @@ Texto propuesto (sustituir `URL` al publicar):
 2. Descomprimir `image/` y colocar `buildroot-2026.08.2.tar.xz` en la carpeta de trabajo (`SHELLDOJO_WORK`, por defecto `~/.cache/shell-dojo-image/`).
 3. Colocar los tarballs en `dl/linux/`, `dl/busybox/`, `dl/gcc/` y `dl/musl/` de esa carpeta.
 4. `image/build.sh legal`. Las herramientas de compilación se descargan de `sources.buildroot.net`.
-5. BIOS: descomprimir SeaBIOS `rel-1.16.2` en `seabios/`, copiar `seabios.config` a `seabios/.config` y ejecutar `make -C seabios`.
+5. BIOS: descomprimir `seabios-1.16.2.tar.gz` como `seabios/`, copiar `seabios.config` a `seabios/.config` y ejecutar `make -C seabios`.
 
 ## 7. Orden al publicar
 
