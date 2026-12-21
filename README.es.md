@@ -4,7 +4,7 @@
 
 [English](README.md)
 
-**Estado:** v0.3.0. Sin despliegue público.
+**Estado:** v1.0 en preparación (20 retos, 4 niveles, modo profesor). Última versión etiquetada: v0.3.0. Sin despliegue público.
 
 ![La pantalla de reto: el enunciado y Kage a la izquierda, una terminal Linux de verdad a la derecha](docs/media/challenge.png)
 

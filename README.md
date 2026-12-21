@@ -4,7 +4,7 @@
 
 [Español](README.es.md)
 
-**Status:** v0.3.0. Not publicly deployed.
+**Status:** v1.0 in preparation (20 challenges, 4 levels, teacher mode). Last tagged release: v0.3.0. Not publicly deployed.
 
 ![The challenge screen: the statement and Kage on the left, a real Linux terminal on the right](docs/media/challenge.png)
 
