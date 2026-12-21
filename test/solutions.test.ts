@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { checkFlag, parseChallenges, type Challenge } from '../src/lib/challenges';
+import { LEVEL4 } from './level4';
 
 // good: what a student types after the third hint. bad: the tempting wrong move the challenge teaches against.
 const SOLUTIONS: Record<string, { good: string; bad: string[]; guest?: true }> = {
@@ -62,6 +63,8 @@ const SOLUTIONS: Record<string, { good: string; bad: string[]; guest?: true }> =
   },
 };
 
+Object.assign(SOLUTIONS, LEVEL4);
+
 const dir = new URL('../challenges/', import.meta.url);
 const raw = Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.yaml')).map((f) => [f, readFileSync(new URL(f, dir), 'utf8')]));
 const challenges = parseChallenges(raw);
@@ -107,7 +110,8 @@ describe('solutions', () => {
   });
 
   const e2e = readFileSync(new URL('../e2e/challenge.spec.ts', import.meta.url), 'utf8');
-  for (const c of challenges.filter((c) => SOLUTIONS[c.id]?.guest)) {
+  it('the e2e runs every level 4 attempt in the real guest', () => expect(e2e).toContain("from '../test/level4'"));
+  for (const c of challenges.filter((c) => SOLUTIONS[c.id]?.guest && !LEVEL4[c.id])) {
     it(`${c.id}: the e2e runs its reference solution and every wrong move in the real guest`, () => {
       for (const cmd of [SOLUTIONS[c.id].good, ...SOLUTIONS[c.id].bad]) expect(e2e, cmd).toContain(cmd);
     });
@@ -120,7 +124,7 @@ describe('solutions', () => {
         expect(await accepted(c, out), out).toBe(true);
         const flag = flagsIn(out)[0];
         expect(await checkFlag(c, `  ${flag}\n`)).toBe(true);
-        for (const v of ['DOJO{wrong}', '', flag.toLowerCase(), flag.toUpperCase()]) expect(await checkFlag(c, v), v).toBe(false);
+        for (const v of ['DOJO{wrong}', '', flag.toLowerCase(), flag.toUpperCase()].filter((v) => v !== flag)) expect(await checkFlag(c, v), v).toBe(false); // a flag of digits has no upper case
       });
 
       for (const bad of SOLUTIONS[c.id].bad) {

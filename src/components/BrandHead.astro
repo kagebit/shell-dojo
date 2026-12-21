@@ -1,0 +1,17 @@
+---
+// kagebit brand in <head> (B · Sello): icon set, social card, and the two typefaces preloaded so the first paint uses them.
+import '../brand/conform.css';
+import fontText from '../fonts/hanken-grotesk-latin-400-normal.woff2?url';
+import fontHead from '../fonts/hanken-grotesk-latin-600-normal.woff2?url';
+import fontMono from '../fonts/jetbrains-mono-latin-400-normal.woff2?url';
+---
+{[fontText, fontHead, fontMono].map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+{/* TODO(kagebit): absolute og:image URL once the domain is public. */}
+<meta property="og:image" content="/social.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="kagebit" />
+<meta name="twitter:card" content="summary_large_image" />

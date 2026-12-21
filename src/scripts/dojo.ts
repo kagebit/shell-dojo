@@ -4,6 +4,7 @@ import { checkFlag, type Challenge, type Lang } from '../lib/challenges';
 import { explain } from '../lib/explain';
 import { LineSplitter, asStudent, parseGuestLine, replyLine, setupLine, type GuestMessage } from '../lib/protocol';
 import { exportProgress, loadProgress, resumeIndex, saveProgress } from '../lib/progress';
+import { parseSet } from '../lib/sets';
 import { ui } from '../i18n';
 
 const COLS = 80; // the guest's shell wraps at 80; rows follow the panel height
@@ -17,7 +18,10 @@ interface Emulator {
 }
 
 export function start() {
-  const { lang, challenges } = JSON.parse($('dojo-data').textContent!) as { lang: Lang; challenges: Challenge[] };
+  const { lang, challenges: all } = JSON.parse($('dojo-data').textContent!) as { lang: Lang; challenges: Challenge[] };
+  // Teacher mode: ?set= narrows the dojo to a class set. Progress is the same as outside it.
+  const set = parseSet(location.search, all.map((c) => c.id));
+  const challenges = set.length ? all.filter((c) => set.includes(c.id)) : all;
   const t = ui[lang];
   const progress = loadProgress();
   const fromHash = challenges.findIndex((c) => c.id === location.hash.slice(1));
@@ -63,6 +67,10 @@ export function start() {
     $('concept').textContent = c.concept[lang];
     $<HTMLButtonElement>('next-btn').hidden = index === challenges.length - 1;
     document.title = `${c.title[lang]} · shell-dojo`;
+    // The other language opens the same challenge of the same set.
+    const other = $<HTMLAnchorElement>('lang-switch');
+    other.href = other.pathname + location.search + `#${c.id}`;
+    $<HTMLAnchorElement>('set-all').href = `${location.pathname}#${c.id}`;
   }
 
   function go(to: number) {
@@ -160,11 +168,12 @@ export function start() {
   // ---------- Terminal ----------
   const term = new Terminal({
     cols: COLS,
-    fontFamily: '"Geist Mono", ui-monospace, monospace',
+    fontFamily: '"JetBrains Mono", ui-monospace, monospace',
     fontSize: 15,
     lineHeight: 1.4,
     cursorBlink: true,
-    theme: { background: '#0B0B10', foreground: '#F4EFE6', cursor: '#A99BFF', selectionBackground: '#5B3DF0' },
+    // kagebit palette: tinta, piedra, niebla, grafito
+    theme: { background: '#0B0B10', foreground: '#E2E3E0', cursor: '#B4BBE0', selectionBackground: '#45454F' },
   });
   const fit = new FitAddon();
   term.loadAddon(fit);
@@ -289,6 +298,11 @@ export function start() {
   });
   $('anyway-btn').addEventListener('click', () => void boot());
 
+  if (new URLSearchParams(location.search).has('set')) {
+    $('set-note').hidden = false;
+    $('set-text').textContent = set.length ? t.classSet(set.length) : t.badSet;
+    $('set-all').hidden = !set.length;
+  }
   render();
   // Desktop-first: on narrow screens explain why and let the student choose.
   if (matchMedia('(max-width: 899px)').matches) {

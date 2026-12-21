@@ -12,7 +12,7 @@ Esta página resume `THIRD_PARTY_NOTICES.md` del repositorio, que, junto con los
 
 - [v86](https://github.com/copy/v86) (BSD-2-Clause): el emulador x86 que corre en tu navegador.
 - [xterm.js](https://github.com/xtermjs/xterm.js) y su complemento fit (MIT): la terminal.
-- Geist, Geist Mono y Space Grotesk (SIL Open Font License 1.1, a través de [Fontsource](https://fontsource.org)): las tipografías.
+- Hanken Grotesk y JetBrains Mono (SIL Open Font License 1.1): las tipografías de la marca kagebit.
 
 ## Dentro de la imagen Linux y la BIOS
 

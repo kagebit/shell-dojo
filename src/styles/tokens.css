@@ -1,24 +1,28 @@
-/* kagebit: tokens de marca + componente Kage, en UN solo archivo reutilizable.
-   Fuente de verdad: _hq/BRAND.md. Cópialo tal cual a cada web junto con kage-states.svg. */
+/* shell-dojo's names for the kagebit brand palette (src/palette, --kb-*; manual _hq/design/marca-nueva).
+   Night and stone; red only for danger next to its word; violet is pulse's, so «kage» is mist here. The one
+   exception is the purple belt (--belt-purple): its colour is its name in the curriculum («Purple belt»). */
+@import '../palette/kagebit.css';
+@import '../fonts/fonts.css';
 :root {
-  /* color base */
-  --ink: oklch(15.2% 0.011 285.1);        /* #0B0B10 */
-  --paper: oklch(95.4% 0.013 82.4);       /* #F4EFE6 */
-  --night: oklch(23.7% 0.065 271.8);      /* #141B3D */
-  --kage: oklch(59.9% 0.230 286.2);       /* #7C5CFF */
-  --scarf: oklch(66.0% 0.229 17.5);       /* #FF3B5C */
-  --safe: oklch(72.3% 0.192 149.6);       /* #22C55E */
-  --warn: oklch(81.4% 0.167 83.9);        /* #F5B700 */
-  /* variantes para TEXTO sobre --paper (AA 4.5:1) */
-  --ink-soft: #4A4A57;
-  --kage-ink: #5B3DF0;
-  --scarf-ink: #C8102E;
-  --safe-ink: #166534;
-  --warn-ink: #8A6100;
-  /* variante para texto violeta sobre --night / --ink */
-  --kage-soft: #A99BFF;
+  --ink: var(--kb-tinta);
+  --paper: var(--kb-piedra);
+  --night: var(--kb-noche);
+  --kage: var(--kb-niebla);
+  --scarf: var(--kb-sello-luz);
+  --safe: var(--kb-ok-luz);
+  --warn: var(--kb-aviso-luz);
+  --belt-purple: #7C5CFF;
+  /* for TEXT on stone (AA 4.5:1) */
+  --ink-soft: var(--kb-grafito);
+  --kage-ink: var(--kb-noche);
+  --scarf-ink: var(--kb-sello);
+  --safe-ink: var(--kb-ok);
+  --warn-ink: var(--kb-aviso);
+  /* for text on night / ink */
+  --kage-soft: var(--kb-niebla);
+  --logo-seal: var(--kb-sello); --logo-ink: var(--kb-noche);
 
-  /* semánticos (día) */
+  /* semantic (day) */
   --bg: var(--paper);
   --fg: var(--ink);
   --fg-muted: var(--ink-soft);
@@ -28,14 +32,14 @@
   --ok-text: var(--safe-ink);
   --warn-text: var(--warn-ink);
 
-  /* tipografía */
-  --font-display: "Space Grotesk", system-ui, sans-serif;
-  --font-ui: "Geist", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
-  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.25rem;
-  --text-xl: 1.5rem; --text-2xl: 2rem; --text-3xl: 2.5rem; --text-4xl: 3.5rem; --text-5xl: 4.5rem;
+  /* type */
+  --font-display: var(--kb-sans);
+  --font-ui: var(--kb-sans);
+  --font-mono: var(--kb-mono);
+  --text-xs: 0.8125rem; --text-sm: 0.8125rem; --text-base: 1rem; --text-lg: 1.25rem;
+  --text-xl: 1.5625rem; --text-2xl: 1.9375rem; --text-3xl: 2.4375rem; --text-4xl: 3.0625rem; --text-5xl: 3.0625rem;
 
-  /* rejilla de 8 px */
+  /* 8 px grid */
   --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 32px;
   --space-6: 48px; --space-7: 64px; --space-8: 96px; --space-9: 128px;
   --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-full: 999px;
@@ -48,12 +52,23 @@
 [data-theme="night"] {
   --bg: var(--night);
   --fg: var(--paper);
-  --fg-muted: #B9B6C9;
+  --fg-muted: var(--kb-niebla);
   --accent-text: var(--kage-soft);
   --danger-text: var(--scarf);
   --ok-text: var(--safe);
   --warn-text: var(--warn);
 }
+/* the kagebit logo in headers: horizontal, or the symbol where the name does not fit (manual §02, §04) */
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand .logo-horizontal { width: 104px; flex: none; }
+.brand .logo-symbol { display: none; width: 28px; flex: none; }
+.brand .product { padding-left: 10px; border-left: 1px solid color-mix(in oklab, currentColor 30%, transparent); }
+@media (max-width: 419px) { .brand .logo-horizontal { display: none; } .brand .logo-symbol { display: block; } }
+.foot-logo { max-width: var(--kit-max, 1200px); margin: 64px auto 0; padding: 0 var(--kit-gutter, 24px); }
+.foot-logo { padding-block: 16px 8px; } /* one bit clear above the wordmark, also when the page above ends close */
+.foot-logo .logo { width: 120px; }
+code, pre, kbd, samp, textarea, input, button, select { font-family: inherit; }
+code, pre, kbd, samp { font-family: var(--font-mono); }
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --kage-float-distance: 0px; }
 }

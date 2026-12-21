@@ -1,0 +1,54 @@
+id: 17-the-intruder
+level: 4
+title:
+  en: Find the intruder
+  es: Encuentra al intruso
+story:
+  en: Someone who should not be here got into the dojo. ~/tatami/17/auth.log has the login attempts, and ~/tatami/17/sessions.log what was typed in each session that got in. Plenty of addresses fail; failing is not getting in.
+  es: Alguien que no debía ha entrado en el dojo. ~/tatami/17/auth.log guarda los intentos de entrada y ~/tatami/17/sessions.log lo que se tecleó en cada sesión que entró. Fallan muchas direcciones; fallar no es entrar.
+goal:
+  en: Find the address that failed again and again and then got in, read what its session wrote into note.txt and submit it as DOJO{word}.
+  es: Encuentra la dirección que falló una y otra vez y al final entró, mira qué escribió su sesión en note.txt y envíalo como DOJO{palabra}.
+concept:
+  en: To investigate, join two logs by something they share. Many failures followed by a success from the same address is the trace of a guessed password; the session number leads to what happened next.
+  es: Para investigar se cruzan dos logs por algo que compartan. Muchos fallos seguidos de un acierto desde la misma dirección son la huella de una contraseña adivinada; el número de sesión lleva a lo que pasó después.
+hints:
+  - en: Start with who got in. Run grep ACCEPTED auth.log in ~/tatami/17; each of those lines has an address and a session number.
+    es: Empieza por quién entró. Ejecuta grep ACCEPTED auth.log en ~/tatami/17; cada una de esas líneas tiene una dirección y un número de sesión.
+  - en: Check the story of each address that got in with grep ADDRESS auth.log. A person who mistypes fails once; the intruder fails many times, with different users, before an ACCEPTED. The loudest address of all never gets in.
+    es: Mira la historia de cada dirección que entró con grep DIRECCIÓN auth.log. Quien se equivoca al teclear falla una vez; el intruso falla muchas veces, con usuarios distintos, antes de un ACCEPTED. La dirección más ruidosa de todas no llega a entrar.
+  - en: The intruder came from 203.0.113.151. Take the session number of its ACCEPTED line, run grep session=NUMBER sessions.log and submit flag DOJO{the_word_it_wrote}.
+    es: El intruso vino de 203.0.113.151. Coge el número de sesión de su línea ACCEPTED, ejecuta grep session=NÚMERO sessions.log y envía flag DOJO{la_palabra_que_escribió}.
+flag_sha256: 24267e66b64f004474316ed1ce63f498df9661b9a4d1b96c412622e7aedfb789
+setup: |
+  d=/home/dojo/tatami/17
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  # Documentation addresses only (RFC 5737). The scanner 198.51.100.200 fails the most and never gets in;
+  # sensei mistypes once and gets in; only 203.0.113.151 gets in after a run of failures.
+  line() { echo "04-Dec $1 $2 login for $3 from $4$5"; }
+  scan() { m=$2; for u in root admin test oracle guest backup; do line "$(printf '%s:%02d:07' $1 $m)" FAILED $u 198.51.100.200; m=$((m + 1)); done; }
+  {
+    line 00:02:11 ACCEPTED ren 192.0.2.31 ' session=4702'
+    scan 00 14
+    line 00:40:03 ACCEPTED hana 192.0.2.10 ' session=4755'
+    scan 01 21
+    line 01:48:30 FAILED sensei 192.0.2.24
+    line 01:48:42 ACCEPTED sensei 192.0.2.24 ' session=4796'
+    line 02:13:05 FAILED root 203.0.113.151
+    line 02:13:19 FAILED admin 203.0.113.151
+    line 02:13:33 FAILED sensei 203.0.113.151
+    scan 02 20
+    line 02:31:08 FAILED hana 203.0.113.151
+    line 02:31:22 FAILED kenji 203.0.113.151
+    line 02:31:37 FAILED kenji 203.0.113.151
+    line 02:31:51 ACCEPTED kenji 203.0.113.151 ' session=4821'
+    scan 03 5
+    line 06:55:47 ACCEPTED ren 192.0.2.31 ' session=4856'
+  } > "$d/auth.log"
+  {
+    echo 'session=4702 ran: echo bamboo_broom > note.txt'
+    echo 'session=4755 ran: echo morning_kata > note.txt'
+    echo 'session=4796 ran: echo tea_at_dawn > note.txt'
+    echo 'session=4821 ran: echo borrowed_black_belt > note.txt'
+    echo 'session=4856 ran: echo swept_the_mats > note.txt'
+  } > "$d/sessions.log"

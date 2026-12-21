@@ -4,7 +4,7 @@
 
 [English](README.md)
 
-**Estado:** v0.3.0. Sin despliegue público.
+**Estado:** v1.0 en preparación (20 retos, 4 niveles, modo profesor). Última versión etiquetada: v0.3.0. Sin despliegue público.
 
 ![La pantalla de reto: el enunciado y Kage a la izquierda, una terminal Linux de verdad a la derecha](docs/media/challenge.png)
 
@@ -16,7 +16,7 @@
 - El progreso se queda en tu navegador (localStorage) y se puede exportar en JSON.
 - Pensado para ordenador: en el móvil puedes leer el reto y la página te explica por qué la terminal necesita teclado.
 
-Hay 15 retos: niveles 1–2 (archivos, archivos ocultos, buscar, grep, permisos, tuberías, archivos comprimidos, nombres que parecen opciones, columnas con cut y tr) y nivel 3 (procesos, cron, señales y puertos, todo dentro del invitado en 127.0.0.1). Para v1.0 el plan son 20 retos en 4 niveles, modo profesor y landing.
+Hay 20 retos: niveles 1–2 (archivos, archivos ocultos, buscar, grep, permisos, tuberías, archivos comprimidos, nombres que parecen opciones, columnas con cut y tr), nivel 3 (procesos, cron, señales y puertos) y nivel 4 (logs, encontrar al intruso, tráfico y conexiones), todo dentro del invitado, cuya única red es 127.0.0.1. La portada (`/es/`) muestra los cuatro cinturones con tu progreso, el dojo está en `/es/dojo/` (los enlaces antiguos `/es/#reto` se redirigen) y los profes crean un enlace de clase en `/es/profes/` (`?set=1,4,16`, sin cuentas). Las cifras de retos de la portada salen de `challenges/`, y `challenges/plan.json` dice cuántos debe tener cada nivel; un test falla si la portada no coincide.
 
 ## Ejecutarlo en local
 

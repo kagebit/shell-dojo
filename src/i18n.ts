@@ -35,6 +35,9 @@ export const ui = {
     linkCopied: 'Link copied',
     startAnyway: 'Start anyway',
     terminalLabel: 'Linux terminal',
+    classSet: (n: number) => `Class set: ${n === 1 ? '1 challenge' : `${n} challenges`}.`,
+    badSet: 'This class link names no challenge that exists, so here are all of them.',
+    allChallenges: 'See all challenges',
   },
   es: {
     htmlTitle: 'shell-dojo · Aprende Linux haciendo',
@@ -70,6 +73,9 @@ export const ui = {
     linkCopied: 'Enlace copiado',
     startAnyway: 'Empezar igualmente',
     terminalLabel: 'Terminal de Linux',
+    classSet: (n: number) => `Set de clase: ${n === 1 ? '1 reto' : `${n} retos`}.`,
+    badSet: 'Este enlace de clase no nombra ningún reto que exista, así que aquí están todos.',
+    allChallenges: 'Ver todos los retos',
   },
 } as const;
 

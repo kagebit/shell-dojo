@@ -2,7 +2,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  background: var(--bg); color: var(--fg); font: 400 var(--text-base)/1.5 var(--font-ui);
+  background: var(--bg); color: var(--fg); font: 400 var(--text-base)/1.6 var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
 button { font: inherit; color: inherit; }
@@ -19,7 +19,7 @@ button { font: inherit; color: inherit; }
   border-bottom: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
   font-size: var(--text-sm);
 }
-.brand { font: 600 var(--text-lg)/1 var(--font-display); letter-spacing: -0.02em; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font: 600 var(--text-lg)/1 var(--font-display); letter-spacing: -0.02em; text-decoration: none; }
 .steps { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; font-variant-numeric: tabular-nums; }
 .lang { color: var(--accent-text); font-weight: 600; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
 .icon-btn {
@@ -33,7 +33,7 @@ button { font: inherit; color: inherit; }
 /* Belts: --paper → --warn → --kage → --ink (direction, principle 4). Colour never alone: the label says the level. */
 .belt { --belt: var(--paper); display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; white-space: nowrap; }
 .belt[data-level="2"] { --belt: var(--warn); }
-.belt[data-level="3"] { --belt: var(--kage); }
+.belt[data-level="3"] { --belt: var(--belt-purple); }
 .belt[data-level="4"] { --belt: var(--ink); }
 /* A band with a knot, so even the white belt reads as a belt on paper. */
 .belt-dot { position: relative; width: 32px; height: 8px; border-radius: 2px; border: 1px solid var(--ink); background: var(--belt); }
@@ -49,6 +49,10 @@ button { font: inherit; color: inherit; }
 .story { margin: 0; color: var(--fg-muted); max-width: 65ch; text-wrap: pretty; }
 .goal { margin: 0; max-width: 65ch; text-wrap: pretty; }
 
+.set-note { margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid color-mix(in oklab, var(--ink) 20%, transparent); border-radius: var(--radius-sm); font-size: var(--text-sm); }
+.set-note[hidden], .set-note a[hidden] { display: none; }
+.set-note a { display: inline-block; min-height: 24px; color: var(--accent-text); font-weight: 600; text-underline-offset: 3px; }
+
 .sensei { display: grid; grid-template-columns: 88px 1fr; gap: var(--space-3); align-items: start; margin-top: var(--space-3); }
 .kage { --kage-size: 88px; transition: transform var(--dur-slow) var(--ease-out); }
 .kage.lean { animation: kage-lean 900ms var(--ease-out); }
@@ -61,8 +65,8 @@ button { font: inherit; color: inherit; }
 }
 .bubble p { margin: 0 0 var(--space-2); white-space: pre-line; }
 .dots { display: flex; gap: var(--space-2); }
-.dots span { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--ink); }
-.dots span.on { background: var(--kage); border-color: var(--kage); }
+.dots span { width: 10px; height: 10px; border-radius: 0; /* bits: square, never round (manual §07) */ border: 1px solid var(--ink); }
+.dots span.on { background: var(--kb-noche); border-color: var(--kb-noche); }
 
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .btn {
@@ -70,7 +74,7 @@ button { font: inherit; color: inherit; }
   background: transparent; font-weight: 600; cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
-.btn.primary { background: var(--kage); border-color: var(--kage); color: var(--ink); }
+.btn.primary { background: var(--kb-noche); border-color: var(--kb-noche); color: var(--kb-piedra); }
 /* Ghost: a quiet text action. No side padding, so its text lines up with the panel edge. */
 .btn.ghost {
   padding-inline: 0; border-color: transparent; color: var(--fg-muted); font-weight: 400;
@@ -79,7 +83,7 @@ button { font: inherit; color: inherit; }
 .btn:disabled { opacity: 0.4; cursor: default; }
 @media (hover: hover) {
   .btn:hover:not(:disabled), .icon-btn:hover:not(:disabled) { background-color: color-mix(in oklab, currentColor 8%, transparent); }
-  .btn.primary:hover:not(:disabled) { background-color: color-mix(in oklab, var(--kage) 94%, black); }
+  .btn.primary:hover:not(:disabled) { background-color: color-mix(in oklab, var(--kb-noche) 85%, var(--kb-niebla)); }
   .btn.ghost:hover:not(:disabled) { background-color: transparent; color: var(--fg); }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -96,7 +100,7 @@ button { font: inherit; color: inherit; }
 /* ---------- the terminal: the only permanent dark surface ---------- */
 /* One column for boot line, terminal and solved strip: 80 cols centred in the dark stage, so wide screens get
    even margins instead of a dead area on the right.
-   shortcut: 736px = 80 cols × 9px (Geist Mono 15px, set in scripts/dojo.ts) + the overlay scrollbar; update if the font size changes. */
+   shortcut: 736px = 80 cols × 9px (JetBrains Mono 15px, 600 units wide like Geist Mono before, set in scripts/dojo.ts) + the overlay scrollbar; update if the font size changes. */
 .stage {
   --term-w: 736px; --term-pad: max(var(--space-4), (100% - var(--term-w)) / 2);
   position: relative; display: grid; grid-template-rows: auto 1fr auto; background: var(--ink); color: var(--paper); min-height: 0;
@@ -117,14 +121,14 @@ button { font: inherit; color: inherit; }
 }
 .solved[hidden] { display: none; }
 .solved p { margin: 0; }
-.solved .btn.primary { color: var(--ink); }
+.solved .btn.primary { color: var(--kb-piedra); }
 .solved .btn:focus-visible, .stage :focus-visible { outline-color: var(--paper); }
 
 .desktop-only { padding: var(--space-5) var(--space-4); }
 .desktop-only[hidden] { display: none; }
 .desktop-only h2 { font: 600 var(--text-xl)/1.2 var(--font-display); margin: 0 0 var(--space-2); }
 .desktop-only .btn { border-color: var(--paper); }
-.desktop-only .btn.primary { border-color: var(--kage); }
+.desktop-only .btn.primary { border-color: var(--kb-niebla); }
 
 /* ---------- narrow screens: readable, terminal below ---------- */
 @media (max-width: 899px) {
@@ -141,3 +145,4 @@ button { font: inherit; color: inherit; }
   .kage.lean, .kage.spin { animation: none; }
 }
 .sprite { position: absolute; }
+@media (max-width: 639px) { .bar .brand .logo-horizontal { display: none; } .bar .brand .logo-symbol { display: block; } }

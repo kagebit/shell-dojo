@@ -1,0 +1,6 @@
+---
+import sprite from '../assets/kage-states.svg?raw';
+// Only the sprite's <defs> are inlined; each Kage picks a state with <use>.
+const defs = sprite.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+---
+<svg class="sprite" width="0" height="0" aria-hidden="true" set:html={defs} />

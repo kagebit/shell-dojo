@@ -1,0 +1,40 @@
+id: 19-heavy-bag
+level: 4
+title:
+  en: The heavy bag
+  es: La mochila pesada
+story:
+  en: Something is leaving the dojo at night. ~/tatami/19/traffic.log notes every transfer, where it went and how many bytes. ~/tatami/19/known.txt lists the addresses the dojo trusts.
+  es: Algo está saliendo del dojo por la noche. ~/tatami/19/traffic.log apunta cada envío, adónde fue y cuántos bytes. ~/tatami/19/known.txt lista las direcciones en las que el dojo confía.
+goal:
+  en: Among the addresses that are not on the trusted list, find the one that received the most bytes in total, and submit DOJO{address_total}, for example DOJO{192.0.2.99_1234}.
+  es: Entre las direcciones que no están en la lista de confianza, encuentra la que recibió más bytes en total y envía DOJO{dirección_total}, por ejemplo DOJO{192.0.2.99_1234}.
+concept:
+  en: awk can keep a running total for each key, s[$4] += $8, and print them all at the END. The biggest total tells more than the biggest single line or the busiest address.
+  es: awk puede llevar una suma para cada clave, s[$4] += $8, y mostrarlas todas al final (END). El total más grande dice más que la línea más grande o la dirección que más aparece.
+hints:
+  - en: Run head traffic.log and cat known.txt in ~/tatami/19. In each line of the log the fourth word is the destination address and the eighth is the number of bytes.
+    es: Ejecuta head traffic.log y cat known.txt en ~/tatami/19. En cada línea del log la cuarta palabra es la dirección de destino y la octava, el número de bytes.
+  - en: Add up the bytes of each address. awk '{s[$4] += $8} END {for (a in s) print s[a], a}' traffic.log | sort -n lists every total, the biggest last. Then skip the addresses that are in known.txt.
+    es: Suma los bytes de cada dirección. awk '{s[$4] += $8} END {for (a in s) print s[a], a}' traffic.log | sort -n lista todos los totales, el mayor al final. Después descarta las direcciones que están en known.txt.
+  - en: The address is 203.0.113.200. Run awk '$4 == "203.0.113.200" {n += $8} END {print n}' traffic.log and submit flag DOJO{203.0.113.200_that_total}.
+    es: La dirección es 203.0.113.200. Ejecuta awk '$4 == "203.0.113.200" {n += $8} END {print n}' traffic.log y envía flag DOJO{203.0.113.200_ese_total}.
+flag_sha256: 8367fadeb30c638da07666c8b6f09cd6a1a6db7dcf5389a2e149637aff1b981b
+setup: |
+  d=/home/dojo/tatami/19
+  mkdir -p "$d"; rm -rf "$d"/* "$d"/.[!.]* "$d"/..?*  # empty it but keep the folder: the student may be inside
+  printf '%s\n' '192.0.2.10 backup server - servidor de copias' '192.0.2.24 sensei laptop - portátil del sensei' '198.51.100.5 update mirror - espejo de actualizaciones' > "$d/known.txt"
+  # Documentation addresses only (RFC 5737). The trusted backup receives the most of all; among the others,
+  # 203.0.113.9 appears the most, 198.51.100.77 has the biggest single transfer and 203.0.113.200 the biggest total.
+  i=1
+  while [ $i -le 96 ]; do
+    if [ $((i % 16)) -eq 5 ]; then a=192.0.2.10 p=22 n=$((91000 + i))
+    elif [ $i -eq 50 ]; then a=198.51.100.77 p=443 n=64000
+    elif [ $((i % 4)) -eq 3 ]; then a=203.0.113.200 p=443 n=$((7300 + i * 7 % 500))
+    elif [ $((i % 2)) -eq 0 ]; then a=203.0.113.9 p=123 n=$((200 + i))
+    elif [ $((i % 8)) -eq 1 ]; then a=198.51.100.5 p=80 n=$((3000 + i * 11))
+    else a=192.0.2.24 p=22 n=$((900 + i * 3))
+    fi
+    printf '05-Dec 01:%02d:%02d to %s port %s bytes %s\n' $((i * 37 / 60)) $((i * 37 % 60)) $a $p $n
+    i=$((i+1))
+  done > "$d/traffic.log"

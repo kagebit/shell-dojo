@@ -18,11 +18,11 @@ El ordenador emulado **no tiene conexión de red**: el emulador se arranca sin n
 
 ## Qué descarga la página
 
-Cuando arranca el dojo, la página descarga el emulador, la BIOS y la imagen Linux (unos 11,5 MB en total) **de este mismo sitio**; la política de seguridad que publica el sitio (su archivo `_headers`, que aplica el alojamiento) no permite ningún otro origen. En una pantalla estrecha (menos de 900 px de ancho) muestra «Mejor en ordenador» y no descarga nada de eso salvo que pulses «Empezar igualmente».
+La portada y la página de profes no descargan el emulador. Un enlace de clase solo lleva en su dirección los números de los retos (`?set=1,4`), que el alojamiento ve como cualquier otra dirección pedida. Cuando arranca el dojo, la página descarga el emulador, la BIOS y la imagen Linux (unos 11,5 MB en total) **de este mismo sitio**; la política de seguridad que publica el sitio (su archivo `_headers`, que aplica el alojamiento) no permite ningún otro origen. En una pantalla estrecha (menos de 900 px de ancho) muestra «Mejor en ordenador» y no descarga nada de eso salvo que pulses «Empezar igualmente».
 
 ## Tu progreso se queda en este navegador
 
-Tu progreso (qué retos has resuelto y cuándo, y cuántas pistas has usado en cada uno) se guarda en el `localStorage` de este navegador, con la clave `shell-dojo:progress`. Nunca se envía a ningún sitio, no hay cuenta, y otro navegador u otro dispositivo no lo ven. «Exportar progreso» guarda una copia en un archivo JSON en tu dispositivo. Para borrarlo, borra los datos de este sitio en tu navegador. Mira [Cookies y almacenamiento](/es/cookies/).
+Tu progreso (qué retos has resuelto y cuándo, y cuántas pistas has usado en cada uno) se guarda en el `localStorage` de este navegador, con la clave `shell-dojo:progress`. La portada lo lee para mostrarte tus cinturones, sin escribir nada. Nunca se envía a ningún sitio, no hay cuenta, y otro navegador u otro dispositivo no lo ven. «Exportar progreso» guarda una copia en un archivo JSON en tu dispositivo. Para borrarlo, borra los datos de este sitio en tu navegador. Mira [Cookies y almacenamiento](/es/cookies/).
 
 ## Lo que la web no hace
 

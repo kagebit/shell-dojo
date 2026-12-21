@@ -11,7 +11,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 for (const [w, h] of [[375, 812], [768, 1024], [1280, 800], [1920, 1080]]) {
   for (const lang of ['en', 'es']) {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
-    await page.goto(`${base}${lang === 'es' ? '/es/' : '/'}#02-hidden-files`);
+    await page.goto(`${base}${lang === 'es' ? '/es/' : '/'}dojo/#02-hidden-files`);
     if (w >= 900) {
       await page.locator('#hint-btn').waitFor({ state: 'visible' });
       await page.waitForFunction(() => !document.getElementById("hint-btn").disabled, null, { timeout: 120_000 });

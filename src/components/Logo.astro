@@ -1,0 +1,27 @@
+---
+// The kagebit logo, inline so it follows the page's theme. Copied by _hq/scripts/sync-brand.sh from _hq/kit/brand;
+// the SVGs in src/assets/brand are the brand masters (_hq/design/marca-nueva/entrega/b-sello/*-claro.svg). Only their
+// two fills become classes the site colours: .seal with --logo-seal (seal red on stone, seal light on night) and .ink
+// with --logo-ink (night on stone, stone on night). The name is never set in a font (manual §02).
+// Minimum sizes on screen (manual §04): horizontal 96 px wide, wordmark 72 px wide, symbol 16 px.
+// No label = decorative (aria-hidden), for a logo that repeats one already named on the page.
+import horizontal from '../assets/brand/horizontal-claro.svg?raw';
+import symbol from '../assets/brand/simbolo-claro.svg?raw';
+import wordmark from '../assets/brand/logotipo-claro.svg?raw';
+
+interface Props { kind?: 'horizontal' | 'symbol' | 'wordmark'; label?: string; class?: string }
+const { kind = 'horizontal', label = '', class: cls = '' } = Astro.props;
+const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+const svg = { horizontal, symbol, wordmark }[kind]
+  .replace(/<title>[^<]*<\/title>/, '')
+  .replace(/ aria-label="[^"]*"/, '')
+  .replace('<svg ', `<svg class="${`logo logo-${kind} ${cls}`.trim()}" ${a11y} focusable="false" `)
+  .replaceAll('fill="#C8102E"', 'class="seal"')
+  .replaceAll('fill="#141B3D"', 'class="ink"');
+---
+<Fragment set:html={svg} />
+<style is:global>
+  .logo { display: block; height: auto; overflow: visible; }
+  .logo .seal { fill: var(--logo-seal, #FF3B5C); }
+  .logo .ink { fill: var(--logo-ink, #E2E3E0); }
+</style>

@@ -38,8 +38,11 @@ const COMMANDS: Record<string, CommandHelp> = {
       '-n': { en: 'shows the line number', es: 'muestra el número de línea' },
       '-r': { en: 'searches every file in the folders below', es: 'busca en todos los archivos de las carpetas de debajo' },
       '-v': { en: 'the opposite: lines that do NOT contain it', es: 'lo contrario: las líneas que NO lo contienen' },
+      '-c': { en: 'only how many lines match', es: 'solo cuántas líneas coinciden' },
+      '-o': { en: 'only the part that matches', es: 'solo la parte que coincide' },
     },
   },
+  awk: { what: { en: "runs a small program on every line, split into words: {print $1} is the first, {print $NF} the last", es: 'ejecuta un pequeño programa en cada línea, partida en palabras: {print $1} es la primera, {print $NF} la última' } },
   wc: {
     what: { en: 'counts lines, words and bytes', es: 'cuenta líneas, palabras y bytes' },
     options: { '-l': { en: 'only the number of lines', es: 'solo el número de líneas' } },
@@ -84,11 +87,16 @@ const COMMANDS: Record<string, CommandHelp> = {
     what: { en: 'shows network connections and the ports programs listen on', es: 'muestra las conexiones de red y los puertos en los que escuchan los programas' },
     options: {
       '-l': { en: 'only the ports that are listening (waiting for connections)', es: 'solo los puertos que escuchan (esperan conexiones)' },
+      '-a': { en: 'everything: listening ports and connections', es: 'todo: puertos que escuchan y conexiones' },
       '-t': { en: 'only TCP', es: 'solo TCP' },
       '-n': { en: 'numbers instead of names (127.0.0.1:8080, not localhost:http-alt)', es: 'números en vez de nombres (127.0.0.1:8080, no localhost:http-alt)' },
     },
   },
   fuser: { what: { en: 'prints the PIDs of the processes using a file or a port (8080/tcp)', es: 'muestra los PID de los procesos que usan un archivo o un puerto (8080/tcp)' } },
+  base64: {
+    what: { en: 'writes data as plain letters and digits (it is not encryption)', es: 'escribe datos como letras y números corrientes (no es cifrar)' },
+    options: { '-d': { en: 'the way back: decodes base64 into the original', es: 'el camino de vuelta: descodifica base64 y saca el original' } },
+  },
   telnet: { what: { en: 'connects to a host and port and shows what it answers', es: 'se conecta a una máquina y un puerto y muestra lo que responde' } },
   chmod: {
     what: { en: 'changes the permissions of a file', es: 'cambia los permisos de un archivo' },
@@ -169,7 +177,8 @@ export function explain(line: string, lang: Lang): string {
 }
 
 function explainOne(line: string, lang: Lang): string {
-  const words = line.trim().split(/\s+/).filter(Boolean);
+  // A quoted text is one piece: awk '{print $NF}' is a single program.
+  const words: string[] = line.match(/(?:'[^']*'|"[^"]*"|\S)+/g) ?? [];
   if (words.length === 0) {
     return lang === 'en' ? 'Type explain followed by a command, for example: explain ls -a' : 'Escribe explica seguido de un comando, por ejemplo: explica ls -a';
   }
