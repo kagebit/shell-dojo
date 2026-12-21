@@ -3,6 +3,7 @@
 // the old one-line footer and the /licenses/ pages (now /third-party/ and /es/terceros/).
 import SiteFooter from '../kit/SiteFooter.astro';
 import Logo from './Logo.astro';
+import TrapLink from './TrapLink.astro';
 import { legalPath, policiesColumn, type Column, type Lang } from '../kit/legal';
 import { dojoPath, homePath, teachersPath } from '../lib/paths';
 import '../styles/kit.css';
@@ -24,5 +25,6 @@ const note = es
 ---
 
 {/* the wordmark alone: the seal is already in the header (manual §02) */}
+<TrapLink />
 <div class="foot-logo"><Logo kind="wordmark" label="kagebit" /></div>
 <SiteFooter label={es ? 'Pie de página' : 'Footer'} columns={columns} note={note} />

@@ -21,3 +21,7 @@ CLAUDE.md
 
 # Build output, wherever a build script puts it
 _build/
+# Secrets, logs and local edge emulation
+logs/
+.wrangler/
+.dev.vars

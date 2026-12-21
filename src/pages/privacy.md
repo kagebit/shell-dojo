@@ -32,6 +32,8 @@ No cookies, no analytics, no tracking, no third-party scripts. The fonts are ser
 
 **Hosting is not decided yet.** Whoever hosts the site may keep standard access logs (for example IP address, requested files and browser). Those logs can show that a visitor downloaded the Linux image, but never what was typed in it. This section will be completed when the host is chosen.
 
+- **Anti-scraping filter:** the host runs a small filter that refuses known AI crawlers and some automated tools. A program that follows a hidden link meant to catch robots has its IP address, browser identifier and time written to the host's log, and that address is refused for one hour.
+
 ## Scope
 
 This page covers the shell-dojo website. The other kagebit projects have their own policies.

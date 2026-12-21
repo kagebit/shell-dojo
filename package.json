@@ -24,6 +24,7 @@
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",
     "ajv": "8.20.0",
+    "javascript-obfuscator": "5.12.2",
     "lighthouse": "13.6.0",
     "typescript": "6.0.3",
     "vitest": "5.1.0"

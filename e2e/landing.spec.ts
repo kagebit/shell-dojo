@@ -90,7 +90,7 @@ for (const [lang, path] of [['en', '/'], ['es', '/es/']] as const) {
 
   test(`${path}: every internal link resolves`, async ({ page, request }) => {
     await page.goto(path);
-    const hrefs = await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+    const hrefs = await page.locator('a[href^="/"]:not([href^="/api/"])').evaluateAll /* /api/ is the bot trap: only the host function answers it */((as) => as.map((a) => a.getAttribute('href')!));
     expect(hrefs.length).toBeGreaterThan(challenges.length);
     for (const href of new Set(hrefs.map((h) => h.split(/[#?]/)[0]))) expect((await request.get(href)).status(), href).toBe(200);
   });

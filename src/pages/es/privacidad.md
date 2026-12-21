@@ -32,6 +32,8 @@ Ni cookies, ni analítica, ni seguimiento, ni scripts de terceros. Las fuentes l
 
 **El alojamiento aún no está decidido.** Quien aloje el sitio puede conservar registros de acceso estándar (por ejemplo, la dirección IP, los archivos pedidos y el navegador). Esos registros pueden mostrar que alguien descargó la imagen Linux, pero nunca lo que escribió en ella. Esta sección se completará cuando se elija el proveedor.
 
+- **Filtro contra copias automáticas:** el alojamiento ejecuta un filtro pequeño que rechaza los rastreadores de IA conocidos y algunas herramientas automáticas. Si un programa sigue un enlace oculto puesto para detectar robots, su dirección IP, su identificador de navegador y la hora quedan en el registro del alojamiento, y esa dirección se rechaza durante una hora.
+
 ## Alcance
 
 Esta página cubre la web de shell-dojo. Los demás proyectos de kagebit tienen sus propias políticas.

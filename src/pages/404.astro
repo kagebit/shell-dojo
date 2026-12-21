@@ -1,0 +1,35 @@
+---
+// Without a 404.html the host would answer unknown paths with the front page.
+import BrandHead from '../components/BrandHead.astro';
+import Logo from '../components/Logo.astro';
+import SiteFoot from '../components/SiteFoot.astro';
+import '../styles/tokens.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found · shell-dojo</title>
+    <meta name="robots" content="noindex" />
+    <BrandHead />
+  </head>
+  <body>
+    <header class="nf"><Logo label="kagebit" class="nf-logo" /></header>
+    <main class="nf">
+      <h1>Page not found</h1>
+      <p><a href="/">Go to the home page</a></p>
+      <p lang="es">Esta página no existe. <a href="/es/">Ir al inicio</a></p>
+    </main>
+    <SiteFoot lang="en" />
+  </body>
+</html>
+
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 400 var(--text-base)/1.6 var(--font-ui); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .nf { max-width: 72ch; margin-inline: auto; padding: var(--space-3) var(--space-4) 0; }
+  .nf a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-text); font-weight: 600; }
+  .nf-logo { width: 104px; }
+</style>
