@@ -48,13 +48,13 @@ Propuesta: una Release de GitHub por imagen (etiqueta `image-5bb82f7e`). GitHub 
 | 8 | `manifest.csv`, `host-manifest.csv` | pequeño | `legal-info/` | listo |
 | 9 | Textos: `licenses/` de `legal-info` y GPL-3.0 (`COPYING3`, 35.147 bytes) | pequeño | `licenses/` y `host-licenses/gcc-final-15.3.0/` | listo |
 | 10 | BIOS: `COPYING.LESSER`, `seabios.config`, `fetch-and-build-seabios.sh` | pequeño | `image/out/bios/` | listo |
-| 11 | BIOS: `seabios-1.16.2.tar.gz` (tarball oficial, 16-mar-2023), URL `https://www.seabios.org/downloads/seabios-1.16.2.tar.gz` | 635.918 (según el servidor) | seabios.org | **falta descargarla** (pide OK); SHA-256 al descargar |
+| 11 | BIOS: `seabios-1.16.2.tar.gz` (tarball oficial, 16-mar-2023), URL `https://www.seabios.org/downloads/seabios-1.16.2.tar.gz` | 635.918 | `image/out/bios/src/` (no está en git) | listo: descargado el 2026-12-21, SHA-256 `efa8d529442ad168056f94ac6666b1b3543c62ff7af6d9e020561f4d0e32f959` |
 | 12 | `.config` de kernel y BusyBox de esta imagen | | árbol que la compiló | **falta** (§5) |
 | 13 | `RECOMPILAR.md` (§6) y `SHA256SUMS` de todo el conjunto | pequeño | al montar el paquete | **falta** |
 
 Total aproximado: 270 MB sin SeaBIOS. No publicar `legal-info` entero (671 MB).
 
-Fuente exacta de SeaBIOS (comprobado el 2026-12-21, sin descargar la fuente): `git ls-remote` sobre `https://git.seabios.org/seabios.git` da `refs/tags/rel-1.16.2` = `ea1b7a0733906b8425d948ae94fba63c32b1d425`, y `seabios.bin` lleva `rel-1.16.2-0-gea1b7a0`: coinciden. El tarball oficial es el mismo código sin `.git`, así que `make` no repetirá esa cadena de versión; no he comparado ambos. La página web de `git.seabios.org` ahora redirige a un 404 de coreboot, pero el acceso por `git` funciona. Dónde está `vgabios.bin` en esa fuente: lo genera la misma compilación (`CONFIG_BUILD_VGABIOS=y` en `seabios.config`, `out/vgabios.bin` en el script). Que los binarios del repo de v86 salgan de esa fuente y de ese `.config` sigue sin comprobarse bit a bit.
+Fuente exacta de SeaBIOS (comprobado el 2026-12-21): `git ls-remote` sobre `https://git.seabios.org/seabios.git` da `refs/tags/rel-1.16.2` = `ea1b7a0733906b8425d948ae94fba63c32b1d425`, y `seabios.bin` lleva `rel-1.16.2-0-gea1b7a0`: coinciden. El tarball oficial no trae `.git`: trae `.version` con `1.16.2`, así que `make` no repetirá la cadena de git; no he comparado el tarball con la etiqueta fichero a fichero. La página web de `git.seabios.org` ahora redirige a un 404 de coreboot, pero el acceso por `git` funciona. Dónde está `vgabios.bin` en esa fuente: lo genera la misma compilación (`CONFIG_BUILD_VGABIOS=y` en `seabios.config`, `out/vgabios.bin` en el script). Que los binarios del repo de v86 salgan de esa fuente y de ese `.config` sigue sin comprobarse bit a bit.
 
 `seabios-debug.config` no hace falta: solo sirve para los binarios de depuración, que no distribuimos. `RECOMPILAR.md` debe decir que se pare tras la primera compilación de SeaBIOS.
 
@@ -78,9 +78,9 @@ Texto propuesto (sustituir `URL` al publicar):
 
 ## 5. Decisiones y bloqueos
 
-1. **`.config` que faltan.** Si el árbol que generó la imagen sigue en la máquina de compilación, basta copiar `build/linux-7.1.13/.config` y `build/busybox-1.38.0/.config`, sin recompilar. Si no, quedan las entradas que los generan (Buildroot, defconfig y fragmentos): creo que cubren los «scripts que controlan la compilación», pero no está probado que regeneren exactamente los mismos.
-2. **Mantener o reconstruir.** Reconstruir sin `libgcc_s` ni `libatomic` quita la fuente de GCC (101 MB), genera los `.config` y permite quitar usuario@equipo del banner del kernel. A cambio: hash nuevo, repetir pruebas y rehacer §3. Mantener publica la imagen con ese banner.
-3. **SeaBIOS:** localizada (fila 11); falta el OK para descargarla. Sigue sin aclarar si es LGPL-3.0 `only` u `or-later`.
+1. **`.config` que faltan.** Según `build.log`, el árbol estaba en `~/kagebit/_build/shell-dojo-image/` de la máquina de compilación. Si sigue, basta copiar `build/build/linux-7.1.13/.config` y `build/build/busybox-1.38.0/.config` de ahí, sin recompilar. Si no, quedan las entradas que los generan (Buildroot, defconfig y fragmentos): creo que cubren los «scripts que controlan la compilación», pero no está probado que regeneren exactamente los mismos.
+2. **Mantener o reconstruir.** Reconstruir sin `libgcc_s` ni `libatomic` quita la fuente de GCC (101 MB), genera los `.config` y permite quitar usuario@equipo del banner del kernel. A cambio: hash nuevo, repetir pruebas y rehacer §3. Mantener publica la imagen con ese banner. Los cambios para reconstruir están en la rama `chore/image-rebuild`, sin ejecutar. Una compilación desde cero en otra máquina cumple igual, siempre que se publiquen las fuentes y configuraciones de esa misma compilación.
+3. **SeaBIOS:** fuente descargada (fila 11). Sigue sin aclarar si es LGPL-3.0 `only` u `or-later`.
 4. **Alojamiento:** hacer público el repo (o usar otro sitio) a la vez que la web.
 5. **Revisión final** del propietario antes de dar esto por cerrado.
 
