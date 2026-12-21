@@ -19,6 +19,9 @@ cp "$OUT/bzImage" "$OUT/bzImage.sha256" "$STAGE/"
 [ -f "$WORK/build/.config" ] && cp "$WORK/build/.config" "$STAGE/buildroot.config"
 [ -d "$WORK/build/legal-info" ] || { echo "No legal-info in $WORK/build: run image/build.sh legal first (needed to publish)." >&2; exit 1; }
 cp -r "$WORK/build/legal-info" "$STAGE/"
+# The exact kernel and BusyBox configs of this build go with its sources.
+cp "$WORK"/build/build/linux-[0-9]*/.config "$STAGE/linux.config"
+cp "$WORK"/build/build/busybox-[0-9]*/.config "$STAGE/busybox.config"
 uname -a > "$STAGE/built-on.txt"
 
 TAR="$K/shell-dojo-image-$STAMP.tar.gz"

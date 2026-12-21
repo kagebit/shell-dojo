@@ -9,3 +9,5 @@ cat > "$T/etc/profile.d/dojo.sh" <<'EOF'
 export PS1='\u@dojo:\w\$ '
 cd "$HOME"
 EOF
+# Nothing in the image uses the GCC runtime libraries; shipping them would mean shipping GCC source too.
+rm -f "$T"/lib/libgcc_s.so* "$T"/usr/lib/libgcc_s.so* "$T"/lib/libatomic.so* "$T"/usr/lib/libatomic.so*
