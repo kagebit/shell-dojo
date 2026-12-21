@@ -18,7 +18,7 @@ The emulated computer has **no network connection**: the emulator is started wit
 
 ## What the page downloads
 
-The front page and the teacher page download no emulator. A class link only carries challenge numbers in its address (`?set=1,4`), which the host sees like any other requested address. When the dojo starts, the page downloads the emulator, the BIOS and the Linux image (about 11.5 MB in all) **from this same site**; the security policy the site publishes (its `_headers` file, applied by the host) allows no other origin. On a narrow screen (under 900 px wide) it shows "Best on desktop" and downloads none of them unless you press "Start anyway".
+The front page and the teacher page download no emulator. A class link only carries challenge numbers in its address (`?set=1,4`), which the host sees like any other requested address. When the dojo starts, the page downloads the emulator, the BIOS and the Linux image (about 11.5 MB in all) **from this same site**; the security policy the host sends with the pages allows no other origin. On a narrow screen (under 900 px wide) it shows "Best on desktop" and downloads none of them unless you press "Start anyway".
 
 ## Your progress stays in this browser
 
@@ -32,7 +32,7 @@ No cookies, no analytics, no tracking, no third-party scripts. The fonts are ser
 
 **Hosting is not decided yet.** Whoever hosts the site may keep standard access logs (for example IP address, requested files and browser). Those logs can show that a visitor downloaded the Linux image, but never what was typed in it. This section will be completed when the host is chosen.
 
-- **Anti-scraping filter:** the host runs a small filter that refuses known AI crawlers and some automated tools. A program that follows a hidden link meant to catch robots has its IP address, browser identifier and time written to the host's log, and that address is refused for one hour.
+- **Anti-scraping filter:** the host runs a small filter that reads the browser identifier to refuse known AI crawlers and some automated tools, and may refuse for a while an address that sends too many requests. The filter itself keeps no record of you.
 
 ## Scope
 

@@ -18,7 +18,7 @@ El ordenador emulado **no tiene conexión de red**: el emulador se arranca sin n
 
 ## Qué descarga la página
 
-La portada y la página de profes no descargan el emulador. Un enlace de clase solo lleva en su dirección los números de los retos (`?set=1,4`), que el alojamiento ve como cualquier otra dirección pedida. Cuando arranca el dojo, la página descarga el emulador, la BIOS y la imagen Linux (unos 11,5 MB en total) **de este mismo sitio**; la política de seguridad que publica el sitio (su archivo `_headers`, que aplica el alojamiento) no permite ningún otro origen. En una pantalla estrecha (menos de 900 px de ancho) muestra «Mejor en ordenador» y no descarga nada de eso salvo que pulses «Empezar igualmente».
+La portada y la página de profes no descargan el emulador. Un enlace de clase solo lleva en su dirección los números de los retos (`?set=1,4`), que el alojamiento ve como cualquier otra dirección pedida. Cuando arranca el dojo, la página descarga el emulador, la BIOS y la imagen Linux (unos 11,5 MB en total) **de este mismo sitio**; la política de seguridad que el alojamiento envía con las páginas no permite ningún otro origen. En una pantalla estrecha (menos de 900 px de ancho) muestra «Mejor en ordenador» y no descarga nada de eso salvo que pulses «Empezar igualmente».
 
 ## Tu progreso se queda en este navegador
 
@@ -32,7 +32,7 @@ Ni cookies, ni analítica, ni seguimiento, ni scripts de terceros. Las fuentes l
 
 **El alojamiento aún no está decidido.** Quien aloje el sitio puede conservar registros de acceso estándar (por ejemplo, la dirección IP, los archivos pedidos y el navegador). Esos registros pueden mostrar que alguien descargó la imagen Linux, pero nunca lo que escribió en ella. Esta sección se completará cuando se elija el proveedor.
 
-- **Filtro contra copias automáticas:** el alojamiento ejecuta un filtro pequeño que rechaza los rastreadores de IA conocidos y algunas herramientas automáticas. Si un programa sigue un enlace oculto puesto para detectar robots, su dirección IP, su identificador de navegador y la hora quedan en el registro del alojamiento, y esa dirección se rechaza durante una hora.
+- **Filtro contra copias automáticas:** el alojamiento ejecuta un filtro pequeño que lee el identificador del navegador para rechazar los rastreadores de IA conocidos y algunas herramientas automáticas, y puede rechazar durante un rato una dirección que haga demasiadas peticiones. El filtro en sí no guarda ningún registro tuyo.
 
 ## Alcance
 

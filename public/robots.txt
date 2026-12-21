@@ -1,4 +1,4 @@
-# AI crawlers: nothing here is for training or answer engines. Enforced by functions/_middleware.js.
+# AI crawlers: nothing here is for training or answer engines. Enforced by deploy/viewer-request.js.
 User-agent: GPTBot
 Disallow: /
 
@@ -64,4 +64,4 @@ Disallow: /
 
 User-agent: *
 Allow: /
-Disallow: /api/internal-data-map
+Disallow: /internal-data-map
