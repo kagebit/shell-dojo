@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Legal.astro
 title: Términos y licencia
-description: El código de shell-dojo es MIT, los textos de los retos son CC BY 4.0 y la imagen Linux mantiene sus propias licencias. Borrador pendiente de revisión.
+description: El código de shell-dojo es MIT, los textos de los retos son CC BY 4.0 y la imagen Linux mantiene sus propias licencias.
 lang: es
 page: terms
 ---

@@ -1,12 +1,12 @@
 ---
 layout: ../layouts/Legal.astro
 title: Privacy
-description: shell-dojo runs a Linux virtual machine in your browser with no network, and keeps your progress in this browser only. Draft pending review.
+description: shell-dojo runs a Linux virtual machine in your browser with no network, and keeps your progress in this browser only.
 lang: en
 page: privacy
 ---
 
-Contact details for the person or organisation responsible will be added before publication.
+**Controller & privacy contact:** kagebit · `privacy@kagebit.qzz.io` (for security reports, use [GitHub Security Advisories](https://github.com/kagebit/shell-dojo/security/advisories/new)).
 
 ## Everything runs in your browser
 
@@ -30,7 +30,7 @@ No cookies, no analytics, no tracking, no third-party scripts. The fonts are ser
 
 ## Hosting
 
-**Hosting is not decided yet.** Whoever hosts the site may keep standard access logs (for example IP address, requested files and browser). Those logs can show that a visitor downloaded the Linux image, but never what was typed in it. This section will be completed when the host is chosen.
+This static site is hosted on **Cloudflare Pages** (Cloudflare, Inc.). Cloudflare processes standard connection metadata (IP address, requested files, user agent and TLS metadata) to deliver the site, mitigate DDoS/automated scraping and apply edge security headers under Cloudflare's privacy policy. Those logs can show that a visitor downloaded the Linux image, never what was typed in it.
 
 - **Anti-scraping filter:** the host runs a small filter that reads the browser identifier to refuse known AI crawlers and some automated tools, and may refuse for a while an address that sends too many requests. The filter itself keeps no record of you.
 
