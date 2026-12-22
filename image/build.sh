@@ -12,6 +12,9 @@ BR_URL="https://buildroot.org/downloads/buildroot-${BR_VERSION}.tar.xz"
 # Buildroot refuses a PATH with spaces; WSL appends the Windows PATH, so keep only Linux dirs.
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
+# The kernel banner records who built it: fixed names, so no personal user@host ships in the image.
+export KBUILD_BUILD_USER=shell-dojo KBUILD_BUILD_HOST=shell-dojo
+
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="${SHELLDOJO_WORK:-$HOME/.cache/shell-dojo-image}"   # outside the repo: GBs of build output
 OUT="$HERE/out"

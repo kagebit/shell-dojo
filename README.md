@@ -10,7 +10,7 @@
 
 ## What it is
 
-- A real 32-bit Linux (kernel 7.1 + BusyBox, ~9 MB (8.5 MiB)) running in your browser with [v86](https://github.com/copy/v86). It boots in a few seconds and has no network.
+- A real 32-bit Linux (kernel 7.1 + BusyBox, ~9 MB (8.4 MiB)) running in your browser with [v86](https://github.com/copy/v86). It boots in a few seconds and has no network.
 - Challenges in English and Spanish. Each one has a story, a goal, a flag to find and three hints that go from a nudge to the answer.
 - Inside the terminal: `hint` / `pista` for the next hint, `explain <command>` / `explica <command>` to break a command down, `flag DOJO{...}` to submit.
 - Progress stays in your browser (localStorage) and can be exported as JSON.
