@@ -20,7 +20,7 @@ Esta página resume `THIRD_PARTY_NOTICES.md` del repositorio, que, junto con los
 - [BusyBox](https://busybox.net) 1.38.0 (GPL-2.0-only; sus partes de bzip2, con la licencia de bzip2 1.0.6): la shell y las herramientas.
 - [musl](https://musl.libc.org) 1.2.6 (MIT): la biblioteca C.
 - Esqueleto y scripts de arranque de [Buildroot](https://buildroot.org) 2026.08.2 (GPL-2.0-or-later); Buildroot también construye la imagen.
-- [SeaBIOS](https://www.seabios.org) rel-1.16.2 y SeaVGABIOS (LGPL-3.0): la BIOS con la que arranca el emulador.
+- [SeaBIOS](https://www.seabios.org) rel-1.16.2 y SeaVGABIOS (LGPL-3.0-only): la BIOS con la que arranca el emulador.
 
 La web se construye con Astro (MIT) y lee los archivos de los retos con [yaml](https://github.com/eemeli/yaml) (ISC); ninguno de los dos se sirve.
 

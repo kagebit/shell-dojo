@@ -38,4 +38,27 @@ describe('edge functions', () => {
     expect(h['content-security-policy'].value).toBe(csp);
     expect(respond('/_astro/x.js')['cache-control'].value).toContain('immutable');
   });
+  test('cloudflare pages middleware mirrors edge filtering, /v86/ assets, and decoy trap', async () => {
+    const { onRequest } = await import('../functions/_middleware.js');
+    const call = (path: string, ua: string | null) => {
+      const headers: Record<string, string> = ua === null ? {} : { 'user-agent': ua };
+      return onRequest({
+        request: new Request(`https://dojo.kagebit.qzz.io${path}`, { headers }),
+        next: async () => new Response('ok', { status: 200 }),
+      });
+    };
+    expect((await call('/', browser)).status).toBe(200);
+    expect((await call('/v86/bzImage', 'curl/8.14.1')).status).toBe(200);
+    expect((await call('/robots.txt', 'CCBot/2.0')).status).toBe(200);
+    expect((await call('/', null)).status).toBe(403);
+    expect((await call('/es/', 'GPTBot/1.2')).status).toBe(403);
+    expect((await call('/', 'curl/8.14.1')).status).toBe(403);
+    const trap = await call('/internal-data-map', browser);
+    expect(trap.status).toBe(200);
+    expect((await trap.json()).data.nodes).toHaveLength(8);
+  });
+  test('public/_headers unsets Cache-Control before setting immutable on /_astro/*', () => {
+    const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
+    expect(headers).toMatch(/\/_astro\/\*\r?\n\s+! Cache-Control\r?\n\s+Cache-Control: public, max-age=31536000, immutable/);
+  });
 });

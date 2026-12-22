@@ -14,7 +14,7 @@
 | Linux | 7.1.13 | GPL-2.0-only con Linux-syscall-note | `bzImage` | Sí |
 | BusyBox | 1.38.0 | GPL-2.0-only; partes bzip2 bajo bzip2-1.0.6 | initramfs | Sí |
 | Esqueleto y scripts de arranque de Buildroot | 2026.08.2 | GPL-2.0-or-later | initramfs | Sí (van en el tarball de Buildroot) |
-| SeaBIOS y SeaVGABIOS (`seabios.bin`, `vgabios.bin`) | rel-1.16.2 | LGPL-3.0 | ficheros aparte que carga v86 | Sí |
+| SeaBIOS y SeaVGABIOS (`seabios.bin`, `vgabios.bin`) | rel-1.16.2 | LGPL-3.0-only | ficheros aparte que carga v86 | Sí |
 | musl | 1.2.6 | MIT | initramfs y enlazada en los binarios | No; solo el aviso (la fuente va igual) |
 | `dojod`, `dojo-cmd`, `inittab` (nuestros) | | MIT | initramfs | No |
 
@@ -69,7 +69,7 @@ Texto propuesto (sustituir `URL` al publicar):
 
 1. **Alojamiento:** hacer público el repo (o usar otro sitio) a la vez que la web.
 2. **Revisión final** antes de dar esto por cerrado.
-3. SeaBIOS: sin aclarar si es LGPL-3.0 `only` u `or-later` (no cambia lo que se entrega).
+3. ~~SeaBIOS: sin aclarar si es LGPL-3.0 `only` u `or-later`~~ — **Verificado el 2026-12-23** en `rel-1.16.2` (`COPYING.LESSER` + cabecera `src/post.c`: *GNU LGPLv3* sin cláusula *or any later version*) → **`LGPL-3.0-only`**.
 4. La receta de `REBUILD.md` no se ha ejecutado de principio a fin desde el paquete.
 
 ## 6. Orden al publicar

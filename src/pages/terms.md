@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/Legal.astro
 title: Terms and license
-description: shell-dojo's code is MIT, its challenge texts are CC BY 4.0, and the Linux image keeps its own licences. Draft pending review.
+description: shell-dojo's code is MIT, its challenge texts are CC BY 4.0, and the Linux image keeps its own licences.
 lang: en
 page: terms
 ---
