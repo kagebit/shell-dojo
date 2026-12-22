@@ -10,7 +10,7 @@
 
 ## Qué es
 
-- Un Linux de 32 bits de verdad (kernel 7.1 + BusyBox, ~9 MB (8,5 MiB)) que corre en tu navegador con [v86](https://github.com/copy/v86). Arranca en unos segundos y no tiene red.
+- Un Linux de 32 bits de verdad (kernel 7.1 + BusyBox, ~9 MB (8,4 MiB)) que corre en tu navegador con [v86](https://github.com/copy/v86). Arranca en unos segundos y no tiene red.
 - Retos en español e inglés. Cada uno tiene una historia, un objetivo, una flag que encontrar y tres pistas que van de un empujón a la respuesta.
 - Dentro de la terminal: `pista` / `hint` para la siguiente pista, `explica <comando>` / `explain <comando>` para desmontar un comando y `flag DOJO{...}` para enviar la flag.
 - El progreso se queda en tu navegador (localStorage) y se puede exportar en JSON.
