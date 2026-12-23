@@ -2,7 +2,7 @@
 
 Primary target: **Cloudflare Pages (Free plan)** via direct upload (`bzImage` is 8.5 MiB, well under Cloudflare Pages' 25 MiB per-file limit):
 ```sh
-SITE_URL=https://dojo.kagebit.qzz.io npm run build && wrangler pages deploy dist --project-name shell-dojo
+SITE_URL=https://dojo.kagebit.qzz.io npm run build && wrangler pages deploy dist --project-name kagebit-dojo --branch main
 ```
 Optional S3/CloudFront Functions (`viewer-request.js`, `viewer-response.js`) are also included and tested in `test/deploy.test.ts`.
 
