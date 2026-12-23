@@ -1,11 +1,11 @@
 # Cumplimiento GPL/LGPL de la imagen invitada (borrador)
 
-**Estado: preparado en local, sin publicar.** Borrador técnico (2026-12-22), no es asesoramiento legal.
+- **Estado: verificado en local, listo para publicar Release `image-b94a03ac`.** Revisión técnica (2026-12-23), no es asesoramiento legal.
 
-- Imagen: `bzImage` de 8.860.160 bytes, SHA-256 `b94a03acc8d57843dffc6fc67196644a6b012613dde92277883c39b554eb147d` (la de `image/bzImage.sha256` en esta rama).
+- Imagen: `bzImage` de 8.860.160 bytes, SHA-256 `b94a03acc8d57843dffc6fc67196644a6b012613dde92277883c39b554eb147d` (instalada en `image/out/bzImage` y sincronizada en `public/v86/`).
 - Sustituye a `5bb82f7e…` (compilada en otra máquina). Se reconstruyó desde cero en Debian 13 (WSL2) para quitar `libgcc_s` y `libatomic`, quitar usuario@equipo del banner del kernel y conservar los `.config`.
-- Probada: arranca (`npm run v86` y `boot-check`), 254 pruebas de vitest y 47 de Playwright en verde.
-- `image/out/` lo ignora git y sigue teniendo la imagen anterior. **Al fusionar esta rama** hay que copiar ahí la nueva desde `~/kagebit/_release/shell-dojo-image-b94a03ac/image/bzImage`; hasta entonces `main` sigue cuadrando con la antigua.
+- Probada: arranca (`npm run v86` y `boot-check`), 260 pruebas de vitest y 47 de Playwright en verde.
+- **Auditoría de `manifest.csv` y `SHA256SUMS` (2026-12-23):** los 17 ficheros listados en `fuentes/SHA256SUMS` pasan `sha256sum -c` (OK). Las 5 filas de destino de `manifest.csv` son: `linux 7.1.13` (GPL-2.0, fuente + `.config` incluidos), `linux-headers 7.1.13` (cubierto por `linux-7.1.13.tar.xz`), `busybox 1.38.0` (GPL-2.0 / bzip2-1.0.6, fuente + parches + `.config` incluidos), `musl 1.2.6` (MIT, fuente + parches incluidos) y `gcc-final 15.3.0` (`GPL-3.0-with-GCC-exception`, sin runtime en la imagen). Buildroot `2026.08.2` cubre los esqueletos `skeleton-init-*` y `musl-compat-headers`; SeaBIOS `rel-1.16.2` (`LGPL-3.0-only`) lleva tarball, `.config` y script.
 
 ## 1. Qué distribuimos
 
@@ -65,16 +65,17 @@ Texto propuesto (sustituir `URL` al publicar):
 
 > **Source code.** The Linux image and the BIOS include free software under the GPL and LGPL. Each component remains copyright of its authors and comes with no warranty, as set out in its licence. The source code corresponding to image `b94a03ac` (packages, patches, configuration and build scripts) can be downloaded at no charge from: URL
 
-## 5. Pendiente del propietario
+## 5. Pendiente antes de publicar
 
 1. **Alojamiento:** hacer público el repo (o usar otro sitio) a la vez que la web.
-2. **Revisión final** antes de dar esto por cerrado.
+2. **Revisión final del propietario** antes de subir la Release y hacer público el repo.
 3. ~~SeaBIOS: sin aclarar si es LGPL-3.0 `only` u `or-later`~~ — **Verificado el 2026-12-23** en `rel-1.16.2` (`COPYING.LESSER` + cabecera `src/post.c`: *GNU LGPLv3* sin cláusula *or any later version*) → **`LGPL-3.0-only`**.
-4. La receta de `REBUILD.md` no se ha ejecutado de principio a fin desde el paquete.
+4. ~~Revisar `manifest.csv` y `SHA256SUMS`~~ — **Verificado el 2026-12-23**: 17/17 ficheros OK en `SHA256SUMS`; las 5 filas de `manifest.csv` concuerdan con el paquete `fuentes/` (171 MiB totales, mayor archivo `151,1 MiB` < límite de 2 GiB de GitHub Releases).
+5. La receta de `REBUILD.md` no se ha ejecutado de principio a fin desde el paquete.
 
 ## 6. Orden al publicar
 
-1. Fusionar esta rama y copiar la imagen nueva a `image/out/`.
-2. Crear la Release con los ficheros de `fuentes/` y comprobar la descarga sin sesión iniciada.
-3. Cambiar textos y enlaces (§4) y publicar la web a la vez.
-4. Mantener la Release mientras se sirva la imagen. Cada imagen nueva lleva su propio paquete.
+1. [x] Fusionar `docs/gpl`, copiar `bzImage` (`b94a03ac`) a `image/out/` y sincronizar `public/v86/`.
+2. [ ] Crear la Release `image-b94a03ac` con los ficheros de `fuentes/` y comprobar la descarga sin sesión iniciada.
+3. [ ] Cambiar textos y enlaces (§4) y publicar la web en `dojo.kagebit.qzz.io` a la vez.
+4. [ ] Mantener la Release mientras se sirva la imagen. Cada imagen nueva lleva su propio paquete.

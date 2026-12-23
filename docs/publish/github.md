@@ -1,10 +1,13 @@
-# shell-dojo: propuesta para GitHub (BORRADOR, sin aplicar)
+# shell-dojo: configuración para GitHub (lista para aplicar al publicar)
 
-## Description (200/350)
-Learn Linux by doing: 15 challenges in a real 32-bit Linux running in your browser with v86, with hints from Kage. English and Spanish. No accounts, nothing to install, progress stays in your browser.
+## Homepage
+`https://dojo.kagebit.qzz.io`
+
+## Description (215/350)
+Learn Linux by doing: 20 challenges in a real 32-bit Linux running in your browser with v86, with Teacher Mode and hints from Kage. English and Spanish. No accounts, nothing to install, progress stays in your browser.
 
 ## Topics
 `linux` `learning` `education` `terminal` `shell` `v86` `webassembly` `xtermjs` `buildroot` `busybox` `astro` `ctf` `i18n`
 
 ## Nota (ES)
-No publicar el repo ni la web antes de cerrar los pasos GPL (fuentes correspondientes). «webassembly» se basa en que v86 lo usa: confirmar o quitar.
+Publicar el repo y la web simultáneamente con la Release `image-b94a03ac` que aloja las fuentes GPL/LGPL (`_release/shell-dojo-image-b94a03ac/fuentes/`).
