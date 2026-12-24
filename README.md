@@ -6,7 +6,9 @@
 
 **Status:** v1.0 in preparation (20 challenges, 4 levels, teacher mode). Last tagged release: v0.3.0. Not publicly deployed.
 
-![The challenge screen: the statement and Kage on the left, a real Linux terminal on the right](docs/media/challenge.png)
+[![Video: Kage jumps across the tatami to challenge 9, a command is typed in the terminal and the flag is accepted](docs/media/demo-en.webp)](docs/media/demo-en.mp4)
+
+<sub>12 s. Click it to open the video with sound.</sub>
 
 ## What it is
 
@@ -17,6 +19,8 @@
 - Desktop-first: on a phone you can read the challenge, and the page tells you why the terminal wants a keyboard.
 
 There are 20 challenges: levels 1–2 (files, hidden files, finding things, grep, permissions, pipes, compressed files, names that look like options, columns with cut, and tr), level 3 (processes, cron, signals and ports) and level 4 (logs, finding an intruder, traffic and connections), all inside the guest, whose only network is 127.0.0.1. A front page (`/`) shows the four belts with your progress, the dojo is at `/dojo/` (old `/#challenge` links are forwarded) and teachers build a class link at `/teachers/` (`?set=1,4,16`, no accounts). The challenge numbers on the front page come from `challenges/`, with `challenges/plan.json` saying how many each level is meant to have; a test fails if the page disagrees.
+
+![shell-dojo landing page: the tatami with one mat per challenge and a command line at the bottom](docs/media/readme-hero.png)
 
 ## Run it locally
 
