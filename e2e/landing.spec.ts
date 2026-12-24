@@ -28,7 +28,7 @@ for (const [lang, path] of [['en', '/'], ['es', '/es/']] as const) {
       await page.setViewportSize(viewport);
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
-      await expect(page.locator('.term .lead')).toContainText(`${challenges.length} `);
+      await expect(page.locator('.hall .lead')).toContainText(`${challenges.length} `);
       await expect(page.locator('.level a[data-id]')).toHaveCount(challenges.length);
       expect(await page.locator('.belt-bar .count').allInnerTexts()).toEqual(perLevel.map((n) => (lang === 'en' ? `0 of ${n} solved` : `0 de ${n} superados`)));
       // every FAQ answer open, so axe reads them too
@@ -69,7 +69,7 @@ for (const [lang, path] of [['en', '/'], ['es', '/es/']] as const) {
     await expect(page).toHaveURL(new RegExp(`${path}dojo/#${challenges[0].id}$`));
   });
 
-  test(`${path}: the hero preview answers hints, says what needs the real Linux and treats input as text`, async ({ page }) => {
+  test(`${path}: the prompt answers hints, says what needs the real Linux and treats input as text`, async ({ page }) => {
     await page.goto(path);
     const cmd = page.locator('#cmd');
     const log = page.locator('#log');
@@ -77,7 +77,7 @@ for (const [lang, path] of [['en', '/'], ['es', '/es/']] as const) {
       await cmd.fill(line);
       await cmd.press('Enter');
     }
-    await expect(log).toContainText(`[Kage] ${challenges[0].hints[1][lang]}`);
+    await expect(log).toContainText(`[Kage] ${challenges[0].hints[0][lang]}`);
     await expect(log).toContainText(lang === 'es' ? 'necesita el Linux de verdad' : 'needs the real Linux');
     await expect(log).toContainText('<img src=x onerror=alert(1)>');
     await expect(log.locator('img')).toHaveCount(0);
@@ -86,6 +86,38 @@ for (const [lang, path] of [['en', '/'], ['es', '/es/']] as const) {
     await cmd.fill('clear');
     await cmd.press('Enter');
     await expect(log.locator('p')).toHaveCount(0);
+  });
+
+  test(`${path}: cd walks Kage to a mat and the reader over the page; whatever is pressed writes its command`, async ({ page }) => {
+    await page.goto(path);
+    const cmd = page.locator('#cmd');
+    const type = async (line: string) => { await cmd.fill(line); await cmd.press('Enter'); };
+    const nine = challenges[8];
+    await page.locator('[data-mat="09"]').click();
+    await expect(page.locator('#log')).toContainText('cd ~/tatami/09');
+    await expect(page.locator('#scroll-title')).toHaveText(nine.title[lang]);
+    await expect(page.locator('#start')).toHaveAttribute('href', new RegExp(`dojo/#${nine.id}$`));
+    await expect(page.locator('[data-mat][aria-current]')).toHaveText('09');
+    await expect(page.locator('#ps')).toHaveText('dojo@dojo:~/tatami/09$');
+    await type('cd ../2'); // the paths people really type
+    await expect(page.locator('#scroll-title')).toHaveText(challenges[1].title[lang]);
+    await type('cd ~/nowhere');
+    await expect(page.locator('#log')).toContainText("can't cd to ~/nowhere");
+    await type(lang === 'es' ? 'cd ~/niveles' : 'cd ~/levels');
+    await expect(page).toHaveURL(/#levels$/);
+    await expect(page.locator('#levels-title')).toBeInViewport();
+    // from the keyboard a mat runs at once, without the typing
+    await page.locator('[data-mat="03"]').focus();
+    await page.keyboard.press('Enter');
+    expect(await page.locator('#scroll-title').textContent()).toBe(challenges[2].title[lang]);
+  });
+
+  test(`${path}: without motion nothing is animated`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path);
+    await page.locator('[data-mat="05"]').click();
+    await expect(page.locator('#scroll-title')).toHaveText(challenges[4].title[lang]);
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   });
 
   test(`${path}: every internal link resolves`, async ({ page, request }) => {

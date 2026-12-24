@@ -1,6 +1,6 @@
 ---
-// Front page: direction A "tatami" (the page is a terminal on ink) with the belt bar of direction B as the
-// progress indicator. Every challenge number and "planned" label comes from challenges/ (test/landing.test.ts).
+// Front page: a floor of tatami, one mat per challenge, and one prompt for the whole page. Whatever is pressed
+// (a mat, a menu link) writes the command that does it: the page teaches cd by being walked. Every challenge number and "planned" label comes from challenges/ (test/landing.test.ts).
 import BrandHead from './BrandHead.astro';
 import Logo from './Logo.astro';
 import '../styles/tokens.css';
@@ -28,6 +28,11 @@ const planned = levels.reduce((sum, l) => sum + l.slots.length, 0);
 const first = challenges[0];
 const dojo = dojoPath(lang);
 const other: Lang = lang === 'en' ? 'es' : 'en';
+// Two mats make a block; blocks alternate direction, as in a real tatami floor.
+const mats = levels.flatMap((l) => l.slots.map((s) => ({ ...s, level: l.level })));
+const blocks = Array.from({ length: Math.ceil(mats.length / 2) }, (_, i) => mats.slice(i * 2, i * 2 + 2));
+const scrolls = Object.fromEntries(challenges.map((c) => [c.id.slice(0, 2), { id: c.id, title: c.title[lang], story: c.story[lang], hints: c.hints.map((h) => h[lang]) }]));
+const cd = (dir: keyof typeof t.dirs) => `cd ~/${t.dirs[dir]}`;
 const two = (n: number) => String(n).padStart(2, '0');
 // The teachers' example: the first and the last of level 1 and the first of the last level.
 const example = [...new Set([challenges[0], challenges.filter((c) => c.level === challenges[0].level).at(-1)!, challenges.find((c) => c.level === challenges.at(-1)!.level)!])];
@@ -35,7 +40,7 @@ const exampleUrl = dojo + setQuery(example.map((c) => c.id));
 const [totalMark, totalText] = t.totalSolved('0', total);
 ---
 <!doctype html>
-<html lang={lang} data-theme="tatami">
+<html lang={lang} data-theme="floor">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -50,88 +55,98 @@ const [totalMark, totalText] = t.totalSolved('0', total);
     <header>
       <nav class="wrap top" aria-label="shell-dojo">
         <a class="brand" href={homePath(lang)}><Logo label="kagebit" /><Logo kind="symbol" label="kagebit" /><span class="product">shell-dojo</span></a>
-        <a href="#levels">{t.navLevels}</a>
-        <a href="#teachers">{t.navTeachers}</a>
+        <a class="nav" href="#levels" data-cmd={cd('levels')}>{t.navLevels}</a>
+        <a class="nav" href="#teachers" data-cmd={cd('teachers')}>{t.navTeachers}</a>
         <a href={homePath(other)} lang={other} hreflang={other}>{ui[lang].langSwitch}</a>
       </nav>
     </header>
 
     <main id="main">
-      <div class="wrap">
-        <section class="term" aria-labelledby="hero-title">
-          <svg class="kage" id="kage" viewBox="0 0 512 512" role="img" aria-label="Kage"><use href="#kage-neutral" /></svg>
-          <p class="bar" data-total={total}>{t.window(total)}</p>
-          <div class="body">
-            <p class="cmdline"><span class="ps">dojo@dojo:~$</span> {t.welcome}</p>
-            <h1 id="hero-title">{t.h1a} <em>{t.h1b}</em></h1>
+      <section class="hall" id="hall" aria-labelledby="hero-title">
+        <div class="hall-text">
+          <div>
+            <h1 id="hero-title">{t.h1a} <span>{t.h1b}</span></h1>
             <p class="lead" data-total={total}>{t.lead(total)}</p>
-            <div class="row"><a class="cta" id="start" href={`${dojo}#${first.id}`}>{t.start}</a><span class="aside">{t.free}</span></div>
-            <p class="cmdline"><span class="ps">dojo@dojo:~$</span> {t.hint}</p>
-            <p class="say">[Kage] {first.hints[0][lang]}</p>
-            <div id="log" aria-live="polite"></div>
-            <form class="cmdline try" id="try" hidden>
-              <label for="cmd" class="ps">dojo@dojo:~$<span class="sr"> {t.tryLabel}</span></label>
-              <input id="cmd" name="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="80" placeholder={t.tryPlaceholder} />
-            </form>
-            <p class="aside note">{t.preview}</p>
           </div>
-        </section>
+          <div class="scroll" id="scroll">
+            <p class="path"><span id="scroll-path">~/tatami/{two(1)}</span> · <span id="scroll-where">{t.where(1, total)}</span></p>
+            <h2 id="scroll-title">{first.title[lang]}</h2>
+            <p id="scroll-story">{first.story[lang]}</p>
+            <div class="row"><a class="cta" id="start" href={`${dojo}#${first.id}`}>{t.start(1)}</a><span class="aside">{t.free}</span></div>
+          </div>
+        </div>
+        <div class="room">
+          <div class="floor" role="group" aria-label={t.floor}>
+            {blocks.map((block) => (
+              <div class="block">
+                {block.map((m) => m.challenge ? (
+                  <button type="button" class="mat" data-level={m.level} data-mat={two(m.number)} data-cmd={`cd ~/tatami/${two(m.number)}`} aria-label={`${two(m.number)} ${m.challenge.title[lang]}`} aria-current={m.number === 1 ? 'true' : undefined}><span aria-hidden="true">{two(m.number)}</span></button>
+                ) : <span class="mat planned" data-level={m.level}><span>{two(m.number)}</span></span>)}
+              </div>
+            ))}
+          </div>
+          <svg class="kage" id="kage" viewBox="0 0 512 512" aria-hidden="true"><use href="#kage-neutral" /></svg>
+        </div>
+      </section>
+
+      <div class="dock" id="dock" hidden>
+        <div class="wrap">
+          <div id="log" role="log" aria-label={t.log} tabindex="0"><p class="aside" id="preview">{t.preview}</p></div>
+          <div class="line">
+          <form class="cmdline try" id="try">
+            <label for="cmd" class="ps"><span id="ps">dojo@dojo:~$</span><span class="sr"> {t.tryLabel}</span></label>
+            <input id="cmd" name="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="80" placeholder={t.tryPlaceholder} aria-describedby="preview" />
+          </form>
+          <div class="keys">
+            {['ls', 'cd ~/tatami/02', t.hint, cd('levels')].map((c) => <button type="button" data-cmd={c}>{c}</button>)}
+          </div>
+          </div>
+        </div>
       </div>
 
-      <section class="belts" aria-labelledby="belts-title">
+      <section class="say-big" id="how" aria-labelledby="how-title">
         <div class="wrap">
-          <div class="belts-head">
-            <h2 id="belts-title">{t.beltsTitle}</h2>
-            <p data-total={total}><b id="solved-total">{totalMark}</b> {totalText}</p>
-            <a id="resume" href={dojo} hidden>{t.resume}</a>
-          </div>
-          <ol class="belt-bar">
-            {levels.map((l) => {
-              const [mark, text] = t.solvedOf('0', l.solvable);
-              return (
-                <li data-level={l.level} style={`flex-grow:${l.slots.length}`}>
-                  <a href={`#level-${l.level}`}>
-                    <span class="numeral" aria-hidden="true">{l.level}</span>
-                    <span class="name">{t.belts[l.level - 1]}</span>
-                    <span class="count"><b data-solved={l.level}>{mark}</b> {text}</span>
-                    <span class="notches" aria-hidden="true">{l.slots.map((s) => <i data-id={s.challenge?.id} class={s.challenge ? undefined : 'planned'} />)}</span>
-                  </a>
-                </li>
-              );
-            })}
+          <h2 class="big">{t.big1} <span>{t.big2}</span></h2>
+          <h2 id="how-title" class="sr">{t.howTitle}</h2>
+          <ol class="steps">
+            {t.how.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
           </ol>
         </div>
       </section>
 
+      <section class="belts" id="levels" aria-labelledby="levels-title">
+        <div class="wrap belts-head">
+          <h2 id="levels-title" class="big" data-total={total} data-planned={planned}>{planned > total ? t.levelsPlanned(total, planned) : t.levelsTitle(total, levels.length)}</h2>
+          <p data-total={total}><b id="solved-total">{totalMark}</b> {totalText}</p>
+          <a id="resume" href={dojo} hidden>{t.resume}</a>
+        </div>
+        <ol class="belt-bar">
+          {levels.map((l) => {
+            const [mark, text] = t.solvedOf('0', l.solvable);
+            return (
+              <li data-level={l.level} id={`level-${l.level}`}>
+                <div class="belt">
+                  <h3>{t.belts[l.level - 1]}</h3>
+                  <span class="count"><b data-solved={l.level}>{mark}</b> {text}</span>
+                  <span class="notches" aria-hidden="true">{l.slots.map((s) => <i data-id={s.challenge?.id} class={s.challenge ? undefined : 'planned'} />)}</span>
+                </div>
+                <div class="wrap level">
+                  <p class="topic">{t.topics[l.level - 1]}</p>
+                  <ol>
+                    {l.slots.map((s) => s.challenge ? (
+                      <li><a href={`${dojo}#${s.challenge.id}`} data-id={s.challenge.id}><span class="num">{two(s.number)}</span><span>{s.challenge.title[lang]}<span class="done" hidden> ✓<span class="sr"> {t.done}</span></span></span></a></li>
+                    ) : (
+                      <li class="planned"><span class="num">{two(s.number)}</span><span>{t.planned}</span></li>
+                    ))}
+                  </ol>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
       <div class="wrap">
-        <section><h2 class="big">{t.big1} <span>{t.big2}</span></h2></section>
-
-        <section aria-labelledby="how-title">
-          <h2 id="how-title" class="cmd">$ man dojo <span class="sr">{t.howTitle}</span></h2>
-          <ol class="steps">
-            {t.how.map(([title, text], i) => <li><span class="num" aria-hidden="true">{two(i + 1)}</span><h3>{title}</h3><p>{text}</p></li>)}
-          </ol>
-        </section>
-
-        <section id="levels" aria-labelledby="levels-title">
-          <h2 id="levels-title" class="cmd" data-total={total} data-planned={planned}><span aria-hidden="true">{t.levelsCmd} </span>{planned > total ? t.levelsPlanned(total, planned) : t.levelsTitle(total, levels.length)}</h2>
-          <div class="levels">
-            {levels.map((l) => (
-              <div class="level" id={`level-${l.level}`}>
-                <h3><span class="swatch" data-level={l.level} aria-hidden="true"></span>{ui[lang].level(l.level)}</h3>
-                <p class="topic">{t.topics[l.level - 1]}</p>
-                <ol>
-                  {l.slots.map((s) => s.challenge ? (
-                    <li><a href={`${dojo}#${s.challenge.id}`} data-id={s.challenge.id}><span class="num">{two(s.number)}</span><span>{s.challenge.title[lang]}<span class="done" hidden> ✓<span class="sr"> {t.done}</span></span></span></a></li>
-                  ) : (
-                    <li class="planned"><span class="num">{two(s.number)}</span><span>{t.planned}</span></li>
-                  ))}
-                </ol>
-              </div>
-            ))}
-          </div>
-        </section>
-
         <section id="teachers" aria-labelledby="teachers-title">
           <div class="teachbox">
             <div>
@@ -148,7 +163,7 @@ const [totalMark, totalText] = t.totalSolved('0', total);
           </div>
         </section>
 
-        <section class="faq" aria-labelledby="faq-title">
+        <section class="faq" id="faq" aria-labelledby="faq-title">
           <h2 id="faq-title">{t.faqTitle}</h2>
           <div>
             {t.faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
@@ -160,7 +175,7 @@ const [totalMark, totalText] = t.totalSolved('0', total);
 
     <SiteFoot lang={lang} />
 
-    <script type="application/json" id="landing-data" set:html={JSON.stringify({ lang, dojo, hints: first.hints.slice(1).map((h) => h[lang]) }).replace(/</g, '\\u003c')} />
+    <script type="application/json" id="landing-data" set:html={JSON.stringify({ lang, dojo, total, scrolls }).replace(/</g, '\\u003c')} />
     <script>
       import { start } from '../scripts/landing';
       start();
