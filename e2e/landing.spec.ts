@@ -128,3 +128,10 @@ for (const [lang, path] of [['en', '/'], ['es', '/es/']] as const) {
     for (const href of new Set(hrefs.map((h) => h.split(/[#?]/)[0]))) expect((await request.get(href)).status(), href).toBe(200);
   });
 }
+
+test('on a short window, Kage never ends up under the prompt', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  await page.goto('/');
+  for (const key of ['09', '17']) { await page.fill('#cmd', `cd ~/tatami/${key}`); await page.press('#cmd', 'Enter'); }
+  await expect.poll(() => page.evaluate(() => document.querySelector('[data-mat="17"]')!.getBoundingClientRect().bottom <= document.getElementById('dock')!.getBoundingClientRect().top)).toBe(true);
+});

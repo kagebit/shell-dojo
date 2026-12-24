@@ -59,6 +59,7 @@ h1 span { display: block; }
 .dock :focus-visible { outline-color: var(--paper); }
 .dock .ps, .dock .aside { color: var(--kb-niebla); }
 #log { max-height: 7.6rem; overflow-y: auto; overscroll-behavior: contain; font: 400 1rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
+@media (min-width: 900px) and (max-height: 900px) { #log { max-height: 3rem; } } /* the last command and its answer: the floor needs the room */
 #log .out, #log .say { white-space: pre-wrap; max-width: 90ch; }
 #log .say { color: var(--kb-piedra-clara); }
 .try { flex: 1; min-width: 0; display: flex; align-items: center; gap: 1ch; font: 400 1rem/1.5 var(--font-mono); }

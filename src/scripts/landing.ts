@@ -90,6 +90,12 @@ export function start() {
     return `${key}  ${s.title}`;
   }
 
+  // on a short window the last rows of the floor lie under the prompt: bring the mat out from under it
+  const clearOfDock = (m: HTMLElement) => {
+    const under = m.getBoundingClientRect().bottom - $('dock').getBoundingClientRect().top;
+    if (under > 0 && matchMedia('(min-width: 900px)').matches) scrollBy({ top: under + 8, behavior: still.matches ? 'instant' : 'smooth' });
+  };
+
   /* ---------- the prompt: a few words that act on the page itself ---------- */
   const show = (id: string) => (location.hash === `#${id}` ? $(id).scrollIntoView() : (location.hash = id));
   const dirs = Object.entries(t.dirs);
@@ -97,7 +103,7 @@ export function start() {
     const to = arg.replace(/\/+$/, '').replace(/^~\/?/, '').replace(/^(\.\.\/)+/, '').replace(/^tatami\//, '');
     const i = mats.findIndex((m) => /^\d{1,2}$/.test(to) && Number(m.dataset.mat) === Number(to));
     const dir = dirs.find(([, name]) => name === to);
-    if (i >= 0) { go(`~/tatami/${mats[i]!.dataset.mat}`); line('out', walk(i)); $('scroll').scrollIntoView({ block: 'nearest' }); }
+    if (i >= 0) { go(`~/tatami/${mats[i]!.dataset.mat}`); line('out', walk(i)); $('scroll').scrollIntoView({ block: 'nearest' }); clearOfDock(mats[i]!); }
     else if (dir) { go(`~/${to}`); show(dir[0]); }
     else if (['', '..', 'tatami'].includes(to)) { go(to === 'tatami' ? '~/tatami' : '~'); show('hall'); }
     else line('out', t.noDir(arg));
