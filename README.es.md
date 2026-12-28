@@ -4,7 +4,7 @@
 
 [English](README.md)
 
-**Estado:** v1.0 en preparación (20 retos, 4 niveles, modo profesor). Última versión etiquetada: v0.3.0. En línea en [kagebit-dojo.pages.dev](https://kagebit-dojo.pages.dev/es/).
+**Estado:** v1.0 en preparación (20 retos, 4 niveles, modo profesor). Última versión etiquetada: v0.4.0. En línea en [kagebit-dojo.pages.dev](https://kagebit-dojo.pages.dev/es/).
 
 [![Vídeo: Kage salta por el tatami hasta el reto 9, se escribe un comando en la terminal y la flag se acepta](docs/media/demo-es.webp)](docs/media/demo-es.mp4)
 

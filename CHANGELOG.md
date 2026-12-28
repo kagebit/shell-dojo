@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.4.0 (2026-12-28)
+
+- The front page is now the dojo floor: twenty mats walked with `cd`, with one prompt for the whole page.
+- Published on Cloudflare Pages, with the source of the Linux image beside it.
+
 - Anti-copy layer for the production build (`deploy/README.md`): AI crawlers refused (`robots.txt` and a CloudFront function), a trap link, our own scripts obfuscated, no source maps. It raises the cost of copying; it cannot prevent it.
 - A real 404 page, so the host does not answer unknown addresses with the front page.
 - Landing page (EN/ES): the page is a terminal on ink with a small preview that answers `hint`, a belt bar that shows your progress (it only reads the stored progress), how it works, the four levels, teachers and FAQ. Challenge counts and "planned" labels come from `challenges/` and `challenges/plan.json`; `test/landing.test.ts` renders the page and fails if they disagree.

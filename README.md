@@ -4,7 +4,7 @@
 
 [Español](README.es.md)
 
-**Status:** v1.0 in preparation (20 challenges, 4 levels, teacher mode). Last tagged release: v0.3.0. Live at [kagebit-dojo.pages.dev](https://kagebit-dojo.pages.dev).
+**Status:** v1.0 in preparation (20 challenges, 4 levels, teacher mode). Last tagged release: v0.4.0. Live at [kagebit-dojo.pages.dev](https://kagebit-dojo.pages.dev).
 
 [![Video: Kage jumps across the tatami to challenge 9, a command is typed in the terminal and the flag is accepted](docs/media/demo-en.webp)](docs/media/demo-en.mp4)
 
