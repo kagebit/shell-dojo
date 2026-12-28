@@ -4,7 +4,7 @@
 
 [Español](README.es.md)
 
-**Status:** v1.0 in preparation (20 challenges, 4 levels, teacher mode). Last tagged release: v0.3.0. Not publicly deployed.
+**Status:** v1.0 in preparation (20 challenges, 4 levels, teacher mode). Last tagged release: v0.3.0. Live at [kagebit-dojo.pages.dev](https://kagebit-dojo.pages.dev).
 
 [![Video: Kage jumps across the tatami to challenge 9, a command is typed in the terminal and the flag is accepted](docs/media/demo-en.webp)](docs/media/demo-en.mp4)
 
@@ -49,7 +49,7 @@ It is a dojo, not an exam: the flags are in the page source for anyone who looks
 ## Licences
 
 - Code: [MIT](LICENSE). Challenge texts, hints and explanations: [CC BY 4.0](LICENSE-CONTENT).
-- The guest image is built from GPL-2.0 (Linux, BusyBox) and LGPL-3.0 (SeaBIOS) software. Their complete source has to be published next to the image before the site goes public (not done yet); see [docs/gpl-notes.md](docs/gpl-notes.md).
+- The guest image is built from GPL-2.0 (Linux, BusyBox) and LGPL-3.0 (SeaBIOS) software. Their complete source is published with the site, at [source/image-b94a03ac](https://kagebit-dojo.pages.dev/source/image-b94a03ac/); see [docs/gpl-notes.md](docs/gpl-notes.md).
 - v86 is BSD-2-Clause, xterm.js is MIT, the fonts are OFL-1.1.
 
 Security: [SECURITY.md](SECURITY.md).

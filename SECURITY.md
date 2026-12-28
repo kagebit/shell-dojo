@@ -1,6 +1,6 @@
 # Security
 
-shell-dojo is not published yet and has no public issue tracker. Until it is, report problems directly to the maintainer.
+Report problems privately to `kagebit.factoid863@aleeas.com`. Please don't open a public issue for a vulnerability.
 
 What matters most here:
 - any way for the page to send something out (a request, a beacon, a referrer, a third-party resource): the Linux guest has no network and the page has no `fetch`;
