@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/Legal.astro
 title: Third-party notices
-description: The emulator, the terminal, the Linux image, the BIOS and the fonts that shell-dojo serves, with their licences, and the status of the image's source code.
+description: The emulator, the terminal, the Linux image, the BIOS and the fonts that shell-dojo serves, with their licences, and where to download the image's source code.
 lang: en
 page: third-party
 ---
@@ -26,7 +26,7 @@ The site is built with Astro (MIT) and reads the challenge files with [yaml](htt
 
 ## Source code of the image
 
-The image includes GPL and LGPL software. Each component remains copyright of its authors and comes with no warranty, as set out in its licence. Its complete corresponding source code (packages, patches, configuration and build scripts) **will be published together with the image before the site opens to the public**. Until then the site is not public. How and where it will be published is still being decided.
+The image includes GPL and LGPL software. Each component remains copyright of its authors and comes with no warranty, as set out in its licence. Its complete corresponding source code (packages, patches, configuration and build scripts) can be downloaded here at no charge: [source code of image `b94a03ac`](/source/image-b94a03ac/).
 
 The licence of shell-dojo itself is in [Terms and license](/terms/).
 

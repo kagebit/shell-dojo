@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Legal.astro
 title: Avisos de terceros
-description: El emulador, la terminal, la imagen Linux, la BIOS y las fuentes que sirve shell-dojo, con sus licencias, y el estado del código fuente de la imagen.
+description: El emulador, la terminal, la imagen Linux, la BIOS y las fuentes que sirve shell-dojo, con sus licencias, y dónde descargar el código fuente de la imagen.
 lang: es
 page: third-party
 ---
@@ -26,7 +26,7 @@ La web se construye con Astro (MIT) y lee los archivos de los retos con [yaml](h
 
 ## Código fuente de la imagen
 
-La imagen incluye software GPL y LGPL. Cada componente conserva el copyright de sus autores y se ofrece sin ninguna garantía, según los términos de su licencia. Su código fuente completo correspondiente (paquetes, parches, configuración y scripts de construcción) **se publicará junto a la imagen antes de abrir la web al público**. Hasta entonces la web no es pública. Aún se está decidiendo cómo y dónde se publicará.
+La imagen incluye software GPL y LGPL. Cada componente conserva el copyright de sus autores y se ofrece sin ninguna garantía, según los términos de su licencia. Su código fuente completo correspondiente (paquetes, parches, configuración y scripts de construcción) se puede descargar aquí sin coste: [código fuente de la imagen `b94a03ac`](/source/image-b94a03ac/).
 
 La licencia del propio shell-dojo está en [Términos y licencia](/es/terminos/).
 

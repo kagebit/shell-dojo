@@ -35,7 +35,7 @@ for (const { lang, page, path } of paths) {
 }
 
 for (const home of ['/', '/es/', '/dojo/', '/es/dojo/']) {
-  test(`footer on ${home}: four columns, internal links resolve, external ones only to kagebit on GitHub`, async ({ page, request }) => {
+  test(`footer on ${home}: four columns, internal links resolve, external ones only to kagebit sites`, async ({ page, request }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(home);
     const footer = page.locator('footer.kit-foot');
@@ -44,7 +44,7 @@ for (const home of ['/', '/es/', '/dojo/', '/es/dojo/']) {
     expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
     const hrefs = await footer.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
     for (const href of hrefs) {
-      if (/^https?:/.test(href)) expect(href, href).toMatch(/^https:\/\/github\.com\/kagebit\//);
+      if (/^https?:/.test(href)) expect(href, href).toMatch(/^https:\/\/kagebit-(kage|city|os)\.pages\.dev/);
       else expect((await request.get(href.split('#')[0])).status(), href).toBe(200);
     }
   });

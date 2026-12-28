@@ -12,11 +12,10 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const es = lang === 'es';
 const home = homePath(lang);
-const repo = 'https://github.com/kagebit/shell-dojo';
 const columns: Column[] = [
   { title: 'shell-dojo', links: [[es ? 'Inicio' : 'Home', home], [es ? 'El dojo' : 'The dojo', dojoPath(lang)], [es ? 'Para profes' : 'For teachers', teachersPath(lang)], [es ? 'Licencias y código fuente' : 'Licences and source code', legalPath(lang, 'third-party')]] },
-  { title: es ? 'Código' : 'Code', links: [[es ? 'Código fuente' : 'Source code', repo], [es ? 'Licencia del código (MIT)' : 'Code license (MIT)', `${repo}/blob/main/LICENSE`], [es ? 'Licencia de los retos (CC BY 4.0)' : 'Challenge license (CC BY 4.0)', `${repo}/blob/main/LICENSE-CONTENT`], [es ? 'Cambios' : 'Changelog', `${repo}/blob/main/CHANGELOG.md`], [es ? 'Seguridad' : 'Security', `${repo}/blob/main/SECURITY.md`]] },
-  { title: 'kagebit', links: [['kage', 'https://github.com/kagebit/kage'], ['Compose City', 'https://github.com/kagebit/compose-city'], ['pulse', 'https://github.com/kagebit/pulse']] },
+  { title: es ? 'Código' : 'Code', links: [[es ? 'Código fuente de la imagen Linux' : 'Source code of the Linux image', '/source/image-b94a03ac/'], [es ? 'Licencias' : 'Licences', legalPath(lang, 'terms')]] },
+  { title: 'kagebit', links: [['kage', 'https://kagebit-kage.pages.dev'], ['Compose City', 'https://kagebit-city.pages.dev'], ['kageOS', 'https://kagebit-os.pages.dev']] },
   policiesColumn(lang),
 ];
 const note = es
