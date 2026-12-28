@@ -32,7 +32,7 @@ No cookies, no analytics, no tracking, no third-party scripts. The fonts are ser
 
 This static site is hosted on **Cloudflare Pages** (Cloudflare, Inc.). Cloudflare processes standard connection metadata (IP address, requested files, user agent and TLS metadata) to deliver the site, mitigate DDoS/automated scraping and apply edge security headers under Cloudflare's privacy policy. Those logs can show that a visitor downloaded the Linux image, never what was typed in it.
 
-- **Anti-scraping filter:** the host runs a small filter that reads the browser identifier to refuse known AI crawlers and some automated tools, and may refuse for a while an address that sends too many requests. The filter itself keeps no record of you.
+- **Anti-scraping filter:** the host runs a small filter that reads the browser identifier to refuse known AI crawlers and some automated tools. The filter itself keeps no record of you.
 
 ## Scope
 

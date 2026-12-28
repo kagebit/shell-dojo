@@ -6,7 +6,7 @@ lang: es
 page: third-party
 ---
 
-Esta página resume `THIRD_PARTY_NOTICES.md` del repositorio, que, junto con los textos de licencia de su carpeta `licenses/`, es la lista que vale.
+Esta página resume [THIRD_PARTY_NOTICES](/THIRD_PARTY_NOTICES.txt), que, junto con los textos de licencia enlazados abajo, es la lista que vale.
 
 ## Lo que descarga tu navegador
 

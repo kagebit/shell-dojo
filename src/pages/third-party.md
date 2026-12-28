@@ -6,7 +6,7 @@ lang: en
 page: third-party
 ---
 
-This page summarises `THIRD_PARTY_NOTICES.md` in the repository, which, with the licence texts in its `licenses/` folder, is the authoritative list.
+This page summarises [THIRD_PARTY_NOTICES](/THIRD_PARTY_NOTICES.txt), which, with the licence texts linked below, is the authoritative list.
 
 ## What your browser downloads
 

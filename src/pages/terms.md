@@ -6,7 +6,7 @@ lang: en
 page: terms
 ---
 
-shell-dojo has three kinds of content, under three licences. This page is a summary in plain words; the licence files in the repository are the only authoritative versions.
+shell-dojo has three kinds of content, under three licences. This page is a summary in plain words; the licence files, [LICENSE](/LICENSE.txt) and [LICENSE-CONTENT](/LICENSE-CONTENT.txt), are the only authoritative versions.
 
 ## The code: MIT License (`LICENSE`)
 

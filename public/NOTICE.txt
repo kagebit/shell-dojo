@@ -1,0 +1,10 @@
+shell-dojo
+Copyright 2026 kagebit
+
+Code licensed under the MIT License: see LICENSE.
+Challenge texts, hints and explanations licensed under CC BY 4.0: see LICENSE-CONTENT.
+Third-party components and their licenses: THIRD_PARTY_NOTICES.md (full texts in licenses/).
+The names Kage, kagebit and shell-dojo and the Kage mascot are not covered by these licenses: see TRADEMARKS.md.
+
+The guest Linux image built by image/ (Linux, BusyBox: GPL-2.0-only) and the BIOS (SeaBIOS: LGPL-3.0)
+are not part of this repository and keep their own licenses.

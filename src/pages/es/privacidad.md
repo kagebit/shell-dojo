@@ -32,7 +32,7 @@ Ni cookies, ni analítica, ni seguimiento, ni scripts de terceros. Las fuentes l
 
 Esta web estática se aloja en **Cloudflare Pages** (Cloudflare, Inc.). Cloudflare trata metadatos técnicos habituales de conexión (dirección IP, archivos pedidos, agente de usuario y datos TLS) para servir la web, mitigar ataques DDoS/rastreadores y aplicar cabeceras de seguridad según su propia política de privacidad. Esos registros pueden mostrar que alguien descargó la imagen Linux, pero nunca lo que escribió dentro de ella.
 
-- **Filtro contra copias automáticas:** el alojamiento ejecuta un filtro pequeño que lee el identificador del navegador para rechazar los rastreadores de IA conocidos y algunas herramientas automáticas, y puede rechazar durante un rato una dirección que haga demasiadas peticiones. El filtro en sí no guarda ningún registro tuyo.
+- **Filtro contra copias automáticas:** el alojamiento ejecuta un filtro pequeño que lee el identificador del navegador para rechazar los rastreadores de IA conocidos y algunas herramientas automáticas. El filtro en sí no guarda ningún registro tuyo.
 
 ## Alcance
 

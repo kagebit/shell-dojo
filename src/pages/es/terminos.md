@@ -6,7 +6,7 @@ lang: es
 page: terms
 ---
 
-shell-dojo tiene tres tipos de contenido, con tres licencias. Esta página es un resumen en palabras sencillas; los archivos de licencia del repositorio son las únicas versiones que valen.
+shell-dojo tiene tres tipos de contenido, con tres licencias. Esta página es un resumen en palabras sencillas; los archivos de licencia, [LICENSE](/LICENSE.txt) y [LICENSE-CONTENT](/LICENSE-CONTENT.txt), son las únicas versiones que valen.
 
 ## El código: licencia MIT (`LICENSE`)
 
